@@ -1,0 +1,205 @@
+from __future__ import print_function
+
+import six
+import redis
+
+
+from .._actor import Actor, Cmd, Cmds
+
+
+class ClusterCmds(Cmds):
+    pass
+    # connect = GetCmd(ConnectCmd)
+    # disconnect = GetCmd(DisconnectCmd)
+
+
+@ClusterCmds.cmd
+class Connect(Cmd):
+
+    def _decode(self, host, port, cluster_name):
+        self.ADMIN_DB_INDEX = 3  # should it be an arg ?
+        self.host = host
+        self.port = port
+        self.cluster_name = cluster_name
+
+    def _execute(self):
+        actor = self.actor()
+        actor.log('Connecting to', self.host, self.port)
+
+        # NOTE: decode_responses is needed with python 3 who wont accept bytes as string.
+        actor.set_db(
+            redis.StrictRedis(self.host, self.port, self.ADMIN_DB_INDEX, decode_responses=True),
+            self.cluster_name
+        )
+
+
+@ClusterCmds.cmd
+class Disconnect(Cmd):
+
+    def _decode(self):
+        pass
+
+    def _execute(self):
+        print('Disconnecting')
+
+
+@ClusterCmds.cmd
+class Broadcast(Cmd):
+
+    def _decode(self, *words):
+        self.words = words
+
+    def _execute(self):
+        self.actor().broadcast(*self.words)
+
+
+@ClusterCmds.cmd
+class Publish(Cmd):
+
+    def _decode(self, **channels_messages):
+        self.channels_messages = channels_messages
+
+    def _execute(self):
+        self.actor().publish(**self.channels_messages)
+
+
+@ClusterCmds.cmd
+class Get_Cluster_Name(Cmd):
+
+    def _decode(self):
+        pass
+
+    def _execute(self):
+        return self.actor().get_cluster_name()
+
+
+class Cluster(Actor):
+
+    def __init__(self, session):
+        super(Cluster, self).__init__(session)
+
+        self.KABARET_DB_INDEX = 3
+        self.db = None
+        self.pubsub = None
+        self.cluster_name = None
+
+        self._pubsubs = []
+
+    def _create_cmds(self):
+        return ClusterCmds(self)
+
+    def _reg_pubsub(self, pubsub):
+        self._pubsubs.append(pubsub)
+
+    def _unreg_pubsub(self, pubsub, pattern):
+        self._pubsubs.remove(pubsub)
+        if pattern:
+            pubsub.punsubscribe()
+        else:
+            pubsub.unsubscribe()
+
+    def _read_pubsub(self):
+        '''
+        Called periodically by the session since self.set_db() called.
+        '''
+        # nb: we copy self._pubsubs so that handlers can unsubscribe
+        # their channel (and thus modify self._pubsubs)
+        for pubsub in list(self._pubsubs):
+            unhandled_message = pubsub.get_message(
+                timeout=0   # dont wait for messages
+            )
+            if unhandled_message is not None:
+                self.on_unhandled_message(unhandled_message)
+
+    def channels_subscribe(self, **channels_callbacks):
+        '''
+        Returns a a callable used to unsuscribe all those subscriptions.
+        '''
+        cluster_channels_callbacks = {}
+        for ch, cb in channels_callbacks.items():
+            channel = '%s:%s' % (self.cluster_name, ch)
+            cluster_channels_callbacks[channel] = cb
+
+        pubsub = self.db.pubsub(ignore_subscribe_messages=True)
+        pubsub.subscribe(**cluster_channels_callbacks)
+        self._reg_pubsub(pubsub)
+        return lambda p=pubsub: self._unreg_pubsub(p, pattern=False)
+
+    def patterns_subscribe(self, **patterns_callbacks):
+        '''
+        Returns a a callable used to unsuscribe all those subscriptions.
+        '''
+        cluster_patterns_callbacks = {}
+        for pt, cb in patterns_callbacks.items():
+            pattern = '%s:%s' % (self.cluster_name, pt)
+            cluster_patterns_callbacks[pattern] = cb
+
+        pubsub = self.db.pubsub(ignore_subscribe_messages=True)
+        pubsub.psubscribe(**cluster_patterns_callbacks)
+        self._reg_pubsub(pubsub)
+        return lambda p=pubsub: self._unreg_pubsub(p, pattern=True)
+
+    def broadcast(self, *words):
+        message = ' '.join([str(i) for i in words])
+        self.publish(broadcast=message)
+
+    def publish(self, **channels_messages):
+        for channel, message in six.iteritems(channels_messages):
+            cluster_channel = '%s:%s' % (self.cluster_name, channel)
+            self.db.publish(cluster_channel, message)
+
+    def on_unhandled_message(self, message):
+        self.log("Unhandled Message:", repr(message))
+
+    def on_broadcast_message(self, message):
+        # message is a dict w/ pattern, type, channel, data
+        self.log("[Broadcast Message]", repr(message['data']))
+
+        if 0:
+            channels = self.db.pubsub_channels()
+            self.log(
+                "- Channels:",
+                ', '.join(
+                    ['%s=%i' % (c, i)
+                     for c, i in self.db.pubsub_numsub(*channels)]
+                )
+            )
+            self.log("- Patterns in use:", self.db.pubsub_numpat())
+
+    def get_cluster_name(self):
+        return self.cluster_name
+
+    def get_db(self):
+        if self.db is None:
+            raise Exception('Cannot access the database withou connection!')
+        return self.db
+
+    def set_db(self, db, cluster_name):
+        if self.db is not None:
+            raise Exception("The Database is already set !")
+
+        try:
+            db.ping()
+        except redis.exceptions.ConnectionError as err:
+            raise ValueError(
+                str(err) + '\n\n'
+                '=> Ask your administrator to check the database.'
+            )
+
+        self.db = db
+        self.db.client_setname(self.session().session_uid())
+
+        self.cluster_name = cluster_name
+        self.log('Connected to Cluster %r' % (self.cluster_name,))
+
+        self.session().add_ticked(self._read_pubsub)
+        self.session()._on_cluster_connected()
+
+    def on_session_connected(self):
+        self.broadcast_unsubscribe = self.channels_subscribe(
+            broadcast=self.on_broadcast_message)
+        self.broadcast('Cluster joined by', self.session().session_uid())
+
+    def die(self):
+        self.broadcast('Cluster left by', self.session().session_uid())
+        self.broadcast_unsubscribe()

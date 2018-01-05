@@ -1,0 +1,953 @@
+
+from __future__ import print_function
+
+import sys
+import traceback
+import json
+
+import six
+
+from .._actor import Actor, Cmd, Cmds
+
+from ... import flow2 as flow  # noqa
+
+
+# -------------------------------- CMDS
+
+class FlowCmds(Cmds):
+    pass
+
+
+@FlowCmds.cmd
+class Resolve_Path(Cmd):
+    '''
+    Returns the oid of the object pointed by 'path'.
+    Path may contain . and .., have several consecutive / etc...
+    If a coresponding oid of an existing object is not found, None
+    is returned
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        try:
+            o = self.actor().get_object(self.oid)
+        except flow.MissingChildError:
+            return None
+        return o.oid()
+
+
+@FlowCmds.cmd
+class LS(Cmd):
+    '''
+    Return two lists:
+    - one with those info for each relations in the given oid:
+        (relation_name, relation_type, is_action, is_map, ui_config)
+    - one with the name of each mapped item in the given oid.
+
+    The ui_config is a dict with keys like:
+        editor
+        editor_options
+        group
+        hidden
+        enabled
+
+    '''
+
+    def _decode(self, under, show_hidden=True, show_protected=True):
+        self.under_oid = under
+        self.show_hidden = show_hidden
+        self.show_protected = show_protected
+
+    def _get_relation_infos(self, relation):
+        if not self.show_protected and relation.name.startswith('_'):
+            return None
+        if not self.show_hidden and relation.is_hidden():
+            return None
+
+        is_action = False
+        is_map = False
+
+        if relation.related_type is not None:
+            is_action = issubclass(relation.related_type, flow.Action)
+            is_map = issubclass(relation.related_type, flow.Map)
+
+        if is_action and not relation.related_type.SHOW_IN_PARENT_DETAILS:
+            return None
+
+        return (
+            relation.name,
+            relation.relation_type_name(),
+            is_action,
+            is_map,
+            relation.get_ui(),
+        )
+
+    def _get_mapped_names(self, o):
+        if not isinstance(o, flow.Map):
+            return []
+        return o.mapped_names()
+
+    def _execute(self):
+        actor = self.actor()
+        o = actor.get_object(self.under_oid)
+
+        related_info = [
+            self._get_relation_infos(relation)
+            for relation in o._mng.relations()
+        ]
+        related_info = [i for i in related_info if i is not None]
+        mapped_names = self._get_mapped_names(o)
+        return related_info, mapped_names
+
+
+@FlowCmds.cmd
+class Get_Mapped_Columns(Cmd):
+    '''
+    Returns the columns to show inline for the given map.
+    '''
+
+    def _decode(self, map_oid):
+        self.map_oid = map_oid
+
+    def _execute(self):
+        try:
+            map = self.actor().get_object(self.map_oid)
+        except (flow.MissingChildError, flow.MissingRelationError):
+            raise
+        else:
+            return map.columns()
+
+
+@FlowCmds.cmd
+class Get_Mapped_Rows(Cmd):
+    '''
+    Returns all the rows shown inline for the given map.
+    '''
+
+    def _decode(self, map_oid):
+        self.map_oid = map_oid
+
+    def _execute(self):
+        try:
+            map = self.actor().get_object(self.map_oid)
+        except (flow.MissingChildError, flow.MissingRelationError):
+            raise
+        else:
+            return map.rows()
+
+
+@FlowCmds.cmd
+class Get_Mapped_Row(Cmd):
+    '''
+    Returns the row shown inline for the oid in the given map.
+    '''
+
+    def _decode(self, map_oid, mapped_oid):
+        self.map_oid = map_oid
+        self.mapped_oid = mapped_oid
+
+    def _execute(self):
+        map = self.actor().get_object(self.map_oid)
+        mapped = self.actor().get_object(self.mapped_oid)
+        oid, row = map.row(mapped)
+        # Should we check oid is the right one ? :/
+        return row
+
+
+@FlowCmds.cmd
+class Exists(Cmd):
+    '''
+    Returns True if the given oid exists.
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        try:
+            self.actor().get_object(self.oid)
+        except (flow.MissingChildError, flow.MissingRelationError):
+            return False
+        else:
+            return True
+
+
+@FlowCmds.cmd
+class Get_Value(Cmd):
+    '''
+    Returns the value of 'oid'
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        return o.get()
+
+
+@FlowCmds.cmd
+class Get_Value_Choices(Cmd):
+    '''
+    Returns the choices of the ChoiceValue 'oid'
+    '''
+
+    def _decode(self, choice_oid):
+        self.oid = choice_oid
+
+    def _execute(self):
+        choice_value = self.actor().get_object(self.oid)
+        return choice_value.choices()
+
+
+@FlowCmds.cmd
+class Set_Value(Cmd):
+    '''
+    Change the value of 'oid' to 'value'
+    '''
+
+    def _decode(self, oid, value):
+        self.oid = oid
+        self.value = value
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        return o.set(self.value)
+
+
+@FlowCmds.cmd
+class Get_Summary(Cmd):
+    '''
+    Returns the summary of 'oid'
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        return o.summary()
+
+
+@FlowCmds.cmd
+class Get_Parent_Oid(Cmd):
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        parent = o._mng.parent
+        if parent:
+            oid = parent.oid()
+            if oid:
+                return oid
+        return self.actor().home_root().Home.oid()
+
+
+@FlowCmds.cmd
+class Get_Actions(Cmd):
+    '''
+    Returns infos about the actions in the given oid.
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        show_protected = True
+        show_hidden = True
+
+        o = self.actor().get_object(self.oid)
+
+        action_infos = []
+        for relation in o._mng.relations():
+            if not show_protected and relation.name.startswith('_'):
+                continue
+            if not show_hidden and relation.is_hidden():
+                continue
+            relation_related_type = relation.related_type
+            if (
+                relation_related_type is None or not
+                issubclass(relation_related_type, flow.Action)
+            ):
+                continue
+            if not relation_related_type.SHOW_IN_PARENT_INLINE:
+                continue
+
+            action_infos.append((
+                relation.index,
+                relation.group,
+                relation.name,
+                {
+                    'action_icon': relation_related_type.ICON,
+                    'ui': relation.get_ui(),
+                    # FIXME: should be handled by the relation!
+                    'oid': self.oid + '/' + relation.name,
+                }
+            ))
+
+        return sorted(action_infos)
+
+
+@FlowCmds.cmd
+class Get_Action_Buttons(Cmd):
+    '''
+    Returns the list of buttons for the action 'oid'.
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        return o.get_buttons()
+
+
+@FlowCmds.cmd
+class Run_Action(Cmd):
+    '''
+    Runs the action 'oid' with button 'button'.
+    '''
+
+    def _decode(self, oid, button):
+        self.oid = oid
+        self.button = button
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        return o.run(self.button)
+
+
+@FlowCmds.cmd
+class Get_Source_Display(Cmd):
+    '''
+    Returns a prettiest label than an oid.
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        return o.get_source_display(self.oid)
+
+
+@FlowCmds.cmd
+class Call(Cmd):
+    '''
+    THIS IS A TEMPORARY COMMAND USED UNTIL WE HAVE A WORKING JOB DISPATCHER.
+    '''
+
+    def _decode(self, oid, method_name, args, kwargs):
+        self.oid = oid
+        self.method_name = method_name
+        self.args = args
+        self.kwargs = kwargs
+
+    def _execute(self):
+        object = self.actor().get_object(self.oid)
+
+        if self.method_name == '?':
+            # return a list of callable methods
+            ret = []
+            import inspect
+            for n in dir(object):
+                o = getattr(object, n)
+                if inspect.ismethod(o):
+                    ret.append((n, inspect.getargspec(o)))
+            return ret
+        else:
+            method = getattr(object, self.method_name)
+
+            # json tend to use unicode for dict keys, but unicodes can't be
+            # used as keyword names so:
+            kw = dict([(str(k), v) for k, v in self.kwargs.items()])
+            result = method(*self.args, **kw)
+
+        return result
+
+
+@FlowCmds.cmd
+class Flush_Projects(Cmd):
+    '''
+    Drop all the Flow projects so they can (should :p) be 
+    garbage collected.
+    Next attemp to access a project will reload its sources
+    before instanciatin it.
+    '''
+
+    def _decode(self):
+        pass
+
+    def _execute(self):
+        self.actor().flush_projects()
+
+
+@FlowCmds.cmd
+class Get_Navigable_Oids(Cmd):
+    '''
+    Drop all the Flow projects so they can (should :p) be 
+    garbage collected.
+    Next attemp to access a project will reload its sources
+    before instanciatin it.
+    '''
+
+    def _decode(self, from_oid, full_oid):
+        self._from_oid = from_oid
+        self._full_oid = full_oid
+
+    def _execute(self):
+        # FIXME: this code from old kabarer should be cleaned.
+        from_oid = self._from_oid
+        full_oid = self._full_oid
+
+        object = self.actor().get_object(from_oid)
+        if object is None:
+            return [from_oid]
+
+        def allow_relation(r): return (
+            # not r.name == object.name()
+            not r.name.startswith('_')
+            and r.related_type
+            and not r.is_hidden()
+            and not issubclass(r.related_type, flow.Action)
+            and not issubclass(r.related_type, flow.values.Value)
+        )
+
+        # FIXME: this should be handled by the relations!
+        def get_related_oid(p, n): return p + '/' + n
+
+        # full oids with siblings:
+
+        names = from_oid.split('/')
+        full_names = full_oid.split('/')
+        subs = '/'.join(full_names[len(names):])
+        if subs:
+            subs = '/' + subs
+
+        parent = object._mng.parent
+
+        parent_oid = parent.oid()
+        if isinstance(parent, flow.Map):
+            ret = [
+                (
+                    ''.join((n, subs)),
+                    get_related_oid(parent_oid, n) + subs
+                )
+                for n in parent.mapped_names()
+            ]
+        else:
+            relations = parent._relations
+            ret = [
+                (
+                    ''.join((r.name, subs)),
+                    get_related_oid(parent_oid, r.name) + subs
+                )
+                for r in relations
+                if allow_relation(r)
+            ]
+
+        # children oids:
+        ret.append(None)  # <--- interpreted by ui as a separator
+
+        object_name = object.name()
+        oid = object.oid()
+        if isinstance(object, flow.Map):
+            ret.extend(
+                [(object_name + '/' + n, get_related_oid(oid, n))
+                 for n in object.mapped_names()]
+            )
+        else:
+            relations = object._relations
+            ret.extend(
+                (object_name + '/' + r.name, get_related_oid(oid, r.name))
+                for r in relations
+                if allow_relation(r)
+            )
+
+        return ret
+
+
+# -------------------------------- FLOW OBJECTS
+
+
+class RedisValueStore(flow.AbstractValueStore):
+
+    def __init__(self, redis_db, cluster_name, project_name):
+        super(RedisValueStore, self).__init__()
+        self._db = redis_db
+        self._cluster_name = cluster_name
+        self._project_name = project_name
+        self._namespace = ':'.join((
+            self._cluster_name, 'Flow', self._project_name
+        ))
+
+    # def save_to(self, filename):
+    #     with open(filename, 'w') as fh:
+    #         fh.write('DATA = '+pprint.pformat(self.store))
+    #     print('MemoryValueStore saved to', filename)
+
+    # def load(self, filename):
+    #     namespace = {}
+    #     execfile(filename, namespace, namespace)
+    #     data = namespace['DATA']
+    #     self.store = data
+    #     print('MemoryValueStore Loaded', filename)
+
+    # def pprint(self):
+    #     return pprint.pprint(self.store)
+
+    def _key(self, key):
+        return '%s:%s' % (self._namespace, key)
+
+    def _d(self, value):
+        return json.dumps(value)
+
+    def _l(self, string):
+        try:
+            return json.loads(string)
+        except ValueError as err:
+            raise KeyError(str(err))
+
+    def get(self, key):
+        return self._l(self._db[self._key(key)])
+
+    def set(self, key, value):
+        self._db[self._key(key)] = self._d(value)
+
+    def delete(self, key):
+        try:
+            del self._db[self._key(key)]
+        except KeyError:
+            return
+
+    # deprecated, one must use hash
+    # def update(self, key, **new_values):
+    #     try:
+    #         self._db[self._key(key)]
+    #     except KeyError:
+    #         self.set(new_values)
+    #     else:
+    #         self._db.hmset(self._key(key), new_values)
+
+    def incr(self, key, by):
+        self._db.incr(self._key(key), by)
+
+    def decr(self, key, by):
+        self.incr(-by)
+
+    def hash_get_key(self, key, hash_key):
+        # hget
+        return self._l(self._db.hget(self._key(key), hash_key))
+
+    def hash_has_key(self, key, hash_key):
+        # hexists
+        return self._db.hexists(self._key(key), hash_key)
+        # try:
+        #     return hash_key in self.store[key]
+        # except:
+        #     return False
+
+    def del_hash_key(self, key, hash_key):
+        # hdel
+        self._db.hdel(self._key(key), hash_key)
+
+    def get_hash_as_dict(self, key):
+        # hgetall
+        d = self._db.hgetall(self._key(key))
+        d = dict([
+            (k, self._l(v))
+            for k, v in six.iteritems(d)
+
+        ])
+        return d
+
+    def get_hash_keys(self, key):
+        # hkeys
+        return self._db.hkeys(self._key(key))
+        # try:
+        #     return self.store[key].keys()
+        # except:
+        #     return []
+
+    def get_hash_len(self, key):
+        # hlen
+        return self._db.hlen(self._key(key))
+        # try:
+        #     return len(self.store[key])
+        # except KeyError:
+        #     return 0
+
+    def update_hash(self, key, mapping):
+        # hmset
+        mapping = [
+            (k, self._d(v))
+            for k, v in six.iteritems(mapping)
+        ]
+        self._db.hmset(self._key(key), mapping)
+
+    def set_hash(self, key, mapping):
+        k = self._key(key)
+        self._db.delete(k)
+        if mapping:
+            mapping = [
+                (mk, self._d(v))
+                for mk, v in six.iteritems(mapping)
+            ]
+            # looks like redis dont want to set {} as mapping...
+            self._db.hmset(k, mapping)
+
+    def set_hash_key(self, key, hash_key, value):
+        # hset
+        return self._db.hset(
+            self._key(key), hash_key, self._d(value)
+        )
+
+
+class ProjectRoot(flow.Root):
+    '''
+    The ProjectRoot hold a single project and is store in the Actor.
+    It is used by the actor to find object with a given oid, and
+    inside the project's flow to access the project from it children.
+    '''
+
+    def set_project(self, project):
+        self._project = project
+
+    def project(self):
+        return self._project
+
+    def get_object(self, oid):
+        if oid.startswith('/'):
+            oid = oid[1:]
+
+        project_name = self._project.name()
+        if oid == project_name:
+            return self._project
+        this_project_name, path = oid.split('/', 1)
+        if this_project_name != project_name:
+            raise ValueError(
+                'The oid %r in not under project %r' % (
+                    oid, self._project.oid()
+                )
+            )
+
+        return self._project._mng.get_object(path)
+
+
+# ------- HOME FLOW
+
+class CreateProjectAction(flow.Action):
+
+    _home = flow.Parent()
+    project_prefix = flow.Param('Proj')
+    project_type = flow.Param('my_studio.flow.test_project.TestProject')
+
+    def get_buttons(self):
+        return ['Create Project']
+
+    def run(self, button):
+        flow_actor = self.root().flow_actor
+        flow_actor.create_project(
+            '%s_%02i' % (
+                self.project_prefix.get(),
+                len(flow_actor.get_projects_info()) + 1
+            ),
+            self.project_type.get()
+        )
+        self._home.projects.touch()
+
+
+class ToggleArchivedProjectsAction(flow.Action):
+
+    _home = flow.Parent()
+
+    def get_buttons(self):
+        return []
+
+    def run(self, button):
+        self._home.do_toggle_archived_projects()
+
+
+class ToggleProjectsTypeAction(flow.Action):
+
+    _home = flow.Parent()
+
+    def get_buttons(self):
+        return []
+
+    def run(self, button):
+        self._home.do_toggle_projects_type()
+
+
+class ProjectsMap(flow.Map):
+
+    ICON = 'asset_family'
+
+    toggle_archived_projects = flow.Child(ToggleArchivedProjectsAction)
+    toggle_project_type = flow.Child(ToggleProjectsTypeAction)
+
+    def __init__(self, *args, **kwargs):
+        super(ProjectsMap, self).__init__(*args, **kwargs)
+        self._show_archived = False
+        self._show_project_type = False
+
+    def do_toggle_archived_projects(self):
+        self._show_archived = not self._show_archived
+        self.touch()
+
+    def do_toggle_projects_type(self):
+        self._show_project_type = not self._show_project_type
+        self.touch()
+
+    def columns(self):
+        cols = ['Name', 'Status']
+        if self._show_project_type:
+            cols.append('Type')
+        return cols
+
+    def rows(self):
+        rows = []
+        projects_info = self.root().flow_actor.get_projects_info()
+        for name, infos in projects_info:
+            type_name = infos['type']
+            status = infos['status']
+            if not self._show_archived and status == 'Archived':
+                continue
+            style = dict(
+                icon='team',
+                Status_icon='status_' + status,
+            )
+            rows.append((
+                '/' + name,
+                dict(
+                    Name=name,
+                    Status=status,
+                    Type=type_name,
+                    _style=style,
+                )
+            ))
+        return rows
+
+
+class Home(flow.SessionObject):
+
+    welcome = flow.Param('This is the Projects Home page.').ui(editable=False)
+
+    projects = flow.Child(ProjectsMap)
+    create_project = flow.Child(CreateProjectAction)
+
+
+class HomeRoot(flow.Root):
+
+    def set_flow_actor(self, flow_actor):
+        self.flow_actor = flow_actor
+
+    Home = flow.Child(Home)
+
+
+# -------------------------------- ACTOR
+
+class ProjectRegistryValueStore(RedisValueStore):
+
+    def __init__(self, redis_db, cluster_name):
+        super(RedisValueStore, self).__init__()
+        self._db = redis_db
+        self._cluster_name = cluster_name
+        self._namespace = ':'.join((
+            self._cluster_name, 'FlowConfig'
+        ))
+
+
+def import_object(
+    object_qualified_name, reload_modules=True, clear_linecache=True
+):
+    # print('#------#')
+    # print('#------# IMPORT OJECT', object_qualified_name)
+    # print('#------#')
+    if reload_modules:
+        module_name = object_qualified_name.split('.', 1)[0]
+        if 'KABARET' in module_name.upper():
+            print(
+                '[WARNING] CANNOT IMPORT PROJECT TYPE FROM KABARET'
+                ' WITH reload_modules OPTION!'
+            )
+        else:
+            # print('#-----# reload modules', reload_modules, '->', module_name)
+            for k in sorted(sys.modules.keys()):
+                if k.startswith(module_name):
+                    # print('[-]', k)
+                    del sys.modules[k]
+                else:
+                    # print('[ ]', k)
+                    pass
+
+    if clear_linecache:
+        # this is needed because of a bug in inspect which does not do
+        # linecache.checkcache() in getsource()
+        # fixed in py3k (I think)
+        # It could be skipped for release... I guess. but needed for now
+        # to have the flow run the reloaded code in client actions.
+        import linecache
+        linecache.clearcache()
+
+    return _tornado_import_object(object_qualified_name)
+
+
+def _tornado_import_object(name):
+    '''code from tornado.util.import_object'''
+    # py2 avoid unicodes:
+    name = str(name)
+
+    if name.count('.') == 0:
+        return __import__(name, None, None)
+
+    parts = name.split('.')
+    obj = __import__('.'.join(parts[:-1]), None, None, [parts[-1]], 0)
+    try:
+        return getattr(obj, parts[-1])
+    except AttributeError:
+        raise ImportError("No module named %s" % parts[-1])
+
+
+class Flow(Actor):
+
+    def __init__(self, session):
+        super(Flow, self).__init__(session)
+        self._home_root = None  # This is the root for the "Home" flow.
+
+        self.touch_unsubscribe = None
+
+        self._project_list_value_store = None
+        self.project_roots = {}
+
+    def _create_cmds(self):
+        return FlowCmds(self)
+
+    def on_session_connected(self):
+        self.log('Configurint Project Registry')
+        cluster = self.session().get_actor('Cluster')
+        db = cluster.get_db()
+        cluster_name = cluster.get_cluster_name()
+        self._project_list_value_store = ProjectRegistryValueStore(
+            db, cluster_name
+        )
+
+        self.log('Subcribing to flow_touched messages.')
+        self.touch_unsubscribe = self.session().channels_subscribe(
+            flow_touched=self._on_touch_message
+        )
+
+    def die(self):
+        if self.touch_unsubscribe is not None:
+            self.touch_unsubscribe()
+
+    def _on_touch_message(self, message):
+        oid = message['data']
+        self.session().dispatch_event('flow_touched', oid=oid)
+
+    def _on_object_touched(self, object):
+        self.session().publish(flow_touched=object.oid())
+
+    def home_root(self):
+        if self._home_root is not None:
+            return self._home_root
+
+        value_store = self.create_home_value_store()
+        self._home_root = HomeRoot(value_store)
+        self._home_root.add_object_touched_handler(self._on_object_touched)
+        self._home_root.set_flow_actor(self)
+
+        return self._home_root
+
+    def get_projects_info(self):
+        project_types = self._project_list_value_store.get_hash_as_dict(
+            'ProjectsType'
+        )
+        project_statuses = self._project_list_value_store.get_hash_as_dict(
+            'ProjectsStatus'
+        )
+        ret = []
+        for project_name in sorted(project_types):
+            ret.append((
+                project_name,
+                dict(
+                    type=project_types[project_name],
+                    status=project_statuses[project_name]
+                )
+            ))
+        return ret
+
+    def create_project(self, project_name, qualified_type_name):
+        self._project_list_value_store.set_hash_key(
+            'ProjectsType', project_name, qualified_type_name
+        )
+        self._project_list_value_store.set_hash_key(
+            'ProjectsStatus', project_name, 'NYS'
+        )
+
+    def get_project_qualified_type_name(self, project_name):
+        return self._project_list_value_store.hash_get_key('ProjectsType', project_name)
+
+    def get_project_status(self, project_name):
+        return self._project_list_value_store.hash_get_key('ProjectsStatus', project_name)
+
+    def create_home_value_store(self):
+        return self.create_project_value_store('_Home_')
+
+    def create_project_value_store(self, project_name):
+        cluster = self.session().get_actor('Cluster')
+        db = cluster.get_db()
+        cluster_name = cluster.get_cluster_name()
+        return RedisValueStore(db, cluster_name, project_name)
+
+    def flush_projects(self):
+        self.project_roots.clear()
+
+    def get_project_root(self, project_name):
+        try:
+            return self.project_roots[project_name]
+        except Exception:
+            pass
+        project_type_name = self.get_project_qualified_type_name(project_name)
+        try:
+            ProjectType = import_object(project_type_name)
+        except Exception as err:
+            print('---------------------')
+            traceback.print_exc()
+            print('---------------------')
+            raise Exception(
+                'Could not create project %r: '
+                'unable to load the project class %r: %s' % (
+                    project_name,
+                    project_type_name,
+                    err
+                )
+            )
+
+        value_store = self.create_project_value_store(project_name)
+        root = ProjectRoot(value_store)
+        project = ProjectType(root, project_name)
+        root.set_project(project)
+        root.add_object_touched_handler(self._on_object_touched)
+        self.project_roots[project_name] = root
+
+        return root
+
+    def get_object(self, oid):
+        home_oid = self.home_root().Home.oid()
+        if oid in (None, home_oid):
+            return self.home_root().Home
+
+        if oid.startswith(home_oid + "/"):
+            try:
+                return self.home_root()._mng.get_object(oid)
+            except (flow.MissingChildError, flow.MissingRelationError):
+                raise
+
+        project_name = oid.split('/', 2)[1]
+        root = self.get_project_root(project_name)
+        return root.get_object(oid)

@@ -1,0 +1,220 @@
+'''
+
+
+
+'''
+from __future__ import print_function
+
+import json
+
+from qtpy import QtWidgets, QtGui, QtCore
+
+from kabaret.app import resources
+from ..flow_layout import FlowLayout
+
+
+class NavigationButton(QtWidgets.QToolButton):
+
+    def __init__(self, name, oid, nav_widget):
+        super(NavigationButton, self).__init__(nav_widget)
+        self.name = name
+        self.oid = oid
+        self.nav_widget = nav_widget
+
+        self.setFont(self.nav_widget.bt_font)
+        self.setProperty('tight_layout', True)
+        self.setProperty('hide_arrow', True)
+        self.setProperty('no_border', True)
+        self.setProperty('square', True)
+        self.setArrowType(QtCore.Qt.NoArrow)
+        # self.setContextMenuPolicy(QtCore.Qt.ActionsContextMenu)
+
+        self.setText('/%s' % (self.name,))
+
+        self.clicked.connect(self._goto)
+
+        self._menu = QtWidgets.QMenu(self)
+
+    def _goto_oid(self, oid):
+        self.nav_widget._goto(oid)
+
+    def _goto(self, b=None):
+        self.nav_widget._goto(self.oid)
+
+    def _show_navigables_menu(self, full_oid):
+        self._menu.clear()
+
+        m = self._menu
+
+        m.addAction('Loading...')
+        # self.setMenu(m)
+        # self.showMenu()
+        m.popup(QtGui.QCursor.pos())
+
+        session = self.nav_widget._navigator.session
+        try:
+            navigatable_entries = session.cmds.Flow.get_navigable_oids(
+                self.oid, full_oid
+            )
+        except Exception as err:
+            m.clear()
+            m.addAction('ERROR: ' + str(err))
+            raise
+
+        m.clear()
+        i = 0
+        for entry in navigatable_entries:
+            i += 1
+            if not i % 20:
+                m = m.addMenu('More...')
+            if entry is None:
+                m.addSeparator()
+            else:
+                label, oid = entry
+                if oid == self.oid:
+                    label = '<%s>' % (label,)
+                a = m.addAction(
+                    label, lambda oid=oid: self._goto_oid(oid)
+                )
+
+        # self.setMenu(None)
+        # m.deleteLater()
+        # return m
+
+    def mouseReleaseEvent(self, e):
+        if e.button() == QtCore.Qt.RightButton:
+            self._show_navigables_menu(self.nav_widget.current_oid())
+        return super(NavigationButton, self).mouseReleaseEvent(e)
+
+    def mouseMoveEvent(self, e):
+        mimeData = QtCore.QMimeData()
+        mimeData.setText(json.dumps({'oid': self.oid}))
+
+        pixmap = QtGui.QPixmap.grabWidget(self)
+
+        # below makes the pixmap half transparent
+        painter = QtGui.QPainter(pixmap)
+        painter.setCompositionMode(painter.CompositionMode_DestinationIn)
+        painter.fillRect(pixmap.rect(), QtGui.QColor(0, 0, 0, 127))
+        painter.end()
+
+        # make a QDrag
+        drag = QtGui.QDrag(self)
+        # put our MimeData
+        drag.setMimeData(mimeData)
+        # set its Pixmap
+        drag.setPixmap(pixmap)
+        # shift the Pixmap so that it coincides with the cursor position
+        drag.setHotSpot(e.pos())
+
+        # start the drag operation
+        # exec_ will return the accepted action from dropEvent
+        drag_result = drag.exec_(QtCore.Qt.CopyAction | QtCore.Qt.MoveAction)
+        if 0:
+            if not drag_result:
+                print('no drop')
+            elif drag_result == QtCore.Qt.MoveAction:
+                print('moved')
+            else:
+                print('copied')
+
+
+class NavigationOIDControls(QtWidgets.QWidget):
+
+    def __init__(self, parent, navigator):
+        super(NavigationOIDControls, self).__init__(parent)
+
+        self._navigator = navigator
+
+        lo = QtWidgets.QHBoxLayout()
+
+        self.bt_font = self.font()
+        self.bt_font.setPointSize(self.bt_font.pointSize() * 2)
+
+        self._flow_lo = FlowLayout()
+        self.setLayout(self._flow_lo)
+
+    def update(self):
+        self._flow_lo.clear()
+
+        oid = self._navigator.current_oid()
+        root_oid = self._navigator.root_oid()
+        oid_prefix = ''
+        if root_oid and '/' in root_oid:
+            root_parent, root_name = root_oid.rsplit('/', 1)
+            if oid.startswith(root_parent):
+                oid = oid[len(root_parent):]
+                oid_prefix = root_parent + '/'
+
+        names = oid.split('/')
+        coid = ['']
+        while names:
+            name = names.pop(0)
+            if not name:
+                continue
+            coid.append(name)
+            goto_oid = oid_prefix + ('/'.join(coid))
+
+            tb = NavigationButton(name, goto_oid, self)
+            self._flow_lo.addWidget(tb)
+
+    def _goto(self, oid):
+        in_new_view = (
+            QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+        )
+        self._navigator.goto(oid, in_new_view)
+
+    def current_oid(self):
+        return self._navigator.current_oid()
+
+
+class NavigationHistoryControls(QtWidgets.QWidget):
+
+    def __init__(self, parent, navigator):
+        super(NavigationHistoryControls, self).__init__(parent)
+
+        self._navigator = navigator
+
+        self.prev_bt = QtWidgets.QToolButton(self)
+        self.prev_bt.setProperty('no_border', True)
+        self.prev_bt.setText('<')
+        self.prev_bt.setIcon(resources.get_icon(('icons.gui', 'backward')))
+        self.prev_bt.clicked.connect(self._on_prev_bt)
+
+        self.up_bt = QtWidgets.QToolButton(self)
+        self.up_bt.setProperty('no_border', True)
+        self.up_bt.setText('/\\')
+        self.up_bt.setIcon(resources.get_icon(('icons.gui', 'up')))
+        self.up_bt.clicked.connect(self._on_up_bt)
+
+        self.next_bt = QtWidgets.QToolButton(self)
+        self.next_bt.setProperty('no_border', True)
+        self.next_bt.setText('>')
+        self.next_bt.setIcon(resources.get_icon(('icons.gui', 'forward')))
+        self.next_bt.clicked.connect(self._on_next_bt)
+
+        bt_lo = QtWidgets.QHBoxLayout()
+        bt_lo.setContentsMargins(0, 0, 0, 0)
+        bt_lo.setSpacing(0)
+        bt_lo.addWidget(self.prev_bt)
+        bt_lo.addWidget(self.up_bt)
+        bt_lo.addWidget(self.next_bt)
+
+        self.setLayout(bt_lo)
+
+    def _on_prev_bt(self):
+        # TODO: handle optional new view
+        self._navigator.goto_prev()
+
+    def _on_up_bt(self):
+        # TODO: handle optional new view
+        self._navigator.goto_parent()
+
+    def _on_next_bt(self):
+        # TODO: handle optional new view
+        self._navigator.goto_next()
+
+    def update(self):
+        self.prev_bt.setEnabled(self._navigator.has_prev())
+        self.up_bt.setEnabled(self._navigator.has_parent())
+        self.next_bt.setEnabled(self._navigator.has_next())

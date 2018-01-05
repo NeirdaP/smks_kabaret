@@ -1,0 +1,4 @@
+
+%KBR_PYTHON_2% -u -m %KBR_MODULE% %KRB_SESSION_FLAGS%
+
+
