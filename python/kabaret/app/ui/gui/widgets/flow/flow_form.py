@@ -224,9 +224,9 @@ class ParamField(FlowField):
 
 class FlowForm(FormTree):
 
-    def __init__(self, view, parent):
+    def __init__(self, page, parent):
         super(FlowForm, self).__init__(parent)
-        self.view = view
+        self.page = page
 
     def build_children(self, parent_item):
         self._build(parent_item.oid, parent_item)
@@ -237,7 +237,7 @@ class FlowForm(FormTree):
     def _build(self, oid, parent_item):
         see_all = False
 
-        session = self.view.session
+        session = self.page.session
 
         relations, mapped_names = session.cmds.Flow.ls(oid)
         for (
@@ -271,10 +271,10 @@ class FlowForm(FormTree):
                 )
 
     def open(self, oid):
-        self.view.open(oid)
+        self.page.open(oid)
 
     def goto(self, oid):
-        self.view.goto(oid)
+        self.page.goto(oid)
 
     def run_action(self, action_oid):
-        self.view.run_action(action_oid)
+        self.page.run_action(action_oid)

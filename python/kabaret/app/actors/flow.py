@@ -644,7 +644,7 @@ class CreateProjectAction(flow.Action):
 
     _home = flow.Parent()
     project_prefix = flow.Param('Proj')
-    project_type = flow.Param('my_studio.flow.test_project.TestProject')
+    project_type = flow.Param('dev_studio.flow.test_project.TestProject')
 
     def get_buttons(self):
         return ['Create Project']

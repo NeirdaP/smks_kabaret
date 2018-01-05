@@ -40,7 +40,7 @@ class KabaretStandaloneGUISession(KabaretSession):
         self.main_window_manager.add_view(type_name)
 
         type_name = self.main_window_manager.register_view_type(ScriptView)
-        self.main_window_manager.add_view(type_name)
+        self.main_window_manager.add_view(type_name, visible=False)
 
     def _on_cluster_connected(self):
         '''
