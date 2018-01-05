@@ -32,8 +32,8 @@
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = ['sphinx.ext.autodoc',
-    'sphinx.ext.coverage',
-    'sphinx.ext.viewcode']
+              'sphinx.ext.coverage',
+              'sphinx.ext.viewcode']
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
@@ -49,8 +49,8 @@ master_doc = 'index'
 
 # General information about the project.
 project = 'Kabaret'
-copyright = '2018, Damien Dee Coureau'
-author = 'Damien Dee Coureau'
+copyright = '2018, Supamonks'
+author = 'Damien Dee Coureau, Sebastien Zwib Ho, Maxime Max Caron'
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -166,6 +166,3 @@ texinfo_documents = [
      author, 'Kabaret', 'One line description of project.',
      'Miscellaneous'),
 ]
-
-
-

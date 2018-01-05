@@ -6,6 +6,11 @@
 Welcome to Kabaret's documentation!
 ===================================
 
+**Kabaret** is a Free and Open Source VFX/Animation Studio Framework.
+
+It is made for TDs and Scripters in charge of managing Production Tracking, Asset Management and Pipelines used by Production Managers and CGI Artists.
+
+
 .. toctree::
    :maxdepth: 2
    :caption: Contents:
