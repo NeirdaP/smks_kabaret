@@ -293,6 +293,37 @@ class Get_Actions(Cmd):
 
 
 @FlowCmds.cmd
+class Is_Action(Cmd):
+    '''
+    Returns true if the given oid is an action.
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        try:
+            o = self.actor().get_object(self.oid)
+        except (flow.MissingChildError, flow.MissingRelationError):
+            raise
+        else:
+            return isinstance(o, flow.Action)
+
+@FlowCmds.cmd
+class Action_Needs_Dialog(Cmd):
+    '''
+    Returns True if the action 'oid' need to show a
+    dialog in order to run (ie, it has several buttons).
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        return o.needs_dialog()
+
+@FlowCmds.cmd
 class Get_Action_Buttons(Cmd):
     '''
     Returns the list of buttons for the action 'oid'.
@@ -659,7 +690,7 @@ class CreateProjectAction(flow.Action):
             self.project_type.get()
         )
         self._home.projects.touch()
-
+        return self.get_result()
 
 class ToggleArchivedProjectsAction(flow.Action):
 

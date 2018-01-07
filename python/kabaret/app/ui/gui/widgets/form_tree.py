@@ -244,7 +244,8 @@ class FormField(QtWidgets.QTreeWidgetItem):
         pass
 
     def update_height(self, w):
-        self.setSizeHint(1, w.size())
+        size = w.size().boundedTo(QtCore.QSize(32, 32))
+        self.setSizeHint(1, size)
         self.treeWidget().scheduleDelayedItemsLayout()
         # self.treeWidget().doItemsLayout()
 
@@ -304,6 +305,7 @@ QTreeView[form_tree="true"]::item:hover {
     border-bottom: 1px solid red;
     */
     color: palette(highlight);
+    border: none;
 }
 /*
 QTreeView[form_tree="true"]::branch {

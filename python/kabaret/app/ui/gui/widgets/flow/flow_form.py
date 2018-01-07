@@ -52,7 +52,9 @@ class ObjectField(FlowField):
         # b.clicked.connect(self.goto)
         # w.layout().addWidget(b, 100)
 
-        actions_menu = ObjectActionsMenu(self.session, w, tree.run_action)
+        actions_menu = ObjectActionsMenu(
+            self.session, w, tree.show_action_dialog
+        )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
         tree.setFirstItemColumnSpanned(self, False)
@@ -71,8 +73,8 @@ class ObjectField(FlowField):
 
 class ActionField(FlowField):
 
-    def run_action(self):
-        self.treeWidget().run_action(self.oid)
+    def show_action_dialog(self):
+        self.treeWidget().show_action_dialog(self.oid)
 
     def build(self):
         self.setFlags(QtCore.Qt.ItemIsEnabled)  # not selectable
@@ -80,7 +82,7 @@ class ActionField(FlowField):
         tree = self.treeWidget()
 
         # self.setText(0, '   ')
-        #self.setIcon(0, self._get_config_icon())
+        # self.setIcon(0, self._get_config_icon())
 
         w = QtWidgets.QWidget(tree)
         lo = QtWidgets.QHBoxLayout()
@@ -88,13 +90,14 @@ class ActionField(FlowField):
         w.setLayout(lo)
 
         b = QtWidgets.QPushButton('[%s]' % (self._label,), w)
-        b.clicked.connect(self.run_action)
+        b.clicked.connect(self.show_action_dialog)
         icon = self._get_config_icon()
         if icon is not None:
             b.setIcon(icon)
         w.layout().addWidget(b, 100)
 
-        actions_menu = ObjectActionsMenu(self.session, w, tree.run_action)
+        actions_menu = ObjectActionsMenu(
+            self.session, w, tree.show_action_dialog)
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
@@ -165,7 +168,9 @@ class ParamField(FlowField):
 
         w.layout().addWidget(self._editor, 100)
 
-        actions_menu = ObjectActionsMenu(self.session, w, tree.run_action)
+        actions_menu = ObjectActionsMenu(
+            self.session, w, tree.show_action_dialog
+        )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
@@ -177,49 +182,32 @@ class ParamField(FlowField):
     def update_content(self):
         self._editor.update()
 
-# class TopFlowField(FlowField):
 
-#     def build(self):
-#         self.setFlags(QtCore.Qt.ItemIsEnabled)
-#         #self.setFlags(QtCore.Qt.NoItemFlags)
+class ActionButtonsField(FlowField):
 
-#         self.setText(0, self.oid)
-#         tree = self.treeWidget()
+    def build(self):
+        self.setFlags(QtCore.Qt.ItemIsEnabled)  # not selectable
 
-#         tree.setFirstItemColumnSpanned(self, True)
-#         self.build_children()
-#         self.setExpanded(True)
-#         return
-#         # COL 0
+        tree = self.treeWidget()
 
-#         w = QtWidgets.QWidget(tree)
-#         lo = QtWidgets.QHBoxLayout()
-#         #lo.setContentsMargins(0, 0, 0, 0)
-#         lo.setSpacing(0)
-#         w.setLayout(lo)
+        w = QtWidgets.QWidget(tree)
+        lo = QtWidgets.QHBoxLayout()
+        lo.setContentsMargins(2, 2, 2, 2)
+        w.setLayout(lo)
 
-#         b = QtWidgets.QToolButton(tree)
-#         b.setText('<')
-#         lo.addWidget(b)
+        # build new buttons
+        buttons = self.session.cmds.Flow.get_action_buttons(self.oid)
+        for button in buttons:
+            b = QtWidgets.QPushButton('[%s]' % (button,), w)
+            b.clicked.connect(lambda checked, b=button: self._on_button(b))
+            lo.addWidget(b)
 
-#         b = QtWidgets.QToolButton(tree)
-#         b.setProperty('hide_arrow', True)
-#         b.setText('*')
-#         b.setPopupMode(b.InstantPopup)
-#         for oid in ('/Home', '/Home/projects'):
-#             a = QtWidgets.QAction(oid, b)
-#             a.triggered.connect(lambda t=tree, oid=oid: t.goto(oid))
-#             b.addAction(a)
-#         lo.addWidget(b)
+        # lo.addStretch(100)
 
-#         b = QtWidgets.QToolButton(tree)
-#         b.setText('>')
-#         lo.addWidget(b)
+        tree.setItemWidget(self, 1, w)
 
-#         tree.setItemWidget(self, 0, w)
-
-#         # COL 1
-#         self.setText(1, self.oid)
+    def _on_button(self, button):
+        self.treeWidget().run_action(self.oid, button)
 
 
 class FlowForm(FormTree):
@@ -270,11 +258,18 @@ class FlowForm(FormTree):
                     'Unsupported relation %r under %r' % (relation_type, oid)
                 )
 
+        is_action = session.cmds.Flow.is_action(oid)
+        if is_action:
+            ActionButtonsField(parent_item, session, oid, {})
+
     def open(self, oid):
         self.page.open(oid)
 
     def goto(self, oid):
         self.page.goto(oid)
 
-    def run_action(self, action_oid):
-        self.page.run_action(action_oid)
+    def show_action_dialog(self, action_oid):
+        self.page.show_action_dialog(action_oid)
+
+    def run_action(self, action_oid, button):
+        self.page.run_action(action_oid, button)

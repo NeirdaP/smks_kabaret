@@ -276,7 +276,7 @@ class Films(Map):
 # ------------------------------------------------- PROJECT
 
 
-class Launcher(Object):
+class Launcher(Action):
     pass
 
 
@@ -357,13 +357,46 @@ class MultiChoiceValueTest(values.MultiChoiceValue):
     edit = Child(EditChoicesAction)
 
 
+class TestActionNoDialog(Action):
+
+    def needs_dialog(self):
+        return False
+
+    def run(self, butoon):
+        print('NO DIALOG', self.oid())
+
+
+class SubTestActionWithDialog(Action):
+
+    sub_action = Child(TestActionNoDialog)
+
+    def get_buttons(self):
+        return ['Yes', 'No']
+
+    def run(self, button):
+        print('Action With Dialog:', button)
+
+
+class TestActionWithDialog(SubTestActionWithDialog):
+
+    sub_with_dialog = Child(SubTestActionWithDialog)
+
+
+class Tests(Object):
+
+    x = Param([], MultiChoiceValueTest).editor('multichoices')
+    y = BoolParam(True)
+
+    no_dialog = Child(TestActionNoDialog)
+    with_dialog = Child(TestActionWithDialog)
+
+
 class TestProject(Object):
 
     open = Child(Launchers)
     banks = Child(Banks)
     films = Child(Films)
 
-    x = Param([], MultiChoiceValueTest).editor('multichoices')
-    y = BoolParam(True)
+    tests = Child(Tests)
     settings = Child(Settings)
     admin = Child(Admin)
