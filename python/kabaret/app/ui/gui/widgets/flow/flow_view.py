@@ -61,6 +61,12 @@ class FlowPage(QtWidgets.QWidget):
         self._master_page = None
         self._dialogs = {}  # oid to dialg widget
 
+    def root_oid(self):
+        return self._navigator.root_oid()
+
+    def current_oid(self):
+        return self._navigator.current_oid()
+
     def set_master_page(self, page):
         '''
         When a page is created by another one (as a dialog),
@@ -116,7 +122,7 @@ class FlowPage(QtWidgets.QWidget):
         # form_w.set_on_action_goto_callback(self.goto)
 
         def on_dialog_close(result, page=self, oid=action_oid):
-            print('......> CLOSING ACTION DIALOG', action_oid)
+            #print('......> CLOSING ACTION DIALOG', action_oid)
             dialog = page._dialogs.pop(oid)
             dialog.deleteLater()
         dialog.finished.connect(on_dialog_close)
@@ -161,7 +167,7 @@ class FlowPage(QtWidgets.QWidget):
         self.form.clear()
 
     def refresh(self):
-        oid = self._navigator.current_oid()
+        oid = self.current_oid()
         view_title = self.session.cmds.Flow.get_source_display(oid)
         self.view.set_view_title(view_title)
 
@@ -170,7 +176,6 @@ class FlowPage(QtWidgets.QWidget):
         self.nav_oid.update()
         self.nav_ctrl.update()
 
-        oid = self._navigator.current_oid()
         self.form.build_roots(oid)
 
     def receive_event(self, event, data):
@@ -247,7 +252,7 @@ class FlowView(View):
 
     def create_view(self, oid=None):
         if oid is None:
-            oid = self.page._navigator.current_oid()
+            oid = self.page.current_oid()
         self.duplicate_view(oid=oid)
 
     def receive_event(self, event, data):

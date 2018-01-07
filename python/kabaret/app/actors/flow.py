@@ -256,11 +256,10 @@ class Get_Actions(Cmd):
     def _decode(self, oid):
         self.oid = oid
 
-    def _execute(self):
-        show_protected = True
+    def _get_actions(self, o, rel_path):
+        #print('GET ACTION FOR', o.oid())
+        show_protected = False
         show_hidden = True
-
-        o = self.actor().get_object(self.oid)
 
         action_infos = []
         for relation in o._mng.relations():
@@ -269,26 +268,39 @@ class Get_Actions(Cmd):
             if not show_hidden and relation.is_hidden():
                 continue
             relation_related_type = relation.related_type
-            if (
-                relation_related_type is None or not
-                issubclass(relation_related_type, flow.Action)
-            ):
-                continue
-            if not relation_related_type.SHOW_IN_PARENT_INLINE:
+            if relation.related_type is None:
                 continue
 
-            action_infos.append((
-                relation.index,
-                relation.group,
-                relation.name,
-                {
-                    'action_icon': relation_related_type.ICON,
-                    'ui': relation.get_ui(),
-                    # FIXME: should be handled by the relation!
-                    'oid': self.oid + '/' + relation.name,
-                }
-            ))
+            if issubclass(relation_related_type, flow.Action):
+                if not rel_path and not relation_related_type.SHOW_IN_PARENT_INLINE:
+                    continue
 
+                p = '/'.join(rel_path)
+                p = p and p+': ' or ''
+                action_infos.append((
+                    relation.index,
+                    relation.group,
+                    p+relation.name,
+                    {
+                        'action_icon': relation_related_type.ICON,
+                        'ui': relation.get_ui(),
+                        # FIXME: should be handled by the relation!
+                        'oid': o.oid() + '/' + relation.name,
+                        'path': rel_path,
+                    }
+                ))
+            elif issubclass(relation_related_type, flow.values.Value):
+                action_infos.extend(
+                    self._get_actions(
+                        getattr(o, relation.name), rel_path+(relation.name,)
+                    )
+                )
+
+        return action_infos
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        action_infos = self._get_actions(o, ())
         return sorted(action_infos)
 
 

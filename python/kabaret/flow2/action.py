@@ -15,7 +15,7 @@
 '''
 
 from .object import Object
-from .relations import SessionParam
+from .relations import SessionParam, Parent
 
 
 class Action(Object):
@@ -27,7 +27,6 @@ class Action(Object):
     # does this action shows in parent's detailed GUI ?
     SHOW_IN_PARENT_DETAILS = True
 
-    # FIXME: this should not be stored in value store (should be memory value)
     message = SessionParam().editor('textarea', wrap=True).ui(editable=False)
 
     @classmethod
@@ -125,3 +124,30 @@ class ConnectAction(Object):
 
     def run(self, source):
         raise NotImplementedError()
+
+
+class ChoiceValueSetAction(Action):
+
+    SHOW_IN_PARENT_INLINE = False
+    VALUE_TO_SET = None
+
+    _choice_value = Parent()
+
+    def needs_dialog(self):
+        return False
+
+    def run(self, button):
+        self._choice_value.set(self.VALUE_TO_SET)
+
+
+class ChoiceValueSelectAction(Action):
+
+    SHOW_IN_PARENT_INLINE = False
+
+    _choice_value = Parent()
+
+    def get_buttons(self):
+        return self._choice_value.choices()
+
+    def run(self, button):
+        self._choice_value.set(button)

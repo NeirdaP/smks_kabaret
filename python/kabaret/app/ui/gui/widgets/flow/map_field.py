@@ -12,7 +12,7 @@ from qtpy import QtWidgets, QtGui, QtCore
 from kabaret.app import resources
 
 from ..form_tree import FieldTreeWidget, ResizableWidget
-from .flow_field import FlowField, ObjectActionsMenu
+from .flow_field import FlowField, ObjectActionMenuManager, ObjectActionsMenu
 
 
 class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
@@ -206,11 +206,20 @@ class MapField(FlowField):
 
         w.layout().addLayout(top_lo)
 
-        def mapped_double_clicked(item, col):
-            tree.goto(item.oid)
-        self._map_tree = MapFieldTree(w)
-        self._map_tree.itemDoubleClicked.connect(mapped_double_clicked)
+        self._mapped_action_manager = ObjectActionMenuManager(
+            self.session, tree.show_action_dialog
+        )
+        self._mapped_action_menu = QtWidgets.QMenu(tree)
 
+        # def mapped_double_clicked(item, col):
+        #     tree.goto(item.oid)
+        self._map_tree = MapFieldTree(w)
+        self._map_tree.itemDoubleClicked.connect(
+            self._on_mapped_double_clicked
+        )
+        self._map_tree.customContextMenuRequested.connect(
+            self._on_mapped_context_menu
+        )
         lo.addWidget(self._map_tree)
 
         fle = MapFieldFilterLineEdit(w, self._map_tree)
@@ -218,3 +227,16 @@ class MapField(FlowField):
 
         tree.setItemWidget(self, 1, w)
         self.update_content()
+
+    def _on_mapped_double_clicked(self, item, col):
+        self.treeWidget().goto(item.oid)
+
+    def _on_mapped_context_menu(self, point):
+        item = self._map_tree.itemAt(point)
+        got_actions = self._mapped_action_manager.update_menu(
+            item.oid, self._mapped_action_menu
+        )
+        if got_actions:
+            self._mapped_action_menu.exec_(
+                self._map_tree.viewport().mapToGlobal(point)
+            )

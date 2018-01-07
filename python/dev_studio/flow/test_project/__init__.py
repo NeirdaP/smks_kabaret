@@ -4,6 +4,7 @@ from collections import OrderedDict
 from kabaret.flow2 import (
     values,
     Object, Map, Action,
+    ChoiceValueSetAction, ChoiceValueSelectAction,
     Child, Parent, Computed,
     Param, IntParam, BoolParam, HashParam
 )
@@ -22,9 +23,42 @@ class TextEditAction(Action):
     ICON = 'notepad'
 
 
+class SetWAIT(ChoiceValueSetAction):
+    ICON = 'status_WAIT'
+    VALUE_TO_SET = 'WAIT'
+
+
+class SetWIP(ChoiceValueSetAction):
+    ICON = 'status_WIP'
+    VALUE_TO_SET = 'WIP'
+
+
+class SetRVW(ChoiceValueSetAction):
+    ICON = 'status_RVW'
+    VALUE_TO_SET = 'RVW'
+
+
+class SetRTK(ChoiceValueSetAction):
+    ICON = 'status_RTK'
+    VALUE_TO_SET = 'RTK'
+
+
+class SetDONE(ChoiceValueSetAction):
+    ICON = 'status_DONE'
+    VALUE_TO_SET = 'DONE'
+
+
 class StatusValue(values.ChoiceValue):
+
     STRICT_CHOICES = True
     CHOICES = ['NYS', 'WAIT', 'WIP', 'RVW', 'RTK', 'DONE', 'OOP']
+
+    wait = Child(SetWAIT)
+    wip = Child(SetWIP)
+    rvw = Child(SetRVW)
+    rtk = Child(SetRTK)
+    done = Child(SetDONE)
+    other = Child(ChoiceValueSelectAction)
 
 
 class Status(Param):
@@ -181,6 +215,17 @@ class Comp(ShotObject):
     ICON = 'natron'
 
 
+class SomeAction(Action):
+
+    ICON = 'shot'
+
+    def needs_dialog(self):
+        return False
+
+    def run(self, button):
+        print('ACTION', self.oid())
+
+
 class Shot(Object):
 
     ICON = 'shot'
@@ -188,12 +233,16 @@ class Shot(Object):
     status = Status().watched()
     montage = Child(Montage)
 
+    film = Parent(2)
+
     casting = Child(Casting)
     animatic = Child(ShotTask)
     sound = Child(ShotTask)
     anim = Child(ShotTask)
     lighting = Child(ShotTask)
     comp = Child(ShotTask)
+
+    some_action = Child(SomeAction)
 
     @classmethod
     def get_source_display(cls, oid):
@@ -236,7 +285,8 @@ class Shots(Map):
 
     def _fill_row_cells(self, row, item):
         '''
-        Subclasses must override this to fill value for each column returned by columns()
+        Subclasses must override this to fill value for each
+        column returned by columns()
         '''
         row['Name'] = item.name()
         row['Status'] = item.status.get()
@@ -307,7 +357,7 @@ class MayaSettings(Object):
 
 class Settings(Object):
 
-    #project = Parent()
+    project = Parent()
 
     image = Child(ImageSettings)
     Maya = Child(MayaSettings)
@@ -342,19 +392,17 @@ class ProjectMonkeyPatch(Object):
 
 class Admin(Object):
 
+    project = Parent()
+
     create_folders = Child(CreateProjectFoldersAction)
     reversion = Child(ReversionAdmin)
     project_monkey_patch = Child(ProjectMonkeyPatch)
 
 
-class EditChoicesAction(Action):
-    pass
-
-
 class MultiChoiceValueTest(values.MultiChoiceValue):
     CHOICES = ['WIP', 'RTK', 'DONE']
 
-    edit = Child(EditChoicesAction)
+    edit = Child(ChoiceValueSelectAction)
 
 
 class TestActionNoDialog(Action):

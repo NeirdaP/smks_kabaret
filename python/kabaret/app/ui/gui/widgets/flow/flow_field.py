@@ -13,39 +13,14 @@ from kabaret.app import resources
 from ..form_tree import FormField
 
 
-class ObjectActionsMenu(QtWidgets.QWidget):
+class ObjectActionMenuManager(object):
 
-    def __init__(self, session, parent, action_callback):
-        super(ObjectActionsMenu, self).__init__(parent)
+    def __init__(self, session, action_callback):
+        super(ObjectActionMenuManager, self).__init__()
         self.session = session
+        self.action_callback = action_callback
 
-        self._action_callback = action_callback
-
-        # self.setStyleSheet('background-color: red;')
-        self.setLayout(QtWidgets.QHBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
-        self.layout().setSpacing(0)
-
-        tb = QtWidgets.QToolButton(self)
-        tb.setText('+')
-        tb.setArrowType(QtCore.Qt.NoArrow)
-        tb.setProperty('hide_arrow', True)
-        tb.setProperty('no_border', True)
-        tb.setPopupMode(tb.InstantPopup)
-        try:
-            icon = resources.get_icon(('icons.gui', 'menu_arrow'), self)
-        except resources.NotFoundError as err:
-            print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
-        else:
-            tb.setIcon(icon)
-
-        self._menu = QtWidgets.QMenu(tb)
-        tb.setMenu(self._menu)
-        self.layout().addWidget(tb)
-
-        self.set_actions(None)
-
-    def load_actions(self, oid):
+    def update_menu(self, oid, menu):
         actions_info = self.session.cmds.Flow.get_actions(oid)
         # =>  (
         #         relation.index,
@@ -74,35 +49,15 @@ class ObjectActionsMenu(QtWidgets.QWidget):
                 enabled,
                 icon_ref
             ))
-        self.set_actions(actions)
-
-    def set_actions(self, actions):
-        if not actions:
-            # self.setEnabled(False)
-            self.hide()
-            return
-        # self.setEnabled(True)
-        self.show()
-
-        if self._action_callback is None:
-            print(
-                'WARNING, editor %r for %r requests action menu update '
-                'but has no action_callable !!!' % (
-                    self._editor, self._editor._field.field_id(),
-                )
-            )
-            return
-
-        self.show()
 
         last_group = None
-        self._menu.clear()
-        menu = self._menu
+        menu.clear()
         for group, label, data, enabled, icon_ref in actions:
             if last_group != group:
                 menu.addSeparator()
             last_group = group
-            menu_callback = lambda data=data: self._on_action_menu(data)  # noqa
+            action_oid = data['oid']
+            menu_callback = lambda oid=action_oid: self.action_callback(oid)  # noqa
             action = menu.addAction(label, menu_callback)
             if not enabled:
                 action.setEnabled(False)
@@ -114,8 +69,121 @@ class ObjectActionsMenu(QtWidgets.QWidget):
                 else:
                     action.setIcon(icon)
 
-    def _on_action_menu(self, data):
-        self._action_callback(data['oid'])
+        return bool(actions)
+
+
+class ObjectActionsMenu(QtWidgets.QWidget):
+
+    def __init__(self, session, parent, action_callback):
+        super(ObjectActionsMenu, self).__init__(parent)
+        self._menu_manager = ObjectActionMenuManager(
+            session, action_callback
+        )
+        self.session = session
+
+        # self._action_callback = action_callback
+
+        # self.setStyleSheet('background-color: red;')
+        self.setLayout(QtWidgets.QHBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
+        self.layout().setSpacing(0)
+
+        tb = QtWidgets.QToolButton(self)
+        tb.setText('+')
+        tb.setArrowType(QtCore.Qt.NoArrow)
+        tb.setProperty('hide_arrow', True)
+        tb.setProperty('no_border', True)
+        tb.setPopupMode(tb.InstantPopup)
+        try:
+            icon = resources.get_icon(('icons.gui', 'menu_arrow'), self)
+        except resources.NotFoundError as err:
+            print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
+        else:
+            tb.setIcon(icon)
+
+        self._menu = QtWidgets.QMenu(tb)
+        tb.setMenu(self._menu)
+        self.layout().addWidget(tb)
+
+        self.hide()
+        # self.set_actions(None)
+
+    def load_actions(self, oid):
+        got_actions = self._menu_manager.update_menu(oid, self._menu)
+        if not got_actions:
+            self.hide()
+        else:
+            self.show()
+        return
+
+    #     actions_info = self.session.cmds.Flow.get_actions(oid)
+    #     # =>  (
+    #     #         relation.index,
+    #     #         relation.group,
+    #     #         relation.name,
+    #     #         {
+    #     #             'action_icon': relation_related_type.ICON,
+    #     #             'ui': relation.get_ui(),
+    #     #             #FIXME: should be handled by the relation!
+    #     #             'oid': related_oid+'/'+relation.name,
+    #     #         }
+    #     #     )
+
+    #     actions = []
+    #     for index, group, name, data in actions_info:
+    #         enabled = data.get('ui', {}).get('enabled', True)
+    #         icon_name = data.get('action_icon') or 'action'
+    #         icon_ref = ('icons.flow', icon_name)
+    #         label = data.get('ui', {}).get('label')
+    #         if label is None:
+    #             label = name.strip('_').replace('_', ' ').title()
+    #         actions.append((
+    #             group,
+    #             label,
+    #             data,
+    #             enabled,
+    #             icon_ref
+    #         ))
+    #     self.set_actions(actions)
+
+    # def set_actions(self, actions):
+    #     if not actions:
+    #         # self.setEnabled(False)
+    #         self.hide()
+    #         return
+    #     # self.setEnabled(True)
+    #     self.show()
+
+    #     if self._action_callback is None:
+    #         print(
+    #             'WARNING, editor %r for %r requests action menu update '
+    #             'but has no action_callable !!!' % (
+    #                 self._editor, self._editor._field.field_id(),
+    #             )
+    #         )
+    #         return
+
+    #     last_group = None
+    #     self._menu.clear()
+    #     menu = self._menu
+    #     for group, label, data, enabled, icon_ref in actions:
+    #         if last_group != group:
+    #             menu.addSeparator()
+    #         last_group = group
+    #         menu_callback = lambda data=data: self._on_action_menu(data)  # noqa
+    #         action = menu.addAction(label, menu_callback)
+    #         if not enabled:
+    #             action.setEnabled(False)
+    #         if icon_ref and icon_ref[1]:
+    #             try:
+    #                 icon = resources.get_icon(icon_ref, self)
+    #             except resources.NotFoundError as err:
+    #                 print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
+    #             else:
+    #                 action.setIcon(icon)
+
+    # def _on_action_menu(self, data):
+    #     self._action_callback(data['oid'])
 
 
 class ObjectSummary(QtWidgets.QWidget):
@@ -149,24 +217,36 @@ class FlowField(FormField):
 
         super(FlowField, self).__init__(parent)
 
-        # self.setIcon(0, self._get_config_icon())
-
-    def _get_config_icon(self):
-        icon_name = self.ui_config.get('icon', 'object')
-        if not icon_name:
-            return None
-
+    def _get_icon(self, icon_name):
         icon_ref = ('icons.flow', icon_name)
         try:
             icon = resources.get_icon(icon_ref, self.treeWidget())
         except resources.NotFoundError as err:
             print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
             return None
-
         return icon
 
+    def _get_config_icon(self):
+        icon_name = self.ui_config.get('icon', 'object')
+        if not icon_name:
+            return None
+        return self._get_icon(icon_name)
+
+    def _get_icon_for(self, text):
+        first_word = text.split(' ', 1)[0]
+        return self._get_icon('status_' + first_word.upper())
+        # icon_ref = ('icons.flow', 'status_' + first_word)
+        # try:
+        #     icon = resources.get_icon(icon_ref, self.treeWidget())
+        # except resources.NotFoundError as err:
+        #     return None
+        # return icon
+
     def activated(self, col):
-        if QtWidgets.QApplication.keyboardModifiers() & QtCore.Qt.ControlModifier:
+        if (
+            QtWidgets.QApplication.keyboardModifiers() &
+            QtCore.Qt.ControlModifier
+        ):
             self.treeWidget().open(self.oid)
             return True
         return None

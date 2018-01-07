@@ -68,5 +68,8 @@ from . import values
 from .value_store import AbstractValueStore, MemoryValueStore
 
 from .object import Object, SessionObject, Root
-from .action import Action, ConnectAction
+from .action import (
+    Action, ConnectAction,
+    ChoiceValueSetAction, ChoiceValueSelectAction,
+)
 from .map import Map

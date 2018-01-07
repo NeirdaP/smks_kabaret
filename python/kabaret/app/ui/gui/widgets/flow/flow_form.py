@@ -71,6 +71,76 @@ class ObjectField(FlowField):
         tree.setItemWidget(self, 1, w)
 
 
+class ParentField(FlowField):
+
+    def __init__(self, parent, session, oid, ui_config=None):
+        self._dont_build = True  # Ouch :/ uggly
+        super(ParentField, self).__init__(parent, session, oid, ui_config)
+
+        # all this uggly trick is to have the ParentFields
+        # at the top of the relation list.
+        # TODO: maybe this should be handled by the relation indices.
+        # (so that CLI does not need to deal with this too)
+        self._dont_build = False
+        try:
+            parent = parent.invisibleRootItem()
+        except:
+            # this means parent is not the tree but an item.
+            # cool.
+            pass
+
+        index = parent.indexOfChild(self)
+        i = parent.takeChild(index)
+        # FIXME: 0 should be "index of last ParentFiled":
+        parent.insertChild(0, i)
+        self.build()
+
+    def get_icon(self):
+        # TODO: use a cmd to get the actual icon ?
+        return self._get_icon('parent')
+
+    def goto(self):
+        self.treeWidget().goto(self.oid)
+
+    def build(self):
+        if self._dont_build:
+            return
+
+        self.setFlags(QtCore.Qt.ItemIsEnabled)  # not selectable
+
+        tree = self.treeWidget()
+
+        w = QtWidgets.QWidget(tree)
+        lo = QtWidgets.QHBoxLayout()
+        lo.setContentsMargins(2, 2, 2, 2)
+        w.setLayout(lo)
+
+        b = QtWidgets.QPushButton('Go back to %s' % (self._label,), w)
+        b.clicked.connect(self.goto)
+        icon = self.get_icon()
+        if icon is not None:
+            b.setIcon(icon)
+        w.layout().addWidget(b, 100)
+
+        if 0:
+            # this is too many action everywhere, let's light it up.
+            actions_menu = ObjectActionsMenu(
+                self.session, w, tree.show_action_dialog)
+            w.layout().addWidget(actions_menu)
+            actions_menu.load_actions(self.oid)
+
+        if 0:
+            # Until the summary gets touch reactive, let's not
+            # show it too much :p
+            summary = ObjectSummary(self.session, w)
+            summary.load_summary(self.oid)
+            w.layout().addWidget(summary)
+
+        w.layout().addStretch(100)
+
+        tree.setItemWidget(self, 1, w)
+
+
 class ActionField(FlowField):
 
     def show_action_dialog(self):
@@ -128,15 +198,6 @@ class ParamField(FlowField):
         self.session.cmds.Flow.set_value(
             self.oid, new_value
         )
-
-    def _get_icon_for(self, text):
-        first_word = text.split(' ', 1)[0]
-        icon_ref = ('icons.flow', 'status_' + first_word)
-        try:
-            icon = resources.get_icon(icon_ref, self.treeWidget())
-        except resources.NotFoundError as err:
-            return None
-        return icon
 
     def set_read_only(self):
         self._editor.configure(self._get_value, None)
@@ -198,8 +259,13 @@ class ActionButtonsField(FlowField):
         # build new buttons
         buttons = self.session.cmds.Flow.get_action_buttons(self.oid)
         for button in buttons:
-            b = QtWidgets.QPushButton('[%s]' % (button,), w)
-            b.clicked.connect(lambda checked, b=button: self._on_button(b))
+            b = QtWidgets.QPushButton(button.title(), w)
+            b.clicked.connect(
+                lambda checked=None, b=button: self._on_button(b)
+            )
+            icon = self._get_icon_for(button)
+            if icon is not None:
+                b.setIcon(icon)
             lo.addWidget(b)
 
         # lo.addStretch(100)
@@ -253,6 +319,11 @@ class FlowForm(FormTree):
             elif relation_type == 'Child':
                 ObjectField(parent_item, session, related_oid, ui_config)
 
+            elif relation_type == 'Parent':
+                if oid != self.page.current_oid():
+                    continue
+                ParentField(parent_item, session, related_oid, ui_config)
+
             else:
                 raise ValueError(
                     'Unsupported relation %r under %r' % (relation_type, oid)
@@ -260,7 +331,7 @@ class FlowForm(FormTree):
 
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
-            ActionButtonsField(parent_item, session, oid, {})
+            ActionButtonsField(parent_item, session, oid)
 
     def open(self, oid):
         self.page.open(oid)
