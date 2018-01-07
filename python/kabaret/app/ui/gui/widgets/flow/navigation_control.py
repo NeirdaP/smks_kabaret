@@ -82,12 +82,15 @@ class NavigationButton(QtWidgets.QToolButton):
         # m.deleteLater()
         # return m
 
-    def mouseReleaseEvent(self, e):
+    def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.RightButton:
             self._show_navigables_menu(self.nav_widget.current_oid())
-        return super(NavigationButton, self).mouseReleaseEvent(e)
+        return super(NavigationButton, self).mousePressEvent(e)
 
     def mouseMoveEvent(self, e):
+        if not e.buttons() & QtCore.Qt.LeftButton:
+            return
+
         mimeData = QtCore.QMimeData()
         mimeData.setText(json.dumps({'oid': self.oid}))
 

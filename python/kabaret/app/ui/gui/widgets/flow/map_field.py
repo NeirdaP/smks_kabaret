@@ -78,6 +78,17 @@ class MapFieldTree(FieldTreeWidget):
         mime_data.setText(json.dumps(items[0].drag_data()))
         return mime_data
 
+    def mousePressEvent(self, e):
+        if e.button() == QtCore.Qt.LeftButton:
+            self.setDragEnabled(True)
+        super(MapFieldTree, self).mousePressEvent(e)
+        if e.button() == QtCore.Qt.RightButton:
+            self.customContextMenuRequested.emit(e.pos())
+
+    def mouseReleaseEvent(self, e):
+        self.setDragEnabled(False)
+        super(MapFieldTree, self).mouseReleaseEvent(e)
+
     def get_item(self, oid):
         for i in range(self.topLevelItemCount()):
             item = self.topLevelItem(i)
@@ -233,6 +244,9 @@ class MapField(FlowField):
 
     def _on_mapped_context_menu(self, point):
         item = self._map_tree.itemAt(point)
+        if item is None:
+            return
+
         got_actions = self._mapped_action_manager.update_menu(
             item.oid, self._mapped_action_menu
         )
