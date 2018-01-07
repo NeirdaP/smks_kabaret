@@ -309,6 +309,7 @@ class Is_Action(Cmd):
         else:
             return isinstance(o, flow.Action)
 
+
 @FlowCmds.cmd
 class Action_Needs_Dialog(Cmd):
     '''
@@ -322,6 +323,7 @@ class Action_Needs_Dialog(Cmd):
     def _execute(self):
         o = self.actor().get_object(self.oid)
         return o.needs_dialog()
+
 
 @FlowCmds.cmd
 class Get_Action_Buttons(Cmd):
@@ -404,7 +406,7 @@ class Call(Cmd):
 @FlowCmds.cmd
 class Flush_Projects(Cmd):
     '''
-    Drop all the Flow projects so they can (should :p) be 
+    Drop all the Flow projects so they can (should :p) be
     garbage collected.
     Next attemp to access a project will reload its sources
     before instanciatin it.
@@ -420,7 +422,7 @@ class Flush_Projects(Cmd):
 @FlowCmds.cmd
 class Get_Navigable_Oids(Cmd):
     '''
-    Drop all the Flow projects so they can (should :p) be 
+    Drop all the Flow projects so they can (should :p) be
     garbage collected.
     Next attemp to access a project will reload its sources
     before instanciatin it.
@@ -439,17 +441,19 @@ class Get_Navigable_Oids(Cmd):
         if object is None:
             return [from_oid]
 
-        def allow_relation(r): return (
-            # not r.name == object.name()
-            not r.name.startswith('_')
-            and r.related_type
-            and not r.is_hidden()
-            and not issubclass(r.related_type, flow.Action)
-            and not issubclass(r.related_type, flow.values.Value)
-        )
+        def allow_relation(r):
+            return (
+                # not r.name == object.name()
+                not r.name.startswith('_')
+                and r.related_type
+                and not r.is_hidden()
+                and not issubclass(r.related_type, flow.Action)
+                and not issubclass(r.related_type, flow.values.Value)
+            )
 
         # FIXME: this should be handled by the relations!
-        def get_related_oid(p, n): return p + '/' + n
+        def get_related_oid(p, n):
+            return p + '/' + n
 
         # full oids with siblings:
 
@@ -692,9 +696,13 @@ class CreateProjectAction(flow.Action):
         self._home.projects.touch()
         return self.get_result()
 
+
 class ToggleArchivedProjectsAction(flow.Action):
 
     _home = flow.Parent()
+
+    def needs_dialog(self):
+        return False
 
     def get_buttons(self):
         return []
@@ -706,6 +714,9 @@ class ToggleArchivedProjectsAction(flow.Action):
 class ToggleProjectsTypeAction(flow.Action):
 
     _home = flow.Parent()
+
+    def needs_dialog(self):
+        return False
 
     def get_buttons(self):
         return []
@@ -921,10 +932,14 @@ class Flow(Actor):
         )
 
     def get_project_qualified_type_name(self, project_name):
-        return self._project_list_value_store.hash_get_key('ProjectsType', project_name)
+        return self._project_list_value_store.hash_get_key(
+            'ProjectsType', project_name
+        )
 
     def get_project_status(self, project_name):
-        return self._project_list_value_store.hash_get_key('ProjectsStatus', project_name)
+        return self._project_list_value_store.hash_get_key(
+            'ProjectsStatus', project_name
+        )
 
     def create_home_value_store(self):
         return self.create_project_value_store('_Home_')
