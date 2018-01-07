@@ -8,6 +8,7 @@ from __future__ import print_function
 import json
 
 from qtpy import QtWidgets, QtGui, QtCore
+import qtpy
 
 from kabaret.app import resources
 from ..flow_layout import FlowLayout
@@ -90,7 +91,10 @@ class NavigationButton(QtWidgets.QToolButton):
         mimeData = QtCore.QMimeData()
         mimeData.setText(json.dumps({'oid': self.oid}))
 
-        pixmap = QtGui.QPixmap.grabWidget(self)
+        if qtpy.API_NAME == 'PyQt5':
+            pixmap = self.grab()
+        else:
+            pixmap = QtGui.QPixmap.grabWidget(self)
 
         # below makes the pixmap half transparent
         painter = QtGui.QPainter(pixmap)
