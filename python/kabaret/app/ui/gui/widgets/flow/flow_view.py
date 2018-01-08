@@ -245,7 +245,7 @@ class FlowView(View):
 
     def reload_projects(self):
         self.session.cmds.Flow.flush_projects()
-        self.refresh()
+        self.page.refresh()
 
     def _activate_dev_tools(self):
         dev_menu = self.menubar.addMenu('[DEV]')
