@@ -51,9 +51,6 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
                     self.setIcon(i, icon)
             self.setText(i, row.get(col, '!'))
 
-    def drag_data(self):
-        return {'oid': self.oid}
-
 
 class MapFieldTree(FieldTreeWidget):
 
@@ -75,7 +72,17 @@ class MapFieldTree(FieldTreeWidget):
             return None     # no drag whit more than one item, sorry :/
 
         mime_data = super(MapFieldTree, self).mimeData(items)
-        mime_data.setText(json.dumps(items[0].drag_data()))
+        oid_list = [item.oid for item in items]
+        oids = '\n'.join(oid_list)
+        mime_data.setText(oids)
+        mime_data.setData(
+            'kabaret/flow_oids',
+            oids.encode('UTF-8')
+        )
+        mime_data.setData(
+            'application/json',
+            json.dumps(oid_list).encode('UTF-8')
+        )
         return mime_data
 
     def mousePressEvent(self, e):
@@ -156,6 +163,15 @@ class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
                 "}"
             )
         self.map_tree.apply_filter(text)
+
+    def dropEvent(self, e):
+        md = e.mimeData()
+        if md.hasFormat('kabaret/flow_oid'):
+            oid = str(md.data('kabaret/flow_oid'))
+            e.acceptProposedAction()
+            self.setText(oid)
+        else:
+            super(MapFieldFilterLineEdit, self).dropEvent(e)
 
 
 class MapField(FlowField):

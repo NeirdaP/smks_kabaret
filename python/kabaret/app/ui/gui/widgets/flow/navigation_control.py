@@ -74,7 +74,7 @@ class NavigationButton(QtWidgets.QToolButton):
                 label, oid = entry
                 if oid == self.oid:
                     label = '<%s>' % (label,)
-                a = m.addAction(
+                m.addAction(
                     label, lambda oid=oid: self._goto_oid(oid)
                 )
 
@@ -92,7 +92,15 @@ class NavigationButton(QtWidgets.QToolButton):
             return
 
         mimeData = QtCore.QMimeData()
-        mimeData.setText(json.dumps({'oid': self.oid}))
+        mimeData.setText(self.oid)
+        mimeData.setData(
+            'kabaret/flow_oids',
+            self.oid.encode('UTF-8')
+        )
+        mimeData.setData(
+            'application/json',
+            json.dumps(self.oid).encode('UTF-8')
+        )
 
         if qtpy.API_NAME == 'PyQt5':
             pixmap = self.grab()
@@ -133,7 +141,7 @@ class NavigationOIDControls(QtWidgets.QWidget):
 
         self._navigator = navigator
 
-        lo = QtWidgets.QHBoxLayout()
+        QtWidgets.QHBoxLayout()
 
         self.bt_font = self.font()
         self.bt_font.setPointSize(self.bt_font.pointSize() * 2)
