@@ -106,6 +106,7 @@ class FlowPage(QtWidgets.QWidget):
         dialog.installEventFilter(PreventDialogAcceptOnEnter())
 
         dialog.setLayout(QtWidgets.QVBoxLayout())
+        dialog.layout().setContentsMargins(0, 0, 0, 0)
 
         page = self.__class__(self, self.view, action_oid, action_oid)
         page.set_master_page(self)
@@ -129,6 +130,9 @@ class FlowPage(QtWidgets.QWidget):
 
         dialog.layout().addWidget(page)
         dialog.layout().addStretch(100)
+        dialog.layout().addWidget(
+            QtWidgets.QSizeGrip(dialog), 0, QtCore.Qt.AlignRight
+        )
         dialog.show()
         page.refresh()
 
