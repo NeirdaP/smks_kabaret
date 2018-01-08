@@ -7,6 +7,7 @@ from __future__ import print_function
 
 import json
 
+import six
 from qtpy import QtWidgets, QtGui, QtCore
 
 from kabaret.app import resources
@@ -54,49 +55,78 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
 
 class MapFieldTree(FieldTreeWidget):
 
-    def __init__(self, parent):
+    def __init__(self, session, parent):
         super(MapFieldTree, self).__init__(parent)
-        self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
+        self.session = session
+
         self.setRootIsDecorated(False)
         self.setColumnCount(0)
+        self.setSelectionMode(QtWidgets.QAbstractItemView.ExtendedSelection)
         self.setSortingEnabled(True)
         self.setDragEnabled(True)
+        self.setDragDropMode(QtWidgets.QAbstractItemView.DragDrop)
+        self.setDropIndicatorShown(True)
 
     def mimeData(self, items):
         # print(items)
-        try:
-            items[1]
-        except Exception:
-            pass
-        else:
-            return None     # no drag whit more than one item, sorry :/
 
         mime_data = super(MapFieldTree, self).mimeData(items)
-        oid_list = [item.oid for item in items]
-        oids = '\n'.join(oid_list)
-        mime_data.setText(oids)
-        mime_data.setData(
-            'kabaret/flow_oids',
-            oids.encode('UTF-8')
-        )
-        mime_data.setData(
-            'application/json',
-            json.dumps(oid_list).encode('UTF-8')
-        )
+        oids = [item.oid for item in items]
+        md = self.session.cmds.Flow.to_mime_data(oids)
+        for data_type, data in six.iteritems(md):
+            mime_data.setData(data_type, data)
+
         return mime_data
+
+    def supportedDropActions(self):
+        return QtCore.Qt.CopyAction
+
+    def dragEnterEvent(self, event):
+        if self.session.cmds.Flow.can_handle_mime_formats(
+            event.mimeData().formats()
+        ):
+            event.acceptProposedAction()
+        else:
+            super(MapFieldTree, self).dragEnterEvent(event)
+
+    def dragMoveEvent(self, event):
+        if self.session.cmds.Flow.can_handle_mime_formats(
+            event.mimeData().formats()
+        ):
+            event.acceptProposedAction()
+        else:
+            super(MapFieldTree, self).dragMoveEvent(event)
+
+    def dropMimeData(self, parent, index, mime_data, drop_action):
+        md = {}
+        for format in mime_data.formats():
+            md[format] = mime_data.data(format).data()
+        oids, urls = self.session.cmds.Flow.from_mime_data(md)
+
+        if oids is not None:
+            print(oids, urls)
+            return True
+
+        else:
+            return False
 
     def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.LeftButton:
             self.setDragEnabled(True)
         super(MapFieldTree, self).mousePressEvent(e)
         if e.button() == QtCore.Qt.RightButton:
+            # NB: We set CustomContextMenu only here to prevent the
+            # menu to be updated / shown uppon mouseReleaseEvent
+            self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
             self.customContextMenuRequested.emit(e.pos())
+            self.setContextMenuPolicy(QtCore.Qt.DefaultContextMenu)
 
     def mouseReleaseEvent(self, e):
         self.setDragEnabled(False)
         super(MapFieldTree, self).mouseReleaseEvent(e)
 
     def get_item(self, oid):
+        # TODO: see if this is worth optimizing this with a id->item map
         for i in range(self.topLevelItemCount()):
             item = self.topLevelItem(i)
             # print('       ', item.oid)
@@ -169,7 +199,7 @@ class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
         if md.hasFormat('kabaret/flow_oid'):
             oid = str(md.data('kabaret/flow_oid'))
             e.acceptProposedAction()
-            self.setText(oid)
+            self.setText(oid[0])
         else:
             super(MapFieldFilterLineEdit, self).dropEvent(e)
 
@@ -240,7 +270,7 @@ class MapField(FlowField):
 
         # def mapped_double_clicked(item, col):
         #     tree.goto(item.oid)
-        self._map_tree = MapFieldTree(w)
+        self._map_tree = MapFieldTree(self.session, w)
         self._map_tree.itemDoubleClicked.connect(
             self._on_mapped_double_clicked
         )
@@ -259,13 +289,28 @@ class MapField(FlowField):
         self.treeWidget().goto(item.oid)
 
     def _on_mapped_context_menu(self, point):
+        selected = self._map_tree.selectedItems()
+        # double check with itemAt bc there's a thing
+        # going on when... whatever... trust me -__-"
         item = self._map_tree.itemAt(point)
-        if item is None:
+        if not item:
             return
 
-        got_actions = self._mapped_action_manager.update_menu(
-            item.oid, self._mapped_action_menu
-        )
+        try:
+            selected[1]
+        except IndexError:
+            # fall back to single item when only one is selected:
+            selected = None
+
+        if not selected:
+            got_actions = self._mapped_action_manager.update_oid_menu(
+                item.oid, self._mapped_action_menu
+            )
+        else:
+            got_actions = self._mapped_action_manager.update_oids_menu(
+                [i.oid for i in selected], self._mapped_action_menu
+            )
+
         if got_actions:
             self._mapped_action_menu.exec_(
                 self._map_tree.viewport().mapToGlobal(point)

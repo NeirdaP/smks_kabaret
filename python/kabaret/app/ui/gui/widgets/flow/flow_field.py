@@ -20,35 +20,11 @@ class ObjectActionMenuManager(object):
         self.session = session
         self.action_callback = action_callback
 
-    def update_menu(self, oid, menu):
-        actions_info = self.session.cmds.Flow.get_actions(oid)
-        # =>  (
-        #         relation.index,
-        #         relation.group,
-        #         relation.name,
-        #         {
-        #             'action_icon': relation_related_type.ICON,
-        #             'ui': relation.get_ui(),
-        #             #FIXME: should be handled by the relation!
-        #             'oid': related_oid+'/'+relation.name,
-        #         }
-        #     )
-
-        actions = []
-        for index, group, name, data in actions_info:
-            enabled = data.get('ui', {}).get('enabled', True)
-            icon_name = data.get('action_icon') or 'action'
-            icon_ref = ('icons.flow', icon_name)
-            label = data.get('ui', {}).get('label')
-            if label is None:
-                label = name.strip('_').replace('_', ' ').title()
-            actions.append((
-                group,
-                label,
-                data,
-                enabled,
-                icon_ref
-            ))
+    def _update_menu(self, menu, actions, action_callback):
+        print('----')
+        for g, l, d, e, i in actions:
+            print(g, l, e, i)
+        print('<<<<<')
 
         last_group = None
         menu.clear()
@@ -57,7 +33,7 @@ class ObjectActionMenuManager(object):
                 menu.addSeparator()
             last_group = group
             action_oid = data['oid']
-            menu_callback = lambda oid=action_oid: self.action_callback(oid)  # noqa
+            menu_callback = lambda oid=action_oid: action_callback(oid)  # noqa
             action = menu.addAction(label, menu_callback)
             if not enabled:
                 action.setEnabled(False)
@@ -69,7 +45,85 @@ class ObjectActionMenuManager(object):
                 else:
                     action.setIcon(icon)
 
+    def update_oid_menu(self, oid, menu):
+        actions_info = self.session.cmds.Flow.get_object_actions(oid)
+        # =>  (
+        #         relation.index,
+        #         relation.group,
+        #         relative_action_path,
+        #         {
+        #             'action_icon': relation_related_type.ICON,
+        #             'ui': action_ui_config,
+        #             'oid': action_oid,
+        #         }
+        #     )
+
+        actions = []
+        for index, group, path, data in actions_info:
+            enabled = data.get('ui', {}).get('enabled', True)
+            icon_name = data.get('action_icon') or 'action'
+            icon_ref = ('icons.flow', icon_name)
+            label = data.get('ui', {}).get('label')
+            if len(path) > 1 or label is None:
+                label = ' > '.join(
+                    name.strip('_').replace('_', ' ').title()
+                    for name in path
+                )
+            actions.append((
+                group,
+                label,
+                data,
+                enabled,
+                icon_ref
+            ))
+
+        self._update_menu(menu, actions, self.action_callback)
+
+        # last_group = None
+        # menu.clear()
+        # for group, label, data, enabled, icon_ref in actions:
+        #     if last_group != group:
+        #         menu.addSeparator()
+        #     last_group = group
+        #     action_oid = data['oid']
+        #     menu_callback = lambda oid=action_oid: self.action_callback(oid)  # noqa
+        #     action = menu.addAction(label, menu_callback)
+        #     if not enabled:
+        #         action.setEnabled(False)
+        #     if icon_ref and icon_ref[1]:
+        #         try:
+        #             icon = resources.get_icon(icon_ref, self)
+        #         except resources.NotFoundError as err:
+        #             print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
+        #         else:
+        #             action.setIcon(icon)
+
         return bool(actions)
+
+    def update_oids_menu(self, oids, menu):
+        actions_info = self.session.cmds.Flow.get_objects_actions(oids)
+
+        actions = []
+        for index, group, path, data in actions_info:
+            enabled = data.get('ui', {}).get('enabled', True)
+            icon_name = data.get('action_icon') or 'action'
+            icon_ref = ('icons.flow', icon_name)
+            label = data.get('ui', {}).get('label')
+            if len(path) > 1 or label is None:
+                label = ' > '.join(
+                    name.strip('_').replace('_', ' ').title()
+                    for name in path
+                )
+            actions.append((
+                group, label, data, enabled, icon_ref
+            ))
+
+        self._update_menu(menu, actions, self._multiple_action_callback)
+        return bool(actions)
+
+    def _multiple_action_callback(self, oids):
+        for oid in oids:
+            self.action_callback(oid)
 
 
 class ObjectActionsMenu(QtWidgets.QWidget):
@@ -109,7 +163,7 @@ class ObjectActionsMenu(QtWidgets.QWidget):
         # self.set_actions(None)
 
     def load_actions(self, oid):
-        got_actions = self._menu_manager.update_menu(oid, self._menu)
+        got_actions = self._menu_manager.update_oid_menu(oid, self._menu)
         if not got_actions:
             self.hide()
         else:

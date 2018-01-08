@@ -7,6 +7,7 @@ from __future__ import print_function
 
 import json
 
+import six
 from qtpy import QtWidgets, QtGui, QtCore
 import qtpy
 
@@ -91,16 +92,11 @@ class NavigationButton(QtWidgets.QToolButton):
         if not e.buttons() & QtCore.Qt.LeftButton:
             return
 
-        mimeData = QtCore.QMimeData()
-        mimeData.setText(self.oid)
-        mimeData.setData(
-            'kabaret/flow_oids',
-            self.oid.encode('UTF-8')
-        )
-        mimeData.setData(
-            'application/json',
-            json.dumps(self.oid).encode('UTF-8')
-        )
+        oids = [self.oid]
+        mime_data = QtCore.QMimeData()
+        md = self.nav_widget._navigator.session.cmds.Flow.to_mime_data(oids)
+        for data_type, data in six.iteritems(md):
+            mime_data.setData(data_type, data)
 
         if qtpy.API_NAME == 'PyQt5':
             pixmap = self.grab()
@@ -116,7 +112,7 @@ class NavigationButton(QtWidgets.QToolButton):
         # make a QDrag
         drag = QtGui.QDrag(self)
         # put our MimeData
-        drag.setMimeData(mimeData)
+        drag.setMimeData(mime_data)
         # set its Pixmap
         drag.setPixmap(pixmap)
         # shift the Pixmap so that it coincides with the cursor position
@@ -124,7 +120,7 @@ class NavigationButton(QtWidgets.QToolButton):
 
         # start the drag operation
         # exec_ will return the accepted action from dropEvent
-        drag_result = drag.exec_(QtCore.Qt.CopyAction | QtCore.Qt.MoveAction)
+        drag_result = drag.exec_(QtCore.Qt.CopyAction)
         if 0:
             if not drag_result:
                 print('no drop')

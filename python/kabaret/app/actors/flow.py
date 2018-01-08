@@ -4,6 +4,7 @@ from __future__ import print_function
 import sys
 import traceback
 import json
+from collections import defaultdict
 
 import six
 
@@ -248,7 +249,7 @@ class Get_Parent_Oid(Cmd):
 
 
 @FlowCmds.cmd
-class Get_Actions(Cmd):
+class Get_Object_Actions(Cmd):
     '''
     Returns infos about the actions in the given oid.
     '''
@@ -256,7 +257,8 @@ class Get_Actions(Cmd):
     def _decode(self, oid):
         self.oid = oid
 
-    def _get_actions(self, o, rel_path):
+    @classmethod
+    def get_actions(cls, o, rel_path, without_dialog_only):
         #print('GET ACTION FOR', o.oid())
         show_protected = False
         show_hidden = True
@@ -275,12 +277,15 @@ class Get_Actions(Cmd):
                 if not rel_path and not relation_related_type.SHOW_IN_PARENT_INLINE:
                     continue
 
-                p = '/'.join(rel_path)
-                p = p and p+': ' or ''
+                if without_dialog_only:
+                    action = getattr(o, relation.name)
+                    if action.needs_dialog():
+                        continue
+
                 action_infos.append((
                     relation.index,
                     relation.group,
-                    p+relation.name,
+                    rel_path + (relation.name,),
                     {
                         'action_icon': relation_related_type.ICON,
                         'ui': relation.get_ui(),
@@ -289,10 +294,12 @@ class Get_Actions(Cmd):
                         'path': rel_path,
                     }
                 ))
+
             elif issubclass(relation_related_type, flow.values.Value):
                 action_infos.extend(
-                    self._get_actions(
-                        getattr(o, relation.name), rel_path+(relation.name,)
+                    cls.get_actions(
+                        getattr(o, relation.name), rel_path + (relation.name,),
+                        without_dialog_only=without_dialog_only
                     )
                 )
 
@@ -300,8 +307,45 @@ class Get_Actions(Cmd):
 
     def _execute(self):
         o = self.actor().get_object(self.oid)
-        action_infos = self._get_actions(o, ())
+        action_infos = self.get_actions(o, (), without_dialog_only=False)
         return sorted(action_infos)
+
+
+@FlowCmds.cmd
+class Get_Objects_Actions(Cmd):
+    '''
+    Returns infos about the action commun to all oid in the given oid list.
+    '''
+
+    def _decode(self, oids):
+        self.oids = oids
+
+    def _execute(self):
+        actor = self.actor()
+        by_name = defaultdict(list)
+        ordered_names = []
+        for oid in self.oids:
+            o = actor.get_object(oid)
+            action_infos = Get_Object_Actions.get_actions(
+                o, (), without_dialog_only=True
+            )
+            for i, g, n, d in action_infos:
+                by_name[n].append((i, g, n, d))
+                if n not in ordered_names:
+                    ordered_names.append(n)
+
+        nb_oids = len(self.oids)
+        ret = []
+        for name in ordered_names:
+            action_infos_list = by_name[name]
+            if len(action_infos_list) != nb_oids:
+                continue
+            action = action_infos_list[0]
+            rel_path = '/'.join(action[2])
+            action[-1]['oid'] = [ oid+'/'+rel_path for oid in self.oids ]
+            ret.append(action)
+
+        return ret
 
 
 @FlowCmds.cmd
@@ -364,6 +408,85 @@ class Run_Action(Cmd):
     def _execute(self):
         o = self.actor().get_object(self.oid)
         return o.run(self.button)
+
+
+@FlowCmds.cmd
+class To_Mime_Data(Cmd):
+    '''
+    Returns dict {type: bytes} for all the given oids.
+    '''
+
+    def _decode(self, oids):
+        self.oids = oids
+
+    def _execute(self):
+        ret = {}
+        oids = '\r\n'.join(self.oids).encode('UTF-8')
+
+        ret['text/plain'] = oids
+        ret['application/json'] = json.dumps(self.oids).encode('UTF-8')
+
+        ret['kabaret/flow_oids'] = oids
+        ret['kabaret/flow_oid'] = self.oids[0].encode('UTF-8')
+
+        return ret
+
+
+@FlowCmds.cmd
+class Can_Handle_Mime_Formats(Cmd):
+    '''
+    Returns True if at least one of the given mime formats are
+    handled by the Flow. 
+    (i.e: is one of the ones decoded by From_Mime_Data())
+    '''
+
+    def _decode(self, mime_formats):
+        self.mime_formats = mime_formats
+
+    def _execute(self):
+        #print(self.mime_formats, 'kabaret/flow_oids' in self.mime_formats)
+        return (
+            'kabaret/flow_oids' in self.mime_formats
+            or
+            'kabaret/flow_oid' in self.mime_formats
+            or
+            'text/uri-list' in self.mime_formats
+        )
+
+
+@FlowCmds.cmd
+class From_Mime_Data(Cmd):
+    '''
+    Returns a list of oid and a list of urls found in the
+    given {forma: bytes} dict.
+    If the mime data does not contain oids, None is returned.
+    '''
+
+    def _decode(self, mime_data):
+        self.mime_data = mime_data
+
+    def _execute(self):
+        try:
+            data = self.mime_data['kabaret/flow_oids']
+        except Exception:
+            try:
+                data = self.mime_data['kabaret/flow_oid']
+            except Exception:
+                oids = []
+            else:
+                oids = [data.decode('UTF-8')]
+        else:
+            oids = data.decode('UTF-8').split()
+
+        # TODO: decode urls to to support file drop on the GUI
+        try:
+            data = self.mime_data['text/uri-list']
+        except:
+            urls = []
+        else:
+            urls = data.decode('UTF-8').split()
+
+        return oids, urls
 
 
 @FlowCmds.cmd
