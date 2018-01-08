@@ -12,7 +12,7 @@ from .widgets.script_view import ScriptView
 
 class KabaretStandaloneGUISession(KabaretSession):
 
-    def __init__(self, session_name='Standalone', tick_every_ms=100):
+    def __init__(self, session_name='Standalone', tick_every_ms=10):
         super(KabaretStandaloneGUISession, self).__init__(session_name)
         self.main_window_manager = None
         self.tick_every_ms = tick_every_ms
