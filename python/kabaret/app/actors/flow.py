@@ -342,7 +342,7 @@ class Get_Objects_Actions(Cmd):
                 continue
             action = action_infos_list[0]
             rel_path = '/'.join(action[2])
-            action[-1]['oid'] = [ oid+'/'+rel_path for oid in self.oids ]
+            action[-1]['oid'] = [oid + '/' + rel_path for oid in self.oids]
             ret.append(action)
 
         return ret
@@ -436,7 +436,7 @@ class To_Mime_Data(Cmd):
 class Can_Handle_Mime_Formats(Cmd):
     '''
     Returns True if at least one of the given mime formats are
-    handled by the Flow. 
+    handled by the Flow.
     (i.e: is one of the ones decoded by From_Mime_Data())
     '''
 
@@ -468,25 +468,76 @@ class From_Mime_Data(Cmd):
     def _execute(self):
         try:
             data = self.mime_data['kabaret/flow_oids']
-        except Exception:
+        except KeyError:
             try:
                 data = self.mime_data['kabaret/flow_oid']
-            except Exception:
+            except KeyError:
                 oids = []
             else:
                 oids = [data.decode('UTF-8')]
         else:
             oids = data.decode('UTF-8').split()
 
-        # TODO: decode urls to to support file drop on the GUI
         try:
             data = self.mime_data['text/uri-list']
-        except:
+        except KeyError:
             urls = []
         else:
             urls = data.decode('UTF-8').split()
 
         return oids, urls
+
+
+@FlowCmds.cmd
+class Get_Connection_Targets(Cmd):
+    '''
+    Returns a list of (oid, label, icon) for each relation of the given oid
+    accepting to connect the given source_oids and/or urls.
+
+    The returned oids are either ConnectAction of Ref.
+    Each one is suitable for a Connect cmd with the given oid.
+    '''
+
+    # FIXME: the returned list should contain the ui_config from the relation !
+
+    def _decode(self, oid, source_oids, source_urls):
+        self.oid = oid
+        self.source_oids = source_oids
+        self.source_urls = source_urls
+
+    def _execute(self):
+        actor = self.actor()
+        target = actor.get_object(self.oid)
+        source_objects = [actor.get_object(oid) for oid in self.source_oids]
+
+        ret = []
+
+        if len(source_objects) == 1:
+            if isinstance(target, flow.values.Ref):
+                print("TARGET IS REF !")
+                so = source_objects[0]
+                if target.can_set(so):
+                    ret.append((
+                        self.oid,
+                        'Set %r as %s' % (so.oid(), target.name()),
+                        'Ref'
+                    ))
+
+        for relation in target._mng.relations():
+            print(relation.name + "??", relation.related_type)
+            if issubclass(relation.related_type, flow.ConnectAction):
+                print(relation.name + "  connect action !")
+                caction = getattr(target, relation.name)
+                label = caction.accept_label(
+                    objects=source_objects, urls=self.source_urls
+                )
+                print(relation.name + "  label:", label)
+                if label is not None:
+                    ret.append((
+                        caction.oid(), label, caction.ICON
+                    ))
+
+        return ret
 
 
 @FlowCmds.cmd

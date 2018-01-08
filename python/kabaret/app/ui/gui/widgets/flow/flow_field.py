@@ -21,11 +21,6 @@ class ObjectActionMenuManager(object):
         self.action_callback = action_callback
 
     def _update_menu(self, menu, actions, action_callback):
-        print('----')
-        for g, l, d, e, i in actions:
-            print(g, l, e, i)
-        print('<<<<<')
-
         last_group = None
         menu.clear()
         for group, label, data, enabled, icon_ref in actions:

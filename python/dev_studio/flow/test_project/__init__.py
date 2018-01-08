@@ -3,9 +3,9 @@ from collections import OrderedDict
 
 from kabaret.flow2 import (
     values,
-    Object, Map, Action,
+    Object, Map, Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,
-    Child, Parent, Computed,
+    Child, Parent, Computed, Connection,
     Param, IntParam, BoolParam, HashParam
 )
 
@@ -66,12 +66,45 @@ class Status(Param):
     def __init__(self, default_value='NYS'):
         super(Status, self).__init__(default_value, StatusValue)
 
-#----------------------------------------- BANK
+
+# ----------------------------------------- ASSET
+
+class Asset(Object):
+
+    pass
+
+
+class CreateAssetAction(Action):
+
+    _map = Parent()
+
+    asset_preffix = Param('MyAsset')
+
+    def get_buttons(self):
+        return ['Create']
+
+    def run(self, button):
+        preffix = self.asset_preffix.get()
+        asset_name = '%s_%03i' % (preffix, len(self._map),)
+        self._map.add(asset_name)
+        self._map.touch()
+
+
+class Assets(Map):
+
+    def mapped_type(cls):
+        return Asset
+
+    create_asset = Child(CreateAssetAction)
+
+# ----------------------------------------- BANK
 
 
 class Bank(Object):
 
     ICON = 'Bank'
+
+    assets = Child(Assets)
 
 
 class CreateBankAction(Action):
@@ -129,11 +162,34 @@ class Montage(Object):
 
 class CastItem(Object):
 
-    asset = Param('//ASSET//')
+    asset = Connection(Asset)
     index = IntParam(0)
 
 
+class TestMultipleConnectActions(ConnectAction):
+
+    def accept_label(self, objects, urls):
+        return "This does nothing"
+
+    def run(self, object, urls):
+        print('Yep... Nothing...')
+
+
+class CastingAssetConnectAction(ConnectAction):
+
+    def accept_label(self, objects, urls):
+        print("DROP!")
+        if objects and not urls:
+            return "Add %i Assets to the Casting" % (len(objects,))
+
+    def run(self, objects, urls):
+        print('DROPPED ASSET !')
+
+
 class Casting(Map):
+
+    _drop_asset = Child(CastingAssetConnectAction)
+    drop_something = Child(TestMultipleConnectActions)
 
     @classmethod
     def mapped_type(cls):
@@ -143,7 +199,11 @@ class Casting(Map):
 class ShotObject(Object):
 
     def summary(self):
-        return '<font color=#440000><b>| File does not exists | Not Yet Reversionned |</b></font>'
+        return (
+            '<font color=#440000><b>'
+            '| File does not exists | Not Yet Reversionned |'
+            '</b></font>'
+        )
 
 
 class AddToReversionAction(Action):

@@ -55,9 +55,10 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
 
 class MapFieldTree(FieldTreeWidget):
 
-    def __init__(self, session, parent):
+    def __init__(self, field, parent):
         super(MapFieldTree, self).__init__(parent)
-        self.session = session
+        self.field = field
+        self.session = field.session
 
         self.setRootIsDecorated(False)
         self.setColumnCount(0)
@@ -103,12 +104,29 @@ class MapFieldTree(FieldTreeWidget):
             md[format] = mime_data.data(format).data()
         oids, urls = self.session.cmds.Flow.from_mime_data(md)
 
-        if oids is not None:
-            print(oids, urls)
+        if not oids and not urls:
+            return False    # let the event propagate up
+
+        connection_targets = self.session.cmds.Flow.get_connection_targets(
+            self.field.oid, oids, urls
+        )
+        if not connection_targets:
+            print('no target :/')
+            return False    # let the event propagate up
+
+        if len(connection_targets) == 1:
+            target_oid, label, icon = connection_targets[0]
+            self.session.cmds.Flow.connect(
+                target_oid, oids, urls
+            )
             return True
 
-        else:
-            return False
+        m = QtWidgets.QMenu(self)
+        for target_oid, label, icon in connection_targets:
+            m.addAction(label)
+        m.exec_(QtGui.QCursor.pos())
+
+        return True
 
     def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.LeftButton:
@@ -255,7 +273,8 @@ class MapField(FlowField):
         top_lo.setSpacing(0)
 
         actions_menu = ObjectActionsMenu(
-            self.session, w, tree.show_action_dialog)
+            self.session, w, tree.show_action_dialog
+        )
         top_lo.addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
@@ -270,7 +289,7 @@ class MapField(FlowField):
 
         # def mapped_double_clicked(item, col):
         #     tree.goto(item.oid)
-        self._map_tree = MapFieldTree(self.session, w)
+        self._map_tree = MapFieldTree(self, w)
         self._map_tree.itemDoubleClicked.connect(
             self._on_mapped_double_clicked
         )

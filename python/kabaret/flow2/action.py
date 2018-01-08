@@ -99,31 +99,48 @@ class Action(Object):
         return self.get_result(close=False)
 
 
-# FIXME: ConnectAction should be able to handle multiple source at once.
 class ConnectAction(Object):
     '''
     Subclasses will want to overwrite:
-        - accepts: return True if this can handle the given object.
-        - action_label: return the label to show in GUI when using this
-        on the given object.
+        - accept_label: return the label to show in GUI if the objects and urls are
+        acceptable, None otherwise.
         - run: to do the job.
 
-    Those method receive a source parameter which is a dict with optional
-    key/values:
-        'oid': the oid to connect
-        'Object': the Object to connect (should be the one pointed by
-        the 'oid' key)
-        'files': a list of filenames
+    The run method is guaranted to be called only if accept_label did not return None.
     '''
 
-    def accepts(self, source):
-        return True
+    def accept_label(self, objects, urls):
+        return 'Drop %i Oject(s)/File(s) here' % (len(objects) + len(urls),)
 
-    def action_label(self, source):
-        return 'Drop here'
-
-    def run(self, source):
+    def run(self, objects, urls):
         raise NotImplementedError()
+
+# OLD------ DID NOT WORK OUT
+# class SetRefConnectionAction(ConnectAction):
+
+#     _ref = Parent()
+
+#     def accepts(self, objects, filenames):
+#         # No filename accepted, need one object:
+#         if filenames or not objects:
+#             return False
+
+#         # No more than one object accepted
+#         try:
+#             objects[1]
+#         except IndexError:
+#             pass
+#         else:
+#             return False
+
+#         source_object = objects[0]
+#         return self._ref.can_set(source_object)
+
+#     def action_label(self, objects, filenames):
+#         return 'Set %r' % (objects[0].oid(),)
+
+#     def run(self, objects, filenames):
+#         self._ref.set(objects[0])
 
 
 class ChoiceValueSetAction(Action):

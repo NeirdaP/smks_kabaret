@@ -395,6 +395,21 @@ class Ref(Value):
     def get_source_oid(self):
         return super(Ref, self).get()
 
+    def can_set(self, source_object):
+        try:
+            self._assert_source_compatible(source_object)
+        except ValueError:
+            return False
+
+        source_object = self.resolve_refs(source_object)
+
+        try:
+            self._validate_source_object(source_object)
+        except RefSourceTypeError:
+            return False
+        else:
+            return True
+
     def _assert_source_compatible(self, object):
         if object.root() is not self.root():
             raise ValueError('Cannot connect to another flow!')
