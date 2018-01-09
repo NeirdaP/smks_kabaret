@@ -165,25 +165,40 @@ class CastItem(Object):
     asset = Connection(Asset)
     index = IntParam(0)
 
+    def asset_name(self):
+        asset = self.asset.get()
+        if asset is None:
+            return None
+        return asset.name()
+
 
 class TestMultipleConnectActions(ConnectAction):
+
+    casting = Parent()
 
     def accept_label(self, objects, urls):
         return "This does nothing"
 
     def run(self, object, urls):
-        print('Yep... Nothing...')
+        print('Doing nothing with %r and %r' % (objects, urls))
 
 
 class CastingAssetConnectAction(ConnectAction):
 
+    casting = Parent()
+
     def accept_label(self, objects, urls):
         print("DROP!")
-        if objects and not urls:
-            return "Add %i Assets to the Casting" % (len(objects,))
+        if urls:
+            return None
+        for o in objects:
+            if not isinstance(o, Asset):
+                return None
+        return "Add %i Assets to the Casting" % (len(objects,))
 
     def run(self, objects, urls):
-        print('DROPPED ASSET !')
+        for asset in objects:
+            ci = self.casting.add_asset(asset)
 
 
 class Casting(Map):
@@ -194,6 +209,28 @@ class Casting(Map):
     @classmethod
     def mapped_type(cls):
         return CastItem
+
+    def add_asset(self, asset):
+        used_indexes = set()
+        for ci in self.mapped_items(include_hidden=True):
+            c_asset = ci.asset.get()
+            if c_asset is asset:
+                used_indexes.add(ci.index.get())
+        if not used_indexes:
+            index = 1
+        else:
+            index = None
+            for i in range(min(used_indexes), max(used_indexes)):
+                if i not in used_indexes:
+                    index = i
+            if index is None:
+                index = max(used_indexes) + 1
+        name = asset.name() + ('_id%03i' % index)
+        ci = self.add(name)
+        ci.asset.set(asset)
+        ci.index.set(index)
+
+        return ci
 
 
 class ShotObject(Object):

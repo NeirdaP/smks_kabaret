@@ -115,33 +115,6 @@ class ConnectAction(Object):
     def run(self, objects, urls):
         raise NotImplementedError()
 
-# OLD------ DID NOT WORK OUT
-# class SetRefConnectionAction(ConnectAction):
-
-#     _ref = Parent()
-
-#     def accepts(self, objects, filenames):
-#         # No filename accepted, need one object:
-#         if filenames or not objects:
-#             return False
-
-#         # No more than one object accepted
-#         try:
-#             objects[1]
-#         except IndexError:
-#             pass
-#         else:
-#             return False
-
-#         source_object = objects[0]
-#         return self._ref.can_set(source_object)
-
-#     def action_label(self, objects, filenames):
-#         return 'Set %r' % (objects[0].oid(),)
-
-#     def run(self, objects, filenames):
-#         self._ref.set(objects[0])
-
 
 class ChoiceValueSetAction(Action):
 

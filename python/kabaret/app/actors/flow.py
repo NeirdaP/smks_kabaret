@@ -514,7 +514,7 @@ class Get_Connection_Targets(Cmd):
 
         if len(source_objects) == 1:
             if isinstance(target, flow.values.Ref):
-                print("TARGET IS REF !")
+                #print("TARGET IS REF !")
                 so = source_objects[0]
                 if target.can_set(so):
                     ret.append((
@@ -524,20 +524,61 @@ class Get_Connection_Targets(Cmd):
                     ))
 
         for relation in target._mng.relations():
-            print(relation.name + "??", relation.related_type)
+            #print(relation.name + "??", relation.related_type)
             if issubclass(relation.related_type, flow.ConnectAction):
-                print(relation.name + "  connect action !")
+                #print(relation.name + "  connect action !")
                 caction = getattr(target, relation.name)
                 label = caction.accept_label(
                     objects=source_objects, urls=self.source_urls
                 )
-                print(relation.name + "  label:", label)
+                #print(relation.name + "  label:", label)
                 if label is not None:
                     ret.append((
                         caction.oid(), label, caction.ICON
                     ))
 
         return ret
+
+
+@FlowCmds.cmd
+class Connect(Cmd):
+    '''
+    Connects the 'target_oid' to 'source_oids' and/or source_urls.
+
+    If the target is a Ref, source_oids must contain only one oid
+    and source_urls must be emptry. The Ref will be set with the
+    provided oid.
+
+    In the target is not a Ref, it is considered a ConnectAction
+    and its run() method is called with the given source_oids and
+    source_urls.
+
+    '''
+    def _decode(self, target_oid, source_oids, source_urls):
+        self.target_oid = target_oid
+        self.source_oids = source_oids
+        self.source_urls = source_urls
+
+    def _execute(self):
+        actor = self.actor()
+        target = actor.get_object(self.target_oid)
+
+        if isinstance(target, flow.values.Ref):
+            if len(self.source_oids) != 1:
+                raise ValueError(
+                    'Cannot connect more/less than one object to a Ref (got %r)' % (
+                        self.source_oids
+                    )
+                )
+            source = actor.get_object(self.source_oids[0])
+            target.set(source)
+
+        else:
+            sources = [
+                actor.get_object(oid)
+                for oid in self.source_oids
+            ]
+            target.run(sources, self.source_urls)
 
 
 @FlowCmds.cmd

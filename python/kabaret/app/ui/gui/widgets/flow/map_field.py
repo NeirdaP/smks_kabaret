@@ -111,7 +111,6 @@ class MapFieldTree(FieldTreeWidget):
             self.field.oid, oids, urls
         )
         if not connection_targets:
-            print('no target :/')
             return False    # let the event propagate up
 
         if len(connection_targets) == 1:
@@ -122,8 +121,19 @@ class MapFieldTree(FieldTreeWidget):
             return True
 
         m = QtWidgets.QMenu(self)
-        for target_oid, label, icon in connection_targets:
-            m.addAction(label)
+        for target_oid, label, icon_name in connection_targets:
+            a = m.addAction(label)
+            a.triggered.connect(
+                lambda
+                toggled=None,
+                target_oid=target_oid,
+                oids=oids,
+                urls=urls: self.field.do_connect(
+                    target_oid, oids, urls)
+            )
+            icon = self.field._get_icon(icon_name)
+            if icon is not None:
+                a.setIcon(icon)
         m.exec_(QtGui.QCursor.pos())
 
         return True
@@ -334,3 +344,9 @@ class MapField(FlowField):
             self._mapped_action_menu.exec_(
                 self._map_tree.viewport().mapToGlobal(point)
             )
+
+    def do_connect(self, target_oid, source_oids, source_urls):
+        #print("Connecting", target_oid, source_oids, source_urls)
+        self.session.cmds.Flow.connect(
+            target_oid, source_oids, source_urls
+        )

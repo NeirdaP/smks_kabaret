@@ -67,7 +67,7 @@ class Map(Object):
             return False
         return self._items.has_key(name)
 
-    def mapped_items(self, page_num=0, page_size=None, show_hidden=False):
+    def mapped_items(self, page_num=0, page_size=None, include_hidden=False):
         names = self.mapped_names()
         if page_size:
             first_index = (page_num * page_size) + 1
@@ -77,7 +77,7 @@ class Map(Object):
         ret = []
         for name in names:
             is_hidden, object_qualified_type_name = self._get_mapped_info(name)
-            if is_hidden and not show_hidden:
+            if is_hidden and not include_hidden:
                 continue
             found += 1
             ret.append(self.get_mapped(name))
