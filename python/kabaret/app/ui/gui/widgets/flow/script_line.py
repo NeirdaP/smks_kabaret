@@ -22,9 +22,6 @@ class ScriptLine(QtWidgets.QWidget):
         help_bt = QtWidgets.QPushButton('?')
         help_bt.clicked.connect(self._on_help_bt)
 
-        more_bt = QtWidgets.QPushButton('>')
-        more_bt.clicked.connect(self._on_toggle_script_area)
-
         self.setLayout(QtWidgets.QHBoxLayout())
         self.layout().addWidget(self.le, 100)
         self.layout().addWidget(help_bt)
@@ -40,9 +37,6 @@ class ScriptLine(QtWidgets.QWidget):
             a = m.addAction(name)
             a.triggered.connect(lambda n=name, s=specs: self._use(n, s))
         m.exec_(QtGui.QCursor.pos())
-
-    def _on_toggle_script_area(self):
-        self.flow_view.toggle_script_area()
 
     def _use(self, name, specs):
         (args, varargs, kw, defaults) = specs
