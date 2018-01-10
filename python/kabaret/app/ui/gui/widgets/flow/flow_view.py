@@ -219,8 +219,11 @@ class FlowView(View):
         self.view_menu.addAction('Show Hidden Relation')
         self.view_menu.addAction('Create New View')
         self.view_menu.addSeparator()
-        self.view_menu.addAction('Activate DEV Tools',
-                                 self._activate_dev_tools)
+        self.view_menu.addAction(
+            'Activate DEV Tools',
+            self._activate_dev_tools
+        )
+        self.dev_menu = None
 
         self.script_line = ScriptLine(top_parent, self)
         self.script_line.hide()
@@ -248,10 +251,12 @@ class FlowView(View):
         self.page.refresh()
 
     def _activate_dev_tools(self):
-        dev_menu = self.menubar.addMenu('[DEV]')
-        dev_menu.addAction('Toggle Script Line', self.toggle_script_line)
-        dev_menu.addSeparator()
-        dev_menu.addAction('Reload Projects Definition', self.reload_projects)
+        if self.dev_menu is not None:
+            return
+        self.dev_menu = self.menubar.addMenu('[DEV]')
+        self.dev_menu.addAction('Toggle Script Line', self.toggle_script_line)
+        self.dev_menu.addSeparator()
+        self.dev_menu.addAction('Reload Projects Definition', self.reload_projects)
         self.toggle_script_line()
 
     def create_view(self, oid=None):

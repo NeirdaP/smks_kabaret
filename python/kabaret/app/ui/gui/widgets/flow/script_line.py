@@ -25,7 +25,6 @@ class ScriptLine(QtWidgets.QWidget):
         self.setLayout(QtWidgets.QHBoxLayout())
         self.layout().addWidget(self.le, 100)
         self.layout().addWidget(help_bt)
-        self.layout().addWidget(more_bt)
 
     def _on_return(self):
         return self.execute_object_call(str(self.le.text()).strip())
