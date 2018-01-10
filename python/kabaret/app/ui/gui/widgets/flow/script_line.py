@@ -10,9 +10,9 @@ from qtpy import QtWidgets, QtGui, QtCore
 
 class ScriptLine(QtWidgets.QWidget):
 
-    def __init__(self, parent, flow_page):
+    def __init__(self, parent, flow_view):
         super(ScriptLine, self).__init__(parent)
-        self.flow_page = flow_page
+        self.flow_view = flow_view
 
         self.le = QtWidgets.QLineEdit(self)
         self.le.returnPressed.connect(self._on_return)
@@ -42,7 +42,7 @@ class ScriptLine(QtWidgets.QWidget):
         m.exec_(QtGui.QCursor.pos())
 
     def _on_toggle_script_area(self):
-        self.flow_page.toggle_script_area()
+        self.flow_view.toggle_script_area()
 
     def _use(self, name, specs):
         (args, varargs, kw, defaults) = specs
@@ -83,8 +83,8 @@ class ScriptLine(QtWidgets.QWidget):
                 self.calls.append(call)
                 return call
 
-        session = self.flow_page.session
-        oid = self.flow_page._navigator.current_oid()
+        session = self.flow_view.session
+        oid = self.flow_view.page.current_oid()
         text = call_text.strip()
         for cmd in [t.strip() for t in text.split(';')]:
             if not cmd:
