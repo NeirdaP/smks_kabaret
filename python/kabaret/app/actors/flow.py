@@ -596,6 +596,24 @@ class Get_Source_Display(Cmd):
 
 
 @FlowCmds.cmd
+class Get_Connection(Cmd):
+    '''
+    Returns the oid of the connection source, a nice display string, and an icon name.
+    '''
+
+    def _decode(self, connection_oid):
+        self.connection_oid = connection_oid
+
+    def _execute(self):
+        ref = self.actor().get_object(self.connection_oid)
+        source = ref.get()
+        if source is None:
+            return None, None, None
+        source_oid = source.oid()
+        return source_oid, source.get_source_display(source_oid), source.ICON
+
+
+@FlowCmds.cmd
 class Call(Cmd):
     '''
     THIS IS A TEMPORARY COMMAND USED UNTIL WE HAVE A WORKING JOB DISPATCHER.
@@ -871,13 +889,22 @@ class RedisValueStore(flow.AbstractValueStore):
 
 class ProjectRoot(flow.Root):
     '''
-    The ProjectRoot hold a single project and is store in the Actor.
+    The ProjectRoot hold a single project and is stored in the Actor.
     It is used by the actor to find object with a given oid, and
     inside the project's flow to access the project from it children.
     '''
 
     def set_project(self, project):
         self._project = project
+        # # We need this in order to have ref's source_oid working when specified as absolute:
+        # setattr(self, project.name(), project)
+
+    def get_mapped(self, name):
+        '''
+        This is needed to have Ref's working with source_oid specified as absolute
+        '''
+        if name == self._project.name():
+            return self._project
 
     def project(self):
         return self._project

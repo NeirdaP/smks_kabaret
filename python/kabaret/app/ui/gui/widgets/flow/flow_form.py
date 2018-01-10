@@ -19,13 +19,16 @@ class ObjectField(FlowField):
         if not super(ObjectField, self).activated(col):
             # It it did not open another window:
             if col == 0:
-                self.treeWidget().goto(self.oid)
+                self.goto()
             else:
                 if not self.isExpanded():
                     self.ensure_children_built()
                     self.setExpanded(True)
                 else:
                     self.setExpanded(False)
+
+    def goto(self):
+        self.treeWidget().goto(self.oid)
 
     def build(self):
         # we may have 0 buttons, so ensure a default minimum size:
@@ -43,24 +46,12 @@ class ObjectField(FlowField):
         lo.setContentsMargins(2, 2, 2, 2)
         w.setLayout(lo)
 
-        # b = QtWidgets.QToolButton(w)
-        # b.setText('>')
-        # # icon = self._get_config_icon()
-        # # if icon is not None:
-        # #     b.setIcon(icon)
-
-        # b.clicked.connect(self.goto)
-        # w.layout().addWidget(b, 100)
-
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog
         )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
         tree.setFirstItemColumnSpanned(self, False)
-        # if not actions_menu.isEnabled():
-        #     self.setTextAlignment(0, QtCore.Qt.AlignLeft)
-        #     tree.setFirstItemColumnSpanned(self, True)
 
         summary = ObjectSummary(self.session, w)
         summary.load_summary(self.oid)
@@ -140,6 +131,61 @@ class ParentField(FlowField):
 
         tree.setItemWidget(self, 1, w)
 
+
+class ConnectionField(ObjectField):
+
+    def build(self):
+        # we may have 0 buttons, so ensure a default minimum size:
+        self.setSizeHint(1, QtCore.QSize(20, 20))
+
+        # self.setTextAlignment(0, QtCore.Qt.AlignCenter|QtCore.Qt.AlignRight)
+        self.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+        tree = self.treeWidget()
+
+        self.source_oid, source_display, source_icon = self.session.cmds.Flow.get_connection(self.oid)
+        if source_display is None:
+            source_display = '<Not Set>'
+            source_icon = 'ref'
+
+        self.setText(0, self._label)
+        self.setIcon(0, self._get_icon(source_icon))
+        w = QtWidgets.QWidget(tree)
+        lo = QtWidgets.QHBoxLayout()
+        lo.setContentsMargins(2, 2, 2, 2)
+        w.setLayout(lo)
+
+
+        b = QtWidgets.QPushButton(source_display, w)
+        b.clicked.connect(self.goto_ref)
+        icon = self._get_icon('ref')
+        if icon is not None:
+            b.setIcon(icon)
+        w.layout().addWidget(b, 100)
+
+        actions_menu = ObjectActionsMenu(
+            self.session, w, tree.show_action_dialog)
+        w.layout().addWidget(actions_menu)
+        actions_menu.load_actions(self.oid)
+
+        summary = ObjectSummary(self.session, w)
+        summary.load_summary(self.oid)
+        w.layout().addWidget(summary)
+
+        w.layout().addStretch(100)
+
+        tree.setItemWidget(self, 1, w)
+
+    def goto(self):
+        self.goto_ref()
+
+    def goto_ref(self):
+        if self.source_oid is not None:
+            self.treeWidget().goto(self.source_oid)
+
+    def build_children(self):
+        if self.source_oid is not None:
+            tree = self.treeWidget()
+            tree.build_children(self, self.source_oid)
 
 class ActionField(FlowField):
 
@@ -282,8 +328,9 @@ class FlowForm(FormTree):
         super(FlowForm, self).__init__(parent)
         self.page = page
 
-    def build_children(self, parent_item):
-        self._build(parent_item.oid, parent_item)
+    def build_children(self, parent_item, oid=None):
+        oid = oid or parent_item.oid
+        self._build(oid, parent_item)
 
     def build_roots(self, oid):
         self._build(oid, self)
@@ -323,6 +370,9 @@ class FlowForm(FormTree):
                 if oid != self.page.current_oid():
                     continue
                 ParentField(parent_item, session, related_oid, ui_config)
+
+            elif relation_type == 'Connection':
+                ConnectionField(parent_item, session, related_oid, ui_config)
 
             else:
                 raise ValueError(

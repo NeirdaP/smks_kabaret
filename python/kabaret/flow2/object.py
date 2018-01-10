@@ -665,6 +665,12 @@ class Root(Object):
         super(Root, self).__init__(None, '')
         self._object_touched_handler = []
 
+    def get_mapped(self, name):
+        '''
+        Implementing this is needed to have Ref's working with source_oid specified as absolute.
+        '''
+        raise NotImplementedError()
+
     def add_object_touched_handler(self, handler):
         self._object_touched_handler.append(handler)
 

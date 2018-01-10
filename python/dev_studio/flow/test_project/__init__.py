@@ -71,8 +71,9 @@ class Status(Param):
 
 class Asset(Object):
 
-    pass
+    ICON = 'asset'
 
+    some_param = Param('some value...')
 
 class CreateAssetAction(Action):
 
@@ -199,6 +200,7 @@ class CastingAssetConnectAction(ConnectAction):
     def run(self, objects, urls):
         for asset in objects:
             ci = self.casting.add_asset(asset)
+        self.casting.touch()
 
 
 class Casting(Map):
