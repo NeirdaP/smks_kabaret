@@ -6,7 +6,6 @@
 			"name": "Kabaret Dev Studio",
 			"selector": "source.python",
 			"shell_cmd": "echo Please select a variant (Tools > Build With..)",
-			"working_dir": "$project_path\\python",
 			"variants":
 			[
 				{
@@ -41,14 +40,14 @@
 					"name": "py3 cli",
 					"shell_cmd": "start cmd /k $project_path\\cmds\\sublime_py3_launcher.bat"
 				}
-			]
+			],
+			"working_dir": "$project_path\\python"
 		},
 		{
 			"file_regex": "^[ ]*File \"(...*?)\", line ([0-9]*)",
 			"name": "Kabaret Packaging",
 			"selector": "source.python",
 			"shell_cmd": "echo Please select a variant (Tools > Build With..)",
-			"working_dir": "$project_path",
 			"variants":
 			[
 				{
@@ -63,7 +62,8 @@
 					"name": "Updload",
 					"shell_cmd": "start cmd /k %KBR_PYTHON_3% -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*"
 				}
-			]
+			],
+			"working_dir": "$project_path"
 		},
 		{
 			"file_regex": "^[ ]*File \"(...*?)\", line ([0-9]*)",
