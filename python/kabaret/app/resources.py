@@ -26,8 +26,12 @@ def add_folder(name, path):
 
     The path parameter can be a file inside the folder
     to register, or the path of the folder itself.
+
     If a folder with the same name was previously added, the
-    last one overrides the previous one.
+    files from the last one overrides the previous one but
+    the previous file not available in the last one are
+    still accessible. (i.e. the last one overrides and
+    extends the previous one.)
 
     Every file in this folder will be available with:
         import kabaret.app.resources
@@ -43,13 +47,14 @@ def add_folder(name, path):
             kabaret.app.resources.get('icons', 'maya')
 
     '''
-    # TODO: make it work inside eggs?
-
     global _PATHS, _CACHE
 
     if not os.path.isdir(path):
         path = os.path.dirname(path)
-    _PATHS[name] = path
+
+    if name not in _PATHS:
+        _PATHS[name] = []
+    _PATHS[name].insert(0, path)
 
     # Remove cache for this folder name:
     for key in _CACHE.keys():
@@ -69,18 +74,22 @@ def get(folder_name, file_name):
         return _CACHE[cache_key]
 
     try:
-        path = _PATHS[folder_name]
+        path_list = _PATHS[folder_name]
     except KeyError:
         raise ResourcesError(
             "Unknown resource folder " +
             repr(folder_name) + ". (Did you install it first?)"
         )
 
-    files = glob.glob(os.path.join(
-        path,
-        file_name + ('.' not in file_name and ".*" or "")
-    )
-    )
+    for path in path_list:
+        files = glob.glob(
+            os.path.join(
+                path,
+                file_name + ('.' not in file_name and ".*" or "")
+            )
+        )
+        if files:
+            break
     if not files:
         raise NotFoundError("Resource not found: " + repr(cache_key))
     if len(files) > 1:
