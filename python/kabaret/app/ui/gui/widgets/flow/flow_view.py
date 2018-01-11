@@ -79,8 +79,10 @@ class FlowPage(QtWidgets.QWidget):
         self._navigator.goto(oid, new_view=True)
 
     def goto(self, oid):
-        # TODO: handle new view ?
-        self._navigator.goto(oid)
+        in_new_view = (
+            QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+        )
+        self._navigator.goto(oid, in_new_view)
 
     def show_action_dialog(self, action_oid):
         if not self.session.cmds.Flow.action_needs_dialog(action_oid):
@@ -111,16 +113,6 @@ class FlowPage(QtWidgets.QWidget):
         page = self.__class__(self, self.view, action_oid, action_oid)
         page.set_master_page(self)
         dialog.flow_page = page
-
-        # OLD KABARET 1.0 code:
-        # form_w.set_editor_factory(self.editor_factory())
-        # form_w.group_relations = self.group_relations
-        # form_w.show_geek_tooltip = self.show_geek_tooltip
-        # form_w.set_show_hidden_members(self._show_hidden_members)
-        # form_w.set_show_protected_members(self._show_protected_members)
-        # form_w.set_show_ref_by(self._show_ref_by)
-        # form_w.set_close_if_dialog(lambda f=form_w: f.parentWidget().close())
-        # form_w.set_on_action_goto_callback(self.goto)
 
         def on_dialog_close(result, page=self, oid=action_oid):
             #print('......> CLOSING ACTION DIALOG', action_oid)
