@@ -49,6 +49,9 @@ class Map(Object):
         '''
         return self._items.keys()
 
+    def has_mapped_name(self, name):
+        return self._items.has_key(name)
+
     # Should not be needed (use has_mapped_oid() instead)
     # def mapped_oids(self):
     #     '''
@@ -293,7 +296,8 @@ class Map(Object):
     def _create_mapped(self, name, object_qualified_type_name):
         try:
             object_type = self._mng.qualified_type_name_to_type(
-                object_qualified_type_name)
+                object_qualified_type_name
+            )
         except ImportError:
             mapped_type = self.mapped_type()
             print(
@@ -339,7 +343,7 @@ class Map(Object):
             #     #print(err)
             #     pass
 
-        if not self._items.has_key(name):
+        if not self.has_mapped_name(name):
             # We use to do this:
             #raise MissingChildError(self.oid(), name)
             # but the child is not missing, it is actually not registered....
