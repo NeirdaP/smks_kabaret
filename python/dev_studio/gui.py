@@ -3,6 +3,9 @@ import sys
 
 from kabaret.app.ui import gui
 
+from .icons import gui as _ # register our icons.gui resourses
+from .icons import flow as _  # register our icons.flow resourses
+
 
 class MyStudioGUISession(gui.KabaretStandaloneGUISession):
 
@@ -18,3 +21,4 @@ if __name__ == '__main__':
     session.cmds.Cluster.connect(host, port, cluster_name)
     session.start()
     session.close()
+ 
