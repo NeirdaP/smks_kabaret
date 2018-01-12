@@ -31,10 +31,12 @@ class ScriptLine(QtWidgets.QWidget):
 
     def _on_help_bt(self):
         callables = self.execute_object_call('?')
+        print('>>>',callables)
         m = QtWidgets.QMenu()
         for name, specs in callables:
+            print('  >', name, ':', specs)
             a = m.addAction(name)
-            a.triggered.connect(lambda n=name, s=specs: self._use(n, s))
+            a.triggered.connect(lambda checked=None, n=name, s=specs: self._use(n, s))
         m.exec_(QtGui.QCursor.pos())
 
     def _use(self, name, specs):
