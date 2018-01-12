@@ -61,6 +61,51 @@ def add_folder(name, path):
         if key[0] == name:
             del _CACHE[key]
 
+def get_folder_names():
+    '''
+    Returns a list of available folder names.
+    ''' 
+    global _PATHS
+    return list(_PATHS)
+
+def list_folder(folder_name):
+    '''
+    Returns a list of resource names available in the given folder_name.
+    '''
+    global _PATHS
+
+    folder_name = folder_name.lower()
+
+    ret = set()
+    for path in _PATHS[folder_name]:
+        ret.update(
+            [
+            name.split('.',1)[0]
+            for name in os.listdir(path)
+            if not name.startswith('_')
+            ]
+        )
+    return sorted(ret)
+
+def list_folder_paths(folder_name):
+    '''
+    Return a list of list of file_name for the given folder_name.
+    (overrides come first)
+    '''
+    global _PATHS
+
+    folder_name = folder_name.lower()
+    
+    ret = []
+    for path in _PATHS[folder_name]:
+        ret.append(sorted(
+            [
+            name.split('.',1)[0]
+            for name in os.listdir(path)
+            if not name.startswith('_')
+            ]
+        ))
+    return ret
 
 def get(folder_name, file_name):
     '''
@@ -68,6 +113,11 @@ def get(folder_name, file_name):
     under the folder folder_name.
     '''
     global _PATHS, _CACHE
+
+    # avoid case sensitive look-up in order to have the same
+    # behavior in win$ and Linux:
+    folder_name = folder_name.lower()
+    file_name = file_name.lower()
 
     cache_key = (folder_name, file_name)
     if cache_key in _CACHE:
