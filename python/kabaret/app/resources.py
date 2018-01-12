@@ -117,7 +117,7 @@ def get_pixmap(folder_name, pixmap_name):
     return ret
 
 
-def get_icon(icon_ref, for_widget=None):
+def get_icon(icon_ref, for_widget=None, disabled_ref=None):
     '''
     If icon ref is an int, for_widget must not be None
     and its current QStyle will be used to return
@@ -127,6 +127,13 @@ def get_icon(icon_ref, for_widget=None):
     get_pixmap(*icon_ref)
 
     If icon_ref is a file path, an icon is created from this file.
+
+    if disable_ref is not None, it must be a 2D tuple suitable for
+    get_pixmap(*disabled_ref) and will be used as the "disabled"
+    state of the icon.
+    
+    Warning: using different disabled_ref for the same icon_ref has 
+    undefined behavior.
 
     '''
     if isinstance(icon_ref, int):
@@ -153,5 +160,10 @@ def get_icon(icon_ref, for_widget=None):
         raise NotFoundError('Cannot find icon for %r' % (icon_ref,))
 
     icon = QtGui.QIcon(pix)
+
+    if disabled_ref is not None:
+        pix = get_pixmap(*disabled_ref)
+        icon.addPixmap(pix, mode=icon.Disabled)
+
     _ICONCACHE[icon_ref] = icon
     return icon

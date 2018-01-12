@@ -144,7 +144,7 @@ class ObjectActionsMenu(QtWidgets.QWidget):
         tb.setProperty('no_border', True)
         tb.setPopupMode(tb.InstantPopup)
         try:
-            icon = resources.get_icon(('icons.gui', 'menu_arrow'), self)
+            icon = resources.get_icon(('icons.gui', 'submenu'), self)
         except resources.NotFoundError as err:
             print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
         else:

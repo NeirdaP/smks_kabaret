@@ -189,19 +189,28 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         self.prev_bt = QtWidgets.QToolButton(self)
         self.prev_bt.setProperty('no_border', True)
         self.prev_bt.setText('<')
-        self.prev_bt.setIcon(resources.get_icon(('icons.gui', 'backward')))
+        self.prev_bt.setIcon(resources.get_icon(
+            ('icons.gui', 'chevron-sign-left'), 
+            disabled_ref=('icons.gui', 'chevron-sign-left-disabled')
+        ))
         self.prev_bt.clicked.connect(self._on_prev_bt)
 
         self.up_bt = QtWidgets.QToolButton(self)
         self.up_bt.setProperty('no_border', True)
         self.up_bt.setText('/\\')
-        self.up_bt.setIcon(resources.get_icon(('icons.gui', 'up')))
+        self.up_bt.setIcon(resources.get_icon(
+            ('icons.gui', 'chevron-sign-up'), 
+            disabled_ref=('icons.gui', 'chevron-sign-up-disabled')
+        ))
         self.up_bt.clicked.connect(self._on_up_bt)
 
         self.next_bt = QtWidgets.QToolButton(self)
         self.next_bt.setProperty('no_border', True)
         self.next_bt.setText('>')
-        self.next_bt.setIcon(resources.get_icon(('icons.gui', 'forward')))
+        self.next_bt.setIcon(resources.get_icon(
+            ('icons.gui', 'chevron-sign-to-right'), 
+            disabled_ref=('icons.gui', 'chevron-sign-to-right-disabled')
+        ))
         self.next_bt.clicked.connect(self._on_next_bt)
 
         bt_lo = QtWidgets.QHBoxLayout()
