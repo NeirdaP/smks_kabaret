@@ -30,8 +30,12 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
         style = row.get('_style', {})
         icon = style.get('icon')
         if icon:
+            if isinstance(icon, six.string_types):
+                icon_ref = ('icons.flow', icon)
+            else:
+                icon_ref = icon
             try:
-                icon = resources.get_icon(('icons.flow', icon), tree)
+                icon = resources.get_icon(icon_ref, tree)
             except resources.NotFoundError as err:
                 print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
                 # remove any previously set icon
