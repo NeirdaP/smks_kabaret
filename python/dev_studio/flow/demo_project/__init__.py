@@ -103,7 +103,7 @@ class Assets(Map):
 
 class Bank(Object):
 
-    ICON = 'Bank'
+    ICON = 'bank'
 
     assets = Child(Assets)
 
@@ -124,7 +124,7 @@ class CreateBankAction(Action):
 
 class Banks(Map):
 
-    ICON = 'Bank'
+    ICON = 'bank'
 
     # _items = HashParam(
     #     OrderedDict([
@@ -180,7 +180,7 @@ class TestMultipleConnectActions(ConnectAction):
     def accept_label(self, objects, urls):
         return "This does nothing"
 
-    def run(self, object, urls):
+    def run(self, objects, urls):
         print('Doing nothing with %r and %r' % (objects, urls))
 
 
@@ -497,53 +497,11 @@ class Admin(Object):
     reversion = Child(ReversionAdmin)
     project_monkey_patch = Child(ProjectMonkeyPatch)
 
-
-class MultiChoiceValueTest(values.MultiChoiceValue):
-    CHOICES = ['WIP', 'RTK', 'DONE']
-
-    edit = Child(ChoiceValueSelectAction)
-
-
-class TestActionNoDialog(Action):
-
-    def needs_dialog(self):
-        return False
-
-    def run(self, butoon):
-        print('NO DIALOG', self.oid())
-
-
-class SubTestActionWithDialog(Action):
-
-    sub_action = Child(TestActionNoDialog)
-
-    def get_buttons(self):
-        return ['Yes', 'No']
-
-    def run(self, button):
-        print('Action With Dialog:', button)
-
-
-class TestActionWithDialog(SubTestActionWithDialog):
-
-    sub_with_dialog = Child(SubTestActionWithDialog)
-
-
-class Tests(Object):
-
-    x = Param([], MultiChoiceValueTest).editor('multichoices')
-    y = BoolParam(True)
-
-    no_dialog = Child(TestActionNoDialog)
-    with_dialog = Child(TestActionWithDialog)
-
-
-class TestProject(Object):
+class DemoProject(Object):
 
     open = Child(Launchers)
     banks = Child(Banks)
     films = Child(Films)
 
-    tests = Child(Tests)
     settings = Child(Settings)
     admin = Child(Admin)

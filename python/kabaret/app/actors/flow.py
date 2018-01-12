@@ -633,6 +633,8 @@ class Call(Cmd):
             ret = []
             import inspect
             for n in dir(object):
+                if n.startswith('__'):
+                    continue
                 o = getattr(object, n)
                 if inspect.ismethod(o):
                     ret.append((n, inspect.getargspec(o)))
@@ -932,8 +934,8 @@ class ProjectRoot(flow.Root):
 class CreateProjectAction(flow.Action):
 
     _home = flow.Parent()
-    project_prefix = flow.Param('Proj')
-    project_type = flow.Param('dev_studio.flow.test_project.TestProject')
+    project_prefix = flow.Param('Testing')
+    project_type = flow.Param('dev_studio.flow.unittest_project.UnittestProject')
 
     def get_buttons(self):
         return ['Create Project']
