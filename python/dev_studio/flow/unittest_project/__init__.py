@@ -9,9 +9,10 @@ from kabaret.flow2 import (
     Param, IntParam, BoolParam, HashParam
 )
 
-
+from .icon_browser import IconBrowserGroup
 
 class UnittestProject(Object):
 
-    sorry = Param('Not yet implemented').ui(editable=False)
-    
+    icons = Child(IconBrowserGroup)
+
+    sorry = Param('Tests not yet implemented, but you can enjoy icon browsing ^.^').ui(editable=False)
