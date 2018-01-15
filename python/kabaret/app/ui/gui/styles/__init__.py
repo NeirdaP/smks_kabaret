@@ -7,7 +7,8 @@ _STYLE_VALUES = {}
 
 
 def apply_default_style(widget=None):
-    if platform.system() not in ('Darwin', 'Linux'):
+    # tmp until there's a way to configure this at studio level:
+    if 1 or platform.system() not in ('Darwin', 'Linux'):
         #print('Default Style is "dark"')
         from . import dark
         style = dark
