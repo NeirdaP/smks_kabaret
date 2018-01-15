@@ -3,9 +3,35 @@
 from qtpy import QtWidgets, QtGui, QtCore
 
 
-class FieldTreeListWidget(QtWidgets.QListWidget):
+#FIXME: use an event filter instead of subclassing the whole planet here ! :/
+
+class FieldWidget(QtWidgets.QWidget):
     '''
-    This TextWidget lets the middle mouse button events go up to the parent.
+    This Widget lets the middle mouse button events go up to the parent.
+    '''
+
+    def mousePressEvent(self, e):
+        if e.button() == QtCore.Qt.MidButton:
+            e.ignore()
+        else:
+            super(FieldWidget, self).mousePressEvent(e)
+
+    def mouseMoveEvent(self, e):
+        if e.buttons() & QtCore.Qt.MidButton:
+            e.ignore()
+        else:
+            super(FieldWidget, self).mouseMoveEvent(e)
+
+    def mouseReleaseEvent(self, e):
+        if e.button() == QtCore.Qt.MidButton:
+            e.ignore()
+        else:
+            super(FieldWidget, self).mouseReleaseEvent(e)
+
+
+class FieldListWidget(QtWidgets.QListWidget):
+    '''
+    This ListWidget lets the middle mouse button events go up to the parent.
     '''
 
     def mousePressEvent(self, e):
@@ -29,7 +55,7 @@ class FieldTreeListWidget(QtWidgets.QListWidget):
 
 class FieldTreeWidget(QtWidgets.QTreeWidget):
     '''
-    This TextWidget lets the middle mouse button events go up to the parent.
+    This TreeWidget lets the middle mouse button events go up to the parent.
     '''
 
     def mousePressEvent(self, e):

@@ -5,7 +5,6 @@ from .interface import Editor_Interface
 
 from qtpy import QtWidgets, QtGui, QtCore
 
-from ..form_tree import FieldTreeListWidget
 
 
 class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):

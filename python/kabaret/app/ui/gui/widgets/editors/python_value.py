@@ -47,7 +47,7 @@ class PythonValueEditor(QtWidgets.QLineEdit, Editor_Interface):
             self.set_editable(False)
 
         if options.get('read_only', False):
-            self._le.setReadOnly(True)
+            self.setReadOnly(True)
         else:
             self.textEdited.connect(self._on_edited)
             self.returnPressed.connect(self.apply)
