@@ -524,8 +524,7 @@ class Get_Connection_Targets(Cmd):
                     ))
 
         for relation in target._mng.relations():
-            #print(relation.name + "??", relation.related_type)
-            if issubclass(relation.related_type, flow.ConnectAction):
+            if relation.related_type and issubclass(relation.related_type, flow.ConnectAction):
                 #print(relation.name + "  connect action !")
                 caction = getattr(target, relation.name)
                 label = caction.accept_label(
