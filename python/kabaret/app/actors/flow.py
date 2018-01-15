@@ -933,24 +933,36 @@ class ProjectRoot(flow.Root):
 
 class CreateProjectAction(flow.Action):
 
-    _home = flow.Parent()
-    project_prefix = flow.Param('Testing')
-    project_type = flow.Param('dev_studio.flow.unittest_project.UnittestProject')
+    ICON = ('icons.gui', 'plus-sign-in-a-black-circle')
+
+    _project = flow.Parent()
+    project_name = flow.Param('MyProject')
+    project_type = flow.Param('dev_studio.flow.demo_project.DemoProject')
 
     def get_buttons(self):
-        return ['Create Project']
+        return ['Test Type', 'Create Project']
 
     def run(self, button):
         flow_actor = self.root().flow_actor
-        flow_actor.create_project(
-            '%s_%02i' % (
-                self.project_prefix.get(),
-                len(flow_actor.get_projects_info()) + 1
-            ),
-            self.project_type.get()
-        )
-        self._home.projects.touch()
-        return self.get_result()
+
+        if button == 'Test Type':
+            try:
+                TYPE = import_object(self.project_type.get())
+            except Exception, err:
+                self.message.set(
+                    '<font color=red>Error:</font><br>%s' % (err,)
+                )
+            else:
+                self.message.set('Project Type looks good:\n%s'%(TYPE,))
+            return self.get_result(close=False)
+
+        else:
+            flow_actor.create_project(
+                self.project_name.get(),
+                self.project_type.get()
+            )
+            self._projects.touch()
+            return self.get_result()
 
 
 class ToggleArchivedProjectsAction(flow.Action):
@@ -987,6 +999,8 @@ class ProjectsMap(flow.Map):
 
     toggle_archived_projects = flow.Child(ToggleArchivedProjectsAction)
     toggle_project_type = flow.Child(ToggleProjectsTypeAction)
+
+    create_project = flow.Child(CreateProjectAction).ui(group='Admin')
 
     def __init__(self, *args, **kwargs):
         super(ProjectsMap, self).__init__(*args, **kwargs)
@@ -1036,7 +1050,6 @@ class Home(flow.SessionObject):
     welcome = flow.Param('This is the Projects Home page.').ui(editable=False)
 
     projects = flow.Child(ProjectsMap)
-    create_project = flow.Child(CreateProjectAction)
 
 
 class HomeRoot(flow.Root):
