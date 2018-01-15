@@ -1,1 +1,1 @@
-echo "Please someone write this file :p"
+$KBR_PYTHON_3 -u -m $KBR_MODULE $KRB_SESSION_FLAGS

@@ -1,0 +1,79 @@
+{
+	"build_systems":
+	[
+		{
+			"file_regex": "^[ ]*File \"(...*?)\", line ([0-9]*)",
+			"name": "Kabaret Dev Studio",
+			"selector": "source.python",
+			"shell_cmd": "echo Please select a variant (Tools > Build With..)",
+			"variants":
+			[
+				{
+					"env":
+					{
+						"KBR_MODULE": "dev_studio.gui"
+					},
+					"name": "py2 GUI",
+					"shell_cmd": "$project_path/cmds/sublime_py2_launcher.sh"
+				},
+				{
+					"env":
+					{
+						"KBR_MODULE": "dev_studio.cli"
+					},
+					"name": "py2 cli",
+					"shell_cmd": "gnome-terminal -x $project_path/cmds/sublime_py2_launcher.sh"
+				}
+			],
+			"working_dir": "$project_path/python"
+		},
+		{
+			"file_regex": "^[ ]*File \"(...*?)\", line ([0-9]*)",
+			"name": "Kabaret Packaging",
+			"selector": "source.python",
+			"shell_cmd": "echo Please select a variant (Tools > Build With..)",
+			"variants":
+			[
+				{
+					"name": "Make Html Doc",
+					"shell_cmd": "%KBR_PYTHON_3%\\..\\Scripts\\sphinx-build -M html docs docs\\_build"
+				},
+				{
+					"name": "Package",
+					"shell_cmd": "%KBR_PYTHON_3% setup.py sdist bdist_wheel --universal"
+				},
+				{
+					"name": "Updload",
+					"shell_cmd": "start cmd /k %KBR_PYTHON_3% -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*"
+				}
+			],
+			"working_dir": "$project_path"
+		},
+		{
+			"file_regex": "^[ ]*File \"(...*?)\", line ([0-9]*)",
+			"name": "Anaconda Python Builder",
+			"selector": "source.python",
+			"shell_cmd": "\"python\" -u \"$file\""
+		}
+	],
+	"folders":
+	[
+		{
+			"path": "python/kabaret"
+		},
+		{
+			"path": "python/dev_studio"
+		}
+	],
+	"settings":
+	{
+		"anaconda_linting": true,
+		"anaconda_linting_behaviour": "always",
+		"auto_formatting": true,
+		"pep257": false,
+		"python_interpreter": "python",
+		"test_command": "python -m unittest discover",
+		"use_pylint": false,
+		"validate_imports": true
+	}
+}
