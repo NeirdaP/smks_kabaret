@@ -935,7 +935,7 @@ class CreateProjectAction(flow.Action):
 
     ICON = ('icons.gui', 'plus-sign-in-a-black-circle')
 
-    _project = flow.Parent()
+    _projects = flow.Parent()
     project_name = flow.Param('MyProject')
     project_type = flow.Param('dev_studio.flow.demo_project.DemoProject')
 
@@ -948,7 +948,7 @@ class CreateProjectAction(flow.Action):
         if button == 'Test Type':
             try:
                 TYPE = import_object(self.project_type.get())
-            except Exception, err:
+            except Exception as err:
                 self.message.set(
                     '<font color=red>Error:</font><br>%s' % (err,)
                 )
