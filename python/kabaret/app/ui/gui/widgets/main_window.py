@@ -5,7 +5,7 @@ import traceback
 
 from qtpy import QtWidgets, QtGui, QtCore
 
-from ..styles import apply_default_style, set_default_style_values
+from ..styles import StylesManager
 
 from ..icons import gui  # noqa # just declaring resources...
 from kabaret.app import resources
@@ -122,7 +122,7 @@ class MainWindowManager(object):
 
         if not self.embed_mode:
             mw.resize(QtCore.QSize(800, 800))
-            apply_default_style()  # this triggers set_default_style_values()
+            StylesManager.get().apply_default_style()
             mw.setWindowIcon(
                 resources.get_icon(('icons.gui', 'kabaret_icon'))
             )

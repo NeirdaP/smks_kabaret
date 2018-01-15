@@ -4,22 +4,25 @@ import os
 
 from qtpy import QtWidgets
 
-from .. import set_style_values, set_default_style_values
+from .. import Style
 
 
-def apply(widget):
+class NeonativeStyle(Style):
 
-    # --- No palette setup for neo-native style
+    def __init__(self):
+        super(NeonativeStyle, self).__init__('Neonative')
 
-    # --- Load and apply the css
+    def apply(self, widget):
+        app = QtWidgets.QApplication.instance()
 
-    this_folder = os.path.dirname(__file__)
-    css_file = os.path.join(this_folder, 'neonative_style.css')
-    with open(css_file, 'r') as r:
-        css = r.read()
-    widget = widget or QtWidgets.QApplication.instance()
-    widget.setStyleSheet(css)
+        # --- No palette setup for neo-native style
 
-    # --- Update some kabaret style values
+        # --- Load and apply the css
 
-    set_default_style_values()
+        this_folder = os.path.dirname(__file__)
+        css_file = os.path.join(this_folder, 'neonative_style.css')
+        with open(css_file, 'r') as r:
+            css = r.read()
+        widget.setStyleSheet(css)
+
+
