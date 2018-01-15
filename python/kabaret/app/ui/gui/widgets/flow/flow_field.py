@@ -6,6 +6,7 @@
 '''
 from __future__ import print_function
 
+import six
 from qtpy import QtWidgets, QtCore
 
 from kabaret.app import resources
@@ -57,7 +58,10 @@ class ObjectActionMenuManager(object):
         for index, group, path, data in actions_info:
             enabled = data.get('ui', {}).get('enabled', True)
             icon_name = data.get('action_icon') or 'action'
-            icon_ref = ('icons.flow', icon_name)
+            if isinstance(icon_name, six.string_types):
+                icon_ref = ('icons.flow', icon_name)
+            else:
+                icon_ref = icon_name
             label = data.get('ui', {}).get('label')
             if len(path) > 1 or label is None:
                 label = ' > '.join(

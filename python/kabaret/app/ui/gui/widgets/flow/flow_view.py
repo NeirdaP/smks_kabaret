@@ -121,7 +121,7 @@ class FlowPage(QtWidgets.QWidget):
         dialog.finished.connect(on_dialog_close)
 
         dialog.layout().addWidget(page)
-        dialog.layout().addStretch(100)
+        #dialog.layout().addStretch(100)
         dialog.layout().addWidget(
             QtWidgets.QSizeGrip(dialog), 0, QtCore.Qt.AlignRight
         )

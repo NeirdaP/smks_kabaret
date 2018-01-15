@@ -27,7 +27,7 @@ class Action(Object):
     # does this action shows in parent's detailed GUI ?
     SHOW_IN_PARENT_DETAILS = True
 
-    message = SessionParam().editor('textarea', wrap=True).ui(editable=False)
+    message = SessionParam().editor('textarea', wrap=True).ui(editable=False, label='')
 
     @classmethod
     def get_result(

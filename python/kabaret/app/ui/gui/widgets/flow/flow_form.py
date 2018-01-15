@@ -4,7 +4,7 @@
 '''
 
 from qtpy import QtWidgets, QtCore
-from ..form_tree import FormTree
+from ..form_tree import FormTree, ResizableWidget
 from ..editors import editor_factory
 
 from .flow_field import FlowField, ObjectSummary, ObjectActionsMenu
@@ -257,7 +257,7 @@ class ParamField(FlowField):
         self.setText(0, self._label)
         self.setIcon(0, self._get_config_icon())
 
-        w = QtWidgets.QWidget(tree)
+        w = ResizableWidget(tree, self.update_height, horizontal=False, min_w=10)
         lo = QtWidgets.QHBoxLayout()
         lo.setContentsMargins(0, 1, 0, 1)
         w.setLayout(lo)
