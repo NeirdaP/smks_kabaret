@@ -948,7 +948,7 @@ class CreateProjectAction(flow.Action):
         if button == 'Test Type':
             try:
                 TYPE = import_object(self.project_type.get())
-            except Exception, err:
+            except Exception as err:
                 self.message.set(
                     '<font color=red>Error:</font><br>%s' % (err,)
                 )
