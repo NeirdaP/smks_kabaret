@@ -77,7 +77,9 @@ class Editor_Interface(object):
         try:
             return self._getter()
         except Exception as err:
-            self._show_error(str(err))
+            import traceback
+            err_msg = traceback.format_exc()
+            self._show_error(err_msg)
 
     def update(self):
         '''

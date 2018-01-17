@@ -240,6 +240,7 @@ QLineEdit {
 }
 QLineEdit[edited="true"]{ background-color: #000044; }
 QLineEdit[applying="true"]{ background-color: #440044; }
+QLineEdit[error="true"]{ background-color: #440000; }
 QLineEdit:read-only{
 	background-color: palette(window);
 	border: 1px solid palette(dark);

@@ -111,3 +111,4 @@ class PythonValueEditor(QtWidgets.QLineEdit, Editor_Interface):
         '''
         self.setProperty('error', True)
         self.style().polish(self)
+        self.setToolTip('!!!\nERROR: %s' % (error_message,))
