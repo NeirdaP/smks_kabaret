@@ -144,6 +144,14 @@ class FlowPage(QtWidgets.QWidget):
         result = self.session.cmds.Flow.run_action(action_oid, button)
         result = result or {}
 
+        if result.get('refresh', False):
+            self.refresh()
+
+        goto_oid = result.get('goto')
+        if goto_oid is not None:
+            print('_->', goto_oid)
+            self.goto(goto_oid)
+
         next_oid = result.get('next_action')
         if next_oid is not None:
             page.goto(next_oid)
@@ -152,13 +160,6 @@ class FlowPage(QtWidgets.QWidget):
         if dialog and result.get('close', True):
             dialog.accept()  # see dialog.finished.connect(on_dialog_close)
             return
-
-        if result.get('refresh', False):
-            self.refresh()
-
-        goto_oid = result.get('goto')
-        if goto_oid is not None:
-            self.goto(goto_oid)
 
     def clear(self):
         self.form.clear()
