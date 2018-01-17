@@ -112,6 +112,7 @@ class FlowPage(QtWidgets.QWidget):
 
         page = self.__class__(self, self.view, action_oid, action_oid)
         page.set_master_page(self)
+        page.form.configure(**self.form.config())
         dialog.flow_page = page
 
         def on_dialog_close(result, page=self, oid=action_oid):
@@ -207,8 +208,12 @@ class FlowView(View):
         self.add_header_tool('*', '*', 'Duplicate View', self.create_view)
 
         self.view_menu.setTitle('Options')
-        self.view_menu.addAction('Group Relation')
-        self.view_menu.addAction('Show Hidden Relation')
+        #not implemented yet, might never be: self.view_menu.addAction('Group Relation')
+        a = self.view_menu.addAction('Show Hidden Relation')
+        a.setCheckable(True)
+        a.setChecked(False)
+        a.toggled.connect(self.set_show_hidden_relations)
+
         self.view_menu.addAction('Create New View')
         self.view_menu.addSeparator()
         self.view_menu.addAction(
@@ -235,6 +240,12 @@ class FlowView(View):
 
         self.page.refresh()
 
+    def set_show_hidden_relations(self, b):
+        self.page.form.configure(show_hidden_relations=b)
+
+    def set_show_protected_relations(self, b):
+        self.page.form.configure(show_protected_relations=b)
+
     def toggle_script_line(self):
         self.script_line.setVisible(not self.script_line.isVisible())
 
@@ -247,6 +258,10 @@ class FlowView(View):
             return
         self.dev_menu = self.menubar.addMenu('[DEV]')
         self.dev_menu.addAction('Toggle Script Line', self.toggle_script_line)
+        a = self.dev_menu.addAction('Show Protected Relations')
+        a.setCheckable(True)
+        a.setChecked(False)
+        a.toggled.connect(self.set_show_protected_relations)
         self.dev_menu.addSeparator()
         self.dev_menu.addAction('Reload Projects Definition', self.reload_projects)
         self.toggle_script_line()

@@ -327,6 +327,20 @@ class FlowForm(FormTree):
     def __init__(self, page, parent):
         super(FlowForm, self).__init__(parent)
         self.page = page
+        self._config = dict(
+            show_hidden_relations=False,
+            show_protected_relations=False,
+        )
+
+    def configure(self, show_hidden_relations=None, show_protected_relations=None):
+        if show_hidden_relations is not None:
+            self._config['show_hidden_relations'] = show_hidden_relations
+        if show_protected_relations is not None:
+            self._config['show_protected_relations'] = show_protected_relations
+        self.page.refresh()
+
+    def config(self):
+        return self._config.copy()
 
     def build_children(self, parent_item, oid=None):
         oid = oid or parent_item.oid
@@ -336,18 +350,17 @@ class FlowForm(FormTree):
         self._build(oid, self)
 
     def _build(self, oid, parent_item):
-        see_all = False
-
         session = self.page.session
 
-        relations, mapped_names = session.cmds.Flow.ls(oid)
+        relations, mapped_names = session.cmds.Flow.ls(
+            oid,
+            show_hidden=self._config['show_hidden_relations'],
+            show_protected=self._config['show_protected_relations'],
+        )
         for (
             relation_name, relation_type,
             is_action, is_map, ui_config,
         ) in relations:
-            if not see_all and relation_name.startswith('_'):
-                continue
-
             related_oid = oid + '/' + relation_name
 
             if is_action:

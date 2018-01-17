@@ -205,14 +205,12 @@ class Flow(CLIMode):
     def _do_ls(self, path=None, all=False):
         oid = self._join_path(self._pwd, path)
 
-        relations, mapped_names = self.session.cmds.Flow.ls(oid)
+        relations, mapped_names = self.session.cmds.Flow.ls(oid, show_hidden=all, show_protected=all)
         for (
             relation_name, relation_type,
             is_action, is_map,
             ui_config
         ) in relations:
-            if not all and relation_name.startswith('_'):
-                continue
             if is_action:
                 self.echo('%15s' % ('[' + relation_name + ']'))
             elif relation_type == 'Param':
