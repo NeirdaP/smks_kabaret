@@ -308,7 +308,7 @@ class Get_Object_Actions(Cmd):
     def _execute(self):
         o = self.actor().get_object(self.oid)
         action_infos = self.get_actions(o, (), without_dialog_only=False)
-        return sorted(action_infos)
+        return action_infos
 
 
 @FlowCmds.cmd
