@@ -1001,6 +1001,41 @@ class CreateProjectAction(flow.Action):
             self._projects.touch()
             return self.get_result()
 
+class ProjectStatusChoiceValue(flow.values.ChoiceValue):
+
+    CHOICES = ('NYS', 'WIP', 'DONE', 'Archived')
+
+class SetProjectStatusAction(flow.Action):
+
+    ICON = 'input'
+
+    _home = flow.Parent()
+
+    project_name = flow.Param('')
+    status = flow.Param('WIP', ProjectStatusChoiceValue)
+
+    def get_buttons(self):
+        return ['Test Project Name', 'Set Status']
+
+    def run(self, button):
+        actor = self.root().flow_actor
+        project_name = self.project_name.get().strip()
+
+        if button == 'Test Project Name':
+            ok = actor.has_project(project_name)
+            if ok:
+                self.message.set('Project %r found' % (project_name,))
+            else:
+                self.message.set(
+                    '<font color=red>Project %r not found !</font>' % (
+                        project_name,
+                    )
+                )
+            return self.get_result(close=False)
+
+        actor.set_project_status(project_name, self.status.get())
+        self._home.touch()
+
 
 class ToggleArchivedProjectsAction(flow.Action):
 
@@ -1038,6 +1073,7 @@ class ProjectsMap(flow.Map):
     toggle_project_type = flow.Child(ToggleProjectsTypeAction)
 
     create_project = flow.Child(CreateProjectAction).ui(group='Admin')
+    set_project_status = flow.Child(SetProjectStatusAction).ui(group='Admin')
 
     def __init__(self, *args, **kwargs):
         super(ProjectsMap, self).__init__(*args, **kwargs)
@@ -1229,7 +1265,15 @@ class Flow(Actor):
             ))
         return ret
 
+    def has_project(self, project_name):
+        return self._project_list_value_store.hash_has_key(
+            'ProjectsType', project_name
+        )
+
     def create_project(self, project_name, qualified_type_name):
+        if self.has_project(project_name):
+            raise ValueError('A Project %r already exists'%(project_name,))
+
         self._project_list_value_store.set_hash_key(
             'ProjectsType', project_name, qualified_type_name
         )
@@ -1245,6 +1289,11 @@ class Flow(Actor):
     def get_project_status(self, project_name):
         return self._project_list_value_store.hash_get_key(
             'ProjectsStatus', project_name
+        )
+
+    def set_project_status(self, project_name, status):
+        return self._project_list_value_store.set_hash_key(
+            'ProjectsStatus', project_name, status
         )
 
     def create_home_value_store(self):
