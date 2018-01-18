@@ -406,4 +406,5 @@ class FlowForm(FormTree):
         self.page.show_action_dialog(action_oid)
 
     def run_action(self, action_oid, button):
+        print('=========== !!!TODO: APPLY ALL EDITED FIELDS BEFORE RUNNING ACTION !')
         self.page.run_action(action_oid, button)
