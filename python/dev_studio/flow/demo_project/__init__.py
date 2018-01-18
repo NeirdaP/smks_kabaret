@@ -410,9 +410,9 @@ class CreateFilmAction(Action):
 
     def run(self, button):
         i = len(self._map) + 1
-        self._map.add('%s%03i' % (self.film_name.get(), i))
+        film = self._map.add('%s%03i' % (self.film_name.get(), i))
         self._map.touch()
-
+        return self.get_result(goto=film.oid())
 
 class Films(Map):
 
