@@ -933,7 +933,13 @@ class ProjectRoot(flow.Root):
     inside the project's flow to access the project from it children.
     '''
 
-    def set_project(self, project):
+    def _set_session(self, session):
+        self._session = session
+
+    def session(self):
+        return self._session
+
+    def _set_project(self, project):
         self._project = project
         # # We need this in order to have ref's source_oid working when specified as absolute:
         # setattr(self, project.name(), project)
@@ -1332,7 +1338,8 @@ class Flow(Actor):
         value_store = self.create_project_value_store(project_name)
         root = ProjectRoot(value_store)
         project = ProjectType(root, project_name)
-        root.set_project(project)
+        root._set_project(project)
+        root._set_session(self.session())
         root.add_object_touched_handler(self._on_object_touched)
         self.project_roots[project_name] = root
 
