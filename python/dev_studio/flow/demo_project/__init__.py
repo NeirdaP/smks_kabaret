@@ -1,4 +1,6 @@
 
+import os
+import subprocess
 from collections import OrderedDict
 
 from kabaret.flow2 import (
@@ -22,6 +24,75 @@ class TextEditAction(Action):
 
     ICON = 'notepad'
 
+class MayaEditAction(Action):
+
+    ICON = 'maya'
+
+    def needs_dialog(self):
+        return False
+
+    def run(self, button):
+        maya = 'D:/Autodesk/Maya2015/bin/maya.exe'
+        env = os.environ.copy()
+
+        # The idea is to have the code configuring maya's embedded kabaret 
+        # somewhere inside you studio.
+        # Here we have:
+        #   dev_studio.flow.demo_project.maya_startup
+        # It contains a ultra simple userSetup.py that calls something like
+        #   dev_studio.flow.demo_project.maya_startup.install()
+        # which in turn does all you want.
+
+        # The best way to have you studio inside maya is
+        # a shared install (It avoid installing it inside maya on
+        # every workstation)
+        # But beware of your .pyc files ! If your python is not the
+        # same as Mayapy you should have a separated installation 
+        # for import made from inside maya.
+        #
+        # An easy way to deal with this is to set a studio env var like
+        #   os.environ["MY_STUDIO_PYTHONDIR"] = "path/to/maya_pyton_libs"
+        # And use this in maya's userSetup.py to extend sys.path and import
+        # your studio.
+
+        # For this demo, I assume the pyc are compatible (which is BAAAAA
+        # AAAAAD !) and will use the current kabaret and dev_studio path:
+        import kabaret
+        env['KABARET_INSTALL'] = os.path.dirname(
+            os.path.dirname(os.path.abspath(kabaret.__file__))
+        )
+
+        import dev_studio
+        env['DEV_STUDIO_INSTALL'] = os.path.dirname(
+            os.path.dirname(os.path.abspath(dev_studio.__file__))
+        )
+
+        # In order to start a Kabaret Session for this project, maya code
+        # will need to know the cluster connection arguments.
+        # Most of the time, you'd better get them from a function in your
+        # studio. But for this demo we use command line args so I'll just 
+        # use env to pass the info to maya:
+        host, port, cluster_name = self.root().session().cmds.Cluster.get_connection_info()
+        env['KABARET_HOST'] = host
+        env['KABARET_PORT'] = port
+        env['KABARET_CLUSTER_NAME'] = cluster_name
+
+        # Use PYTHONPATH to make maya exec our userSetup.py at startup:
+        from . import maya_startup  
+        userSetup_dir = os.path.dirname(maya_startup.__file__)
+        PYTHONPATH = os.environ.get('PYTHONPATH', '')
+        env['PYTHONPATH'] = userSetup_dir+';'+PYTHONPATH
+
+        # Obviously the action should open a file :p
+        # Adding a scene = Parent() relation would let you do something like:
+        #   scene_filename = self.scene.get_filename()
+        #   command_args = [maya, scene_filename]
+        # But I dont deal with filename in this demo (not yet at least ^.^)
+        # So:
+        command_args = [maya]
+
+        # Here you go !
+        popen = subprocess.Popen(command_args, env=env)
 
 class SetWAIT(ChoiceValueSetAction):
     ICON = 'status_WAIT'
@@ -144,9 +215,9 @@ class Banks(Map):
 class Montage(Object):
 
     index = IntParam(0)
-    first = IntParam(1)
+    first = IntParam(1).watched()
     fade_in = IntParam(0)
-    last = IntParam(100)
+    last = IntParam(100).watched()
     fade_out = IntParam(0)
     nb_frames = Computed()
 
@@ -280,6 +351,8 @@ class ShotTask(ShotObject):
     publish = Child(PublishAction)
     open = Child(TextEditAction)
     initialize = Child(InitAction)
+
+    open = Child(MayaEditAction)
 
     @classmethod
     def get_source_display(self, oid):

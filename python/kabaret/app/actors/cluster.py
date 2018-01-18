@@ -26,6 +26,9 @@ class Connect(Cmd):
         actor = self.actor()
         actor.log('Connecting to', self.host, self.port)
 
+        actor.host = self.host
+        actor.port = self.port
+
         # NOTE: decode_responses is needed with python 3 who wont accept bytes as string.
         actor.set_db(
             redis.StrictRedis(self.host, self.port, self.ADMIN_DB_INDEX, decode_responses=True),
@@ -33,6 +36,15 @@ class Connect(Cmd):
         )
 
 
+@ClusterCmds.cmd
+class Get_Connection_Info(Cmd):
+
+    def _decode(self):
+        pass
+
+    def _execute(self):
+        return self.actor().get_connection_info()
+        
 @ClusterCmds.cmd
 class Disconnect(Cmd):
 
@@ -81,9 +93,18 @@ class Cluster(Actor):
         self.KABARET_DB_INDEX = 3
         self.db = None
         self.pubsub = None
+
+        self.host = None
+        self.port = None
         self.cluster_name = None
 
         self._pubsubs = []
+
+    def get_connection_info(self):
+        '''
+        Returns the info used to connect.
+        '''
+        return self.host, self.port, self.cluster_name
 
     def _create_cmds(self):
         return ClusterCmds(self)
