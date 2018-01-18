@@ -280,9 +280,10 @@ class _Manager(object):
         self.value_store.set(self.oid(), value)
         self._on_value_changed()
 
-    def update_dict_value(self, **new_values):
-        self.value_store.update(self.oid(), **new_values)
-        self._on_value_changed()
+#--- OLD
+    # def update_dict_value(self, **new_values):
+    #     self.value_store.update(self.oid(), **new_values)
+    #     self._on_value_changed()
 
     def incr_value(self, by=1):
         self.value_store.incr(self.oid(), by)
@@ -291,6 +292,37 @@ class _Manager(object):
     def decr_value(self, by=1):
         self.value_store.decr(self.oid(), by)
         self._on_value_changed()
+
+    #--- OSS
+
+    def oss_get(self):
+        return self.value_store.oss_get(self.oid())
+
+    def oss_get_range(self, first, last):
+        return self.value_store.oss_get_range(self.oid(), first, last)
+
+    def oss_has(self, member):
+        return self.value_store.oss_has(self.oid(), member)
+
+    def oss_add(self, member, score):
+        self.value_store.oss_add(self.oid(), member, score)
+        self._on_value_changed()
+
+    def oss_remove(self, member):
+        self.value_store.oss_remove(self.oid(), member)
+        self._on_value_changed()
+
+    def oss_len(self):
+        return self.value_store.oss_len(self.oid())
+
+    def oss_get_score(self, member, score):
+        return self.value_store.oss_get_score(self.oid(), member)
+
+    def oss_set_score(self, member, score):
+        self.value_store.oss_set_score(self.oid(), member, score)
+        self._on_value_changed()
+
+    #--- HASH
 
     def get_hash_value(self):
         return self.value_store.get(self.oid())
@@ -304,6 +336,9 @@ class _Manager(object):
     def del_hash_key(self, key):
         self.value_store.del_hash_key(self.oid(), key)
         self._on_value_changed()
+
+    def get_hash(self):
+        return self.value_store.get_hash(self.oid())
 
     def get_hash_as_dict(self):
         return self.value_store.get_hash_as_dict(self.oid())

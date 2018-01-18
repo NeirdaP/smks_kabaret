@@ -27,6 +27,7 @@
         FloatParam
         StringParam
         DictParam
+        OrderedStringSetParam
         HashParam:  Declares as Child the corresponding Value subclass.
 
         Separator:
@@ -46,7 +47,8 @@ from .exceptions import WIPException
 from .object import _Relation
 from .values import (
     Value, SessionValue,
-    IntValue, BoolValue, FloatValue, StringValue, DictValue, HashValue,
+    IntValue, BoolValue, FloatValue, StringValue, DictValue, 
+    OrderedStringSetValue, HashValue,
     ComputedValue, Ref
 )
 
@@ -185,12 +187,19 @@ class DictParam(Param):
     _DEFAULT_VALUE_TYPE = DictValue
 
 
+class OrderedStringSetParam(Param):
+
+    _DEFAULT_VALUE_TYPE = OrderedStringSetValue
+
+    def __init__(self, value_type=None):
+        super(OrderedStringSetParam, self).__init__(None, value_type)
+
 class HashParam(Param):
 
     _DEFAULT_VALUE_TYPE = HashValue
 
-    def __init__(self, default_value=None, value_type=None):
-        super(HashParam, self).__init__({}, None)
+    def __init__(self, value_type=None):
+        super(HashParam, self).__init__({}, value_type)
 
 
 def Separator(): return Param(None).editor('label', label='<hr>').ui(label='')

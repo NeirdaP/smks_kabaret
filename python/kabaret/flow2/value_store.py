@@ -34,15 +34,39 @@ class AbstractValueStore(object):
     def delete(self, key):
         raise NotImplementedError()
 
-    # deprecated, one must use hash
-    # def update(self, key, *new_values):
-    #     raise NotImplementedError()
-
     def incr(self, key, by=1):
         raise NotImplementedError(self)
 
     def decr(self, key, by=1):
         raise NotImplementedError()
+
+    #--- Ordered String Set
+
+    def oss_get(self, key):
+        raise NotImplementedError()
+
+    def oss_get_range(self, key, first, last):
+        raise NotImplementedError()
+
+    def oss_has(self, key, member):
+        raise NotImplementedError()
+
+    def oss_add(self, key, member, score):
+        raise NotImplementedError()
+
+    def oss_remove(self, key, member):
+        raise NotImplementedError()
+
+    def oss_len(self, key):
+        raise NotImplementedError()
+
+    def oss_get_score(self, member):
+        raise NotImplementedError()
+
+    def oss_set_score(self, member, score):
+        raise NotImplementedError()
+
+    #--- Hash
 
     def hash_get_key(self, key, hash_key):
         # hget
@@ -54,6 +78,10 @@ class AbstractValueStore(object):
 
     def del_hash_key(self, key, hash_key):
         # hdel
+        raise NotImplementedError()
+
+    def get_hash(self, key):
+        # not the same as get_hash_as_dict bc it keep order
         raise NotImplementedError()
 
     def get_hash_as_dict(self, key):
@@ -133,6 +161,61 @@ class MemoryValueStore(AbstractValueStore):
     def decr(self, key, by):
         self.incr(-by)
 
+    #--- Oredered String Set
+    # stored as a very unefficient {string:score} 
+    def oss_get(self, key):
+        try:
+            d = self.store[key]
+        except KeyError:
+            return []
+        return [
+            m 
+            for s, m in sorted(six.iteritems(d))
+        ]
+
+    def oss_get_range(self, key, first, last):
+        return self.oss_get(key)[first:last]
+        
+    def oss_has(self, key, member):
+        try:
+            return member in self.store[key]
+        except KeyError:
+            return False
+
+    def oss_add(self, key, member, score):
+        self.oss_set_score(member, score)
+
+    def oss_remove(self, key, member):
+        try:
+            d = self.store[key]
+        except KeyError:
+            d = {}
+            self.store[key] = d
+        del d[member]
+
+    def oss_len(self, key):
+        try:
+            return len(self.store[key])
+        except KeyError:
+            return 0
+
+    def oss_get_score(self, member):
+        try:
+            d = self.store[key]
+        except KeyError:
+            return None
+        return d[member]
+
+    def oss_set_score(self, member, score):
+        try:
+            d = self.store[key]
+        except KeyError:
+            d = {}
+            self.store[key] = d
+        d[member] = score
+
+    #--- Hash
+    # stored as a dict
     def hash_get_key(self, key, hash_key):
         # hget
         return self.store[key][hash_key]
@@ -147,6 +230,13 @@ class MemoryValueStore(AbstractValueStore):
     def del_hash_key(self, key, hash_key):
         # hdel
         del self.store[key][hash_key]
+
+    def get_hash(self, key):
+        # not the same as get_hash_as_dict bc it keep order
+        return (
+            (k, self.hash_get_key(key, k))
+            for k in self.get_hash_keys(key)
+        )
 
     def get_hash_as_dict(self, key):
         # hgetall

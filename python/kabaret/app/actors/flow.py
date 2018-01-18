@@ -56,7 +56,7 @@ class LS(Cmd):
 
     '''
 
-    def _decode(self, under, show_hidden=True, show_protected=True):
+    def _decode(self, under, show_hidden=True, show_protected=False):
         self.under_oid = under
         self.show_hidden = show_hidden
         self.show_protected = show_protected
@@ -820,6 +820,34 @@ class RedisValueStore(flow.AbstractValueStore):
     def decr(self, key, by):
         self.incr(-by)
 
+    #--- Ordererd Sting Set
+
+    def oss_get(self, key):
+        return self.oss_get_range(key, 0, -1)
+
+    def oss_get_range(self, key, first, last):
+        return self._db.zrange(self._key(key), first, last)
+
+    def oss_has(self, key, member):
+        return self._db.zscore(self._key(key), member) is not None
+
+    def oss_add(self, key, member, score):
+        self.oss_set_score(key, member, score)
+
+    def oss_remove(self, key, member):
+        return self._db.zrem(self._key(key), member)
+
+    def oss_len(self, key):
+        return self._db.zcard(self._key(key))
+
+    def oss_get_score(self, member):
+        return self._db.zscore(self._key(key))
+
+    def oss_set_score(self, key, member, score):
+        self._db.zadd(self._key(key), **{member: score})
+
+    #--- HASH
+
     def hash_get_key(self, key, hash_key):
         # hget
         return self._l(self._db.hget(self._key(key), hash_key))
@@ -835,6 +863,14 @@ class RedisValueStore(flow.AbstractValueStore):
     def del_hash_key(self, key, hash_key):
         # hdel
         self._db.hdel(self._key(key), hash_key)
+
+    def get_hash(self, key):
+        # not the same as get_hash_as_dict bc it keep order
+        keys = self.get_hash_keys(key)
+        return [
+            (k, self.hash_get_key(key, k))
+            for k in keys
+        ]
 
     def get_hash_as_dict(self, key):
         # hgetall
@@ -874,10 +910,12 @@ class RedisValueStore(flow.AbstractValueStore):
         k = self._key(key)
         self._db.delete(k)
         if mapping:
+            # mapping can be a 2d list or a dict:
+            if isinstance(mapping, dict):
+                mapping = mappings.items()
             mapping = [
                 (mk, self._d(v))
-                for mk, v in six.iteritems(mapping)
-            ]
+                for mk, v in mapping            ]
             # looks like redis dont want to set {} as mapping...
             self._db.hmset(k, mapping)
 

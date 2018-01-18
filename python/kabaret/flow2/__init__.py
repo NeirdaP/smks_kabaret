@@ -60,7 +60,8 @@ from .exceptions import (
 
 from .relations import (
     Parent, Child,
-    Param, IntParam, BoolParam, FloatParam, StringParam, DictParam, HashParam,
+    Param, IntParam, BoolParam, FloatParam, StringParam, DictParam, 
+    OrderedStringSetParam, HashParam,
     Computed,
     Connection
 )
