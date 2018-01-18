@@ -17,12 +17,280 @@ from .exceptions import WIPException
 
 from .exceptions import MissingChildError
 from .object import Object
-from .relations import HashParam, Parent, Child, Computed
+from .relations import OrderedStringSetParam, HashParam, Parent, Child, Computed
 from .action import Action
 from .value_store import MemoryValueStore
 
 
-class Map(Object):
+class DynamicMap(Object):
+    '''
+    A DynamicMap contains a procedural list of items.
+    This list is computed every time its is needed.
+
+    One must subclass this an implement the methods:
+        mapped_names(self, page_num=0, page_size=None)
+    and optionnaly:
+        _get_mapped_item_type(self, mapped_name)
+
+    '''
+
+    @classmethod
+    def mapped_type(cls):
+        '''
+        Returns the default (which is also be the base) type of the mapped objects.
+        Subclasses may override this to specialize the children type.
+
+        Default is to return Object.
+        '''
+        return Object
+
+    def __init__(self, parent, name):
+        super(DynamicMap, self).__init__(parent, name)
+
+    def __len__(self):
+        return len(self.mapped_names())
+
+    def mapped_names(self, page_num=0, page_size=None):
+        raise NotImplementedError()
+
+    def has_mapped_name(self, name):
+        return name in self.mapped_names()
+
+    def mapped_items(self, page_num=0, page_size=None):
+        names = self.mapped_names(page_num, page_size)
+        ret = []
+        for name in names:
+            ret.append(self.get_mapped(name))
+        return ret
+
+    def columns(self):
+        '''
+        Returns the list of columns name.
+        Subclasses may reimplement this and rows() to provide inline informations
+        about the children.
+
+        Default is to return ['Name'] which will contain the mapped object name in rows()
+        '''
+        return ['Name']
+
+    def page_size(self):
+        '''
+        Subclasses must override this and current_page_num() to enable paging.
+        '''
+        return None
+
+    def current_page_num(self):
+        '''
+        Subclasses must override this and page_size() to enable paging.
+        '''
+        return 0
+
+    def rows(self):
+        '''
+        Returns a list of (oid, dict) per child in the order given by mapped_names().
+        All dicts must contains the keys found in self.columns() + an optional "_style" key.
+
+        Subclasses should not reimplement this but _fill_row_cells() and _fill_row_style() to 
+        customize table cells for the mapped items.
+
+        Default behavior is to return the 'name' keys only in rows.
+
+        The _style value in the row must be a dict with those optional keys:
+            - icon: the icon in first column
+            - <col_name>_icon: the icon in column <col_name>
+            - background-color: the whole row background-color
+
+        '''
+        # TODO: implement another method for 'thumbnail' view
+        page_num = self.current_page_num()
+        page_size = self.page_size()
+        rows = []
+        for item in self.mapped_items(page_num, page_size):
+            rows.append(self.row(item))
+        return rows
+
+    def row(self, item):
+        '''
+        Returns one of the entry returned by rows: (item_oid, cells_data)
+        '''
+        row = {}
+        self._fill_row_cells(row, item)
+        style = {'icon': item.ICON}
+        row['_style'] = style
+        self._fill_row_style(style, item, row)
+
+        return item.oid(), row
+
+    def _fill_row_cells(self, row, item):
+        '''
+        Subclasses must override this to fill value for each column returned by columns()
+        '''
+        row['Name'] = item.name()
+
+    def _fill_row_style(self, style, item, row):
+        '''
+        Subclasses must override this to configure the style of a given item.
+        The 'row' dict contains values for all columns and may be used to decide
+        of the style but not to be edited.
+
+        Potential keys are:
+            - icon: the icon in first column
+            - <col_name>_icon: the icon in column <col_name>
+            - background-color: the whole row background-color
+        '''
+        pass
+
+    def _get_mapped_item_type(self, mapped_name):
+        '''
+        Returns the type of the given mapped item.
+        Default is the return the Map's default mapped type.
+
+        NB: The GUI assumes that the returned type is a subclass 
+        of mapped_type().
+
+        '''
+        # MEMO: 
+        # To get a type from a 'fully qualified type name' string, with
+        # a fallback to the map's default mapped type:
+        # try:
+        #     object_type = self._mng.qualified_type_name_to_type(
+        #         object_qualified_type_name
+        #     )
+        # except ImportError:
+        #     mapped_type = self.mapped_type()
+        #     print(
+        #         'WARNING: unable to access type %r. Downgrading to map default type %r' % (
+        #             object_qualified_type_name, mapped_type
+        #         )
+        #     )
+        #     object_type = mapped_type
+        return self.mapped_type()
+
+    def _create_child(self, name, object_type):
+        '''
+        Creates and return a new child object of the given type.
+        '''
+        object = object_type(self, name)
+        return object
+
+    def __getitem__(self, name):
+        return self.get_mapped(name)
+
+    def get_mapped(self, name):
+        '''
+        Returns the item mapped under 'name', instanciating it if not yet done.
+        '''
+        if 1:
+            try:
+                return self._mng.get_existing_child(name)
+            except MissingChildError:
+                # This child does not exists yet
+                # We will need to create and store it (if it is a registered mapped name)
+                pass
+
+        if not self.has_mapped_name(name):
+            #FIXME: Shouldn't this raise an Exception from flow2.exceptions instead of ValueError ???
+            raise ValueError('No %r mapped item declared under %s' %
+                             (name, self.oid()))
+
+        object_type = self._get_mapped_item_type(name)
+        return self._create_child(name, object_type)
+
+#FIXME: UPDATE THIS IF STILL NEEDED:
+    # def _bake_children_type(self):
+    #     '''
+    #     When the mapped_type's name has changed, every entry in self._items
+    #     will have the wrong type stored.
+    #     You can call this to update the whole list.
+
+    #     Warning: this will instantiate all children!
+    #     '''
+    #     new_items = {}
+    #     for name in self.mapped_names():
+    #         child = self.get_mapped(name)
+    #         object_qualified_type_name = child._mng.object_qualified_type_name()
+    #         new_items[name] = object_qualified_type_name
+    #     self._items.set(new_items)
+
+
+class Map(DynamicMap):
+
+    _mapped_names = OrderedStringSetParam()
+    _mapped_types = HashParam()
+
+    def mapped_names(self, page_num=0, page_size=None):
+        if page_size is not None:
+            first = (page_num * page_size) + 1
+            last = first+page_size
+            return self._mapped_names.get_range(first, last)
+        return self._mapped_names.get()
+
+    def add(self, name, object_type=None):
+        '''
+        Adds an object to the map.
+        If provided, object_type must be a subclass of the map's mapped_type (returned by the
+        classmethod mapped_type())
+        '''
+        mapped_type = self.mapped_type()
+        if object_type is None:
+            object_type = mapped_type
+        elif not issubclass(object_type, mapped_type):
+                raise TypeError(
+                    'Cannot add %r of type %r to Map %r: not a subclass of %r' % (
+                        name, object_type, self.oid(), mapped_type
+                    )
+                )
+
+        if self._mapped_names.has(name):
+            raise ValueError(
+                'An item %r is already mapped in %r.' %
+                (
+                    name, self._mng.oid()
+                )
+            )
+
+        self._mapped_names.add(name, 0)
+        object_qualified_type_name = self._mng.get_qualified_type_name(object_type)
+        self._mapped_types.set_key(name, object_qualified_type_name)
+
+        return self.get_mapped(name)
+
+    def remove(self, name):
+        self._mapped_names.remove(name)
+        self._mapped_types.del_key(name)
+
+        try:
+            self._mng.destroy_child(name)
+        except MissingChildError:
+            # was not yet instantiated, nothing to destroy
+            pass
+
+    def clear(self):
+        item_names = self.mapped_names()
+
+        self._mapped_names.revert_to_default()
+        self._mapped_types.set({})
+
+        for name in item_names:
+            try:
+                self._mng.destroy_child(name)
+            except MissingChildError:
+                # was not yet instantiated, nothing to destroy
+                pass
+        # The touch() is most of time not wanted yet since a
+        # repopulation is probably going to occur.
+        # So we let the user decide if he needs it:
+        # self.touch()
+
+
+
+
+
+
+
+
+
+class OLD_HASH_Map(Object):
 
     # stores mapped name to (is_hidden, full_qualified_type_name), used for lazy instantiation
     _items = HashParam()
