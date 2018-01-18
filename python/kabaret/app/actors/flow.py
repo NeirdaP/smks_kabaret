@@ -72,7 +72,7 @@ class LS(Cmd):
 
         if relation.related_type is not None:
             is_action = issubclass(relation.related_type, flow.Action)
-            is_map = issubclass(relation.related_type, flow.Map)
+            is_map = issubclass(relation.related_type, (flow.DynamicMap, flow.Map))
 
         if is_action and not relation.related_type.SHOW_IN_PARENT_DETAILS:
             return None

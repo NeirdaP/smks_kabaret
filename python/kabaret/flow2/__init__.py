@@ -73,4 +73,4 @@ from .action import (
     Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,
 )
-from .map import Map
+from .map import DynamicMap, Map

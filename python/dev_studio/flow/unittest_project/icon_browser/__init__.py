@@ -1,6 +1,6 @@
 from kabaret.flow2 import (
     values,
-    Object, Map, Action, ConnectAction,
+    Object, DynamicMap, Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,
     Child, Parent, Computed, Connection,
     Param, IntParam, BoolParam, HashParam
@@ -14,41 +14,34 @@ class Icon(Object):
     icon_name = Param().ui(editable=False)
 
 
-class Icons(Map):
+class Icons(DynamicMap):
 
     _icon_folder = Parent()
-    _items = Computed()
 
     @classmethod
     def mapped_type(cls):
         return Icon
 
-    def mapped_names(self):
-        return self._items.get().keys()
-
-    def has_mapped_name(self, name):
-        return name in self.mapped_names()
-
-    def _get_mapped_info(self, mapped_name):
-        return False, None # we dont use object_qualified_type_name
-
-    def _create_mapped(self, name, object_qualified_type_name):
-        child = self._create_child(
-            name, 
-            self.mapped_type()
+    def __init__(self, parent, name):
+        super(Icons, self).__init__(parent, name)
+        self._items = dict(
+            [
+            ('i_'+n.replace('.', '_').replace('-', '_'), n)
+            for n in resources.list_folder(self.folder_name())
+            ]
         )
-        real_name = self._items.get()[name]
-        child.icon_name.set(real_name)
-        return child
 
-    def compute_child_value(self, child_value):
-        if child_value == self._items:
-            self._items.set(dict(
-                [
-                ('i_'+n.replace('.', '_').replace('-', '_'), n)
-                for n in resources.list_folder(self.folder_name())
-                ]
-            ))
+    def mapped_names(self, page_num=0, page_size=None):
+        return list(self._items.keys())
+
+    def _create_child(self, name, object_type):
+        '''
+        Creates and return a new child object of the given type.
+        '''
+        child = object_type(self, name)
+        icon_name = self._items[name]
+        child.icon_name.set(icon_name)
+        return child
         
     def folder_name(self):
         return self._icon_folder.folder_name.get()
@@ -74,40 +67,32 @@ class IconFolder(Object):
 
     icons = Child(Icons)
 
-class IconFolders(Map):
-
-    _items = Computed()
+class IconFolders(DynamicMap):
 
     @classmethod
     def mapped_type(cls):
         return IconFolder
 
-    def mapped_names(self):
-        return self._items.get().keys()
-
-    def has_mapped_name(self, name):
-        return name in self.mapped_names()
-
-    def _get_mapped_info(self, mapped_name):
-        return False, None # we cont use object_qualified_type_name
-
-    def _create_mapped(self, name, object_qualified_type_name):
-        child = self._create_child(
-            name, 
-            self.mapped_type()
+    def __init__(self, parent, name):
+        super(IconFolders, self).__init__(parent, name)
+        self._items = dict(
+            [
+            (n.replace('.', '_').replace('-', '_'), n)
+            for n in resources.get_folder_names()
+            ]
         )
-        real_name = self._items.get()[name]
-        child.folder_name.set(real_name)
-        return child
 
-    def compute_child_value(self, child_value):
-        if child_value == self._items:
-            self._items.set(dict(
-                [
-                (n.replace('.', '_').replace('-', '_'), n)
-                for n in resources.get_folder_names()
-                ]
-            ))
+    def mapped_names(self, page_num=0, page_size=None):
+        return list(self._items.keys())
+
+    def _create_child(self, name, object_type):
+        '''
+        Creates and return a new child object of the given type.
+        '''
+        child = object_type(self, name)
+        folder_name = self._items[name]
+        child.folder_name.set(folder_name)
+        return child
 
 
 class IconBrowserGroup(Object):
