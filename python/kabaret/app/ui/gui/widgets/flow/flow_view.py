@@ -7,6 +7,8 @@ from qtpy import QtWidgets, QtCore
 from ...icons import flow  # noqa # to be sure flow icons are registered.
 
 from ..view import View
+from .. import event_filters
+
 from .flow_form import FlowForm
 from .navigator import Navigator
 from .navigation_control import (
@@ -15,16 +17,6 @@ from .navigation_control import (
 )
 from .script_line import ScriptLine
 
-
-class PreventDialogAcceptOnEnter(QtCore.QObject):
-
-    def eventFilter(self, obj, evt):
-        if evt.type() == QtCore.QEvent.KeyPress:
-            key = evt.key()
-            if key == QtCore.Qt.Key_Enter or key == QtCore.Qt.Key_Return:
-                print('NO DIALOG ACCEPT!')
-                return True  # mark the event as handled
-        return False
 
 
 class FlowPage(QtWidgets.QWidget):
@@ -99,21 +91,7 @@ class FlowPage(QtWidgets.QWidget):
             dialog.activateWindow()
             return
 
-        # FIXME: this should me moved to a FlowPageDialog class
-
-        dialog = QtWidgets.QDialog(self)
-        self._dialogs[action_oid] = dialog
-
-        dialog.setWindowTitle(action_oid)
-        dialog.installEventFilter(PreventDialogAcceptOnEnter())
-
-        dialog.setLayout(QtWidgets.QVBoxLayout())
-        dialog.layout().setContentsMargins(0, 0, 0, 0)
-
-        page = self.__class__(self, self.view, action_oid, action_oid)
-        page.set_master_page(self)
-        page.form.configure(**self.form.config())
-        dialog.flow_page = page
+        dialog = FlowDialog(self, self, self.view, action_oid, action_oid)
 
         def on_dialog_close(result, page=self, oid=action_oid):
             #print('......> CLOSING ACTION DIALOG', action_oid)
@@ -121,13 +99,9 @@ class FlowPage(QtWidgets.QWidget):
             dialog.deleteLater()
         dialog.finished.connect(on_dialog_close)
 
-        dialog.layout().addWidget(page)
-        #dialog.layout().addStretch(100)
-        dialog.layout().addWidget(
-            QtWidgets.QSizeGrip(dialog), 0, QtCore.Qt.AlignRight
-        )
+        self._dialogs[action_oid] = dialog
+
         dialog.show()
-        page.refresh()
 
     def run_action(self, action_oid, button, from_dialog=True):
         if from_dialog and self._master_page is not None:
@@ -187,6 +161,35 @@ class FlowPage(QtWidgets.QWidget):
             for oid, dialog in six.iteritems(self._dialogs):
                 page = dialog.flow_page
                 page.receive_event(event, data)
+
+
+class FlowDialog(QtWidgets.QDialog):
+
+    def __init__(self, master_page, parent, view, start_oid, root_oid):
+        super(FlowDialog, self).__init__(parent)
+
+        self.setWindowTitle(root_oid)
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.layout().setContentsMargins(0, 0, 0, 0)
+
+        self.flow_page = FlowPage(self, view, start_oid, root_oid)
+        self.flow_page.set_master_page(master_page)
+        self.flow_page.form.configure(**master_page.form.config())
+        
+        self.layout().addWidget(self.flow_page)
+
+        sg = QtWidgets.QSizeGrip(self)
+        self.layout().addWidget(sg, 0, QtCore.Qt.AlignRight)
+
+        self.installEventFilter(event_filters.EatEnterKeys())
+        self.flow_page.form.viewport().installEventFilter(
+            event_filters.MouseResizer(self)
+        )
+
+    def show(self):
+        super(FlowDialog, self).show()
+        self.flow_page.refresh()
 
 
 class FlowView(View):

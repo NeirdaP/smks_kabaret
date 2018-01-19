@@ -4,7 +4,9 @@
 '''
 
 from qtpy import QtWidgets, QtCore
-from ..form_tree import FormTree, ResizableWidget
+
+from .. import event_filters
+from ..form_tree import FormTree
 from ..editors import editor_factory
 
 from .flow_field import FlowField, ObjectSummary, ObjectActionsMenu
@@ -257,7 +259,10 @@ class ParamField(FlowField):
         self.setText(0, self._label)
         self.setIcon(0, self._get_config_icon())
 
-        w = ResizableWidget(tree, self.update_height, horizontal=False, min_w=10)
+        w = QtWidgets.QWidget(tree)
+        resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
+        w.installEventFilter(resizer)
+
         lo = QtWidgets.QHBoxLayout()
         lo.setContentsMargins(0, 1, 0, 1)
         w.setLayout(lo)
@@ -267,6 +272,7 @@ class ParamField(FlowField):
         self._editor = editor_factory().create(
             w, editor_type, editor_options
         )
+
         getter = self._get_value
         if self._editor.needs_choices():
             getter = self._get_value_and_choices

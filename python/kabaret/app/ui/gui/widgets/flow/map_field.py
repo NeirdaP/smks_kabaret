@@ -12,7 +12,7 @@ from qtpy import QtWidgets, QtGui, QtCore
 
 from kabaret.app import resources
 
-from ..form_tree import FieldTreeWidget, ResizableWidget
+from .. import event_filters
 from .flow_field import FlowField, ObjectActionMenuManager, ObjectActionsMenu
 
 
@@ -57,7 +57,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
             self.setText(i, row.get(col, '!'))
 
 
-class MapFieldTree(FieldTreeWidget):
+class MapFieldTree(QtWidgets.QTreeWidget):
 
     def __init__(self, field, parent):
         super(MapFieldTree, self).__init__(parent)
@@ -276,7 +276,10 @@ class MapField(FlowField):
         self.setIcon(0, self._get_config_icon())
         self.setText(0, self._label)
 
-        w = ResizableWidget(tree, self.update_height, horizontal=False)
+        w = QtWidgets.QWidget(tree)
+        resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
+        w.installEventFilter(resizer)
+
         lo = QtWidgets.QVBoxLayout()
         lo.setContentsMargins(0, 0, 0, 0)
         lo.setSpacing(0)
@@ -301,8 +304,6 @@ class MapField(FlowField):
         )
         self._mapped_action_menu = QtWidgets.QMenu(tree)
 
-        # def mapped_double_clicked(item, col):
-        #     tree.goto(item.oid)
         self._map_tree = MapFieldTree(self, w)
         self._map_tree.itemDoubleClicked.connect(
             self._on_mapped_double_clicked
@@ -310,6 +311,13 @@ class MapField(FlowField):
         self._map_tree.customContextMenuRequested.connect(
             self._on_mapped_context_menu
         )
+        self._map_tree.installEventFilter(
+            event_filters.IgnoreMouseButton(self._map_tree)
+        )
+        self._map_tree.viewport().installEventFilter(
+            event_filters.IgnoreMouseButton(self._map_tree)
+        )
+
         lo.addWidget(self._map_tree)
 
         fle = MapFieldFilterLineEdit(w, self._map_tree)

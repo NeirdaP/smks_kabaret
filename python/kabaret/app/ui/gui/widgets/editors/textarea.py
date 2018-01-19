@@ -4,19 +4,11 @@ from .interface import Editor_Interface
 
 from qtpy import QtWidgets, QtCore
 
-from ..form_tree import FieldWidget, FieldTextEdit
+from ..event_filters import IgnoreMouseButton
 
 
-class EditorTextEdit(FieldTextEdit):
 
-    def __init__(self, parent):
-        super(EditorTextEdit, self).__init__(parent)
-        self._min_size_hint = QtCore.QSize(100, 100)
-
-    def minimumSizeHint(self):
-        return self._min_size_hint
-
-class TextAreaEditor(FieldWidget, Editor_Interface):
+class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
     '''
     This editor lets you enter multiline text value.
 
@@ -51,7 +43,8 @@ class TextAreaEditor(FieldWidget, Editor_Interface):
         self.layout().setContentsMargins(0, 0, 0, 0)
         self.layout().setSpacing(0)
 
-        self._te = FieldTextEdit(self)
+        self._te = QtWidgets.QTextEdit(self)
+        self._te.viewport().installEventFilter(IgnoreMouseButton(self._te))
 
         self._apply_button = QtWidgets.QToolButton(self)
         self._apply_button.setText('Apply')
