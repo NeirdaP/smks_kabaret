@@ -149,6 +149,9 @@ class MapFieldTree(QtWidgets.QTreeWidget):
     def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.LeftButton:
             self.setDragEnabled(True)
+        else:
+            self.setDragEnabled(False)
+ 
         super(MapFieldTree, self).mousePressEvent(e)
         if e.button() == QtCore.Qt.RightButton:
             # NB: We set CustomContextMenu only here to prevent the
