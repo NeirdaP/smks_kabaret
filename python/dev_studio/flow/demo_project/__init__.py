@@ -95,27 +95,27 @@ class MayaEditAction(Action):
         popen = subprocess.Popen(command_args, env=env)
 
 class SetWAIT(ChoiceValueSetAction):
-    ICON = 'status_WAIT'
+    ICON = ('icons.status','WAIT')
     VALUE_TO_SET = 'WAIT'
 
 
 class SetWIP(ChoiceValueSetAction):
-    ICON = 'status_WIP'
+    ICON = ('icons.status', 'WIP')
     VALUE_TO_SET = 'WIP'
 
 
 class SetRVW(ChoiceValueSetAction):
-    ICON = 'status_RVW'
+    ICON = ('icons.status','RVW')
     VALUE_TO_SET = 'RVW'
 
 
 class SetRTK(ChoiceValueSetAction):
-    ICON = 'status_RTK'
+    ICON = ('icons.status','RTK')
     VALUE_TO_SET = 'RTK'
 
 
 class SetDONE(ChoiceValueSetAction):
-    ICON = 'status_DONE'
+    ICON = ('icons.status','DONE')
     VALUE_TO_SET = 'DONE'
 
 
@@ -464,7 +464,7 @@ class Shots(Map):
         row['Status'] = item.status.get()
 
     def _fill_row_style(self, style, item, row):
-        style['Status_icon'] = 'status_' + row['Status']
+        style['Status_icon'] = ('icons.status', row['Status'])
 
 
 class Film(Object):

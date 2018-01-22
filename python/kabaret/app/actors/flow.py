@@ -1109,8 +1109,8 @@ class ProjectsMap(flow.Map):
             if not self._show_archived and status == 'Archived':
                 continue
             style = dict(
-                icon='team',
-                Status_icon='status_' + status,
+                icon=('icons.gui', 'team'),
+                Status_icon=('icons.status', status),
             )
             rows.append((
                 '/' + name,

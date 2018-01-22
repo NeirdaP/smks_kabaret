@@ -46,8 +46,12 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
         for i, col in enumerate(columns):
             icon = style.get(col + '_icon')
             if icon:
+                if isinstance(icon, six.string_types):
+                    icon_ref = ('icons.flow', icon)
+                else:
+                    icon_ref = icon
                 try:
-                    icon = resources.get_icon(('icons.flow', icon), tree)
+                    icon = resources.get_icon(icon_ref, tree)
                 except resources.NotFoundError as err:
                     print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
                     # remove any previously set icon
@@ -148,7 +152,8 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         super(MapFieldTree, self).mousePressEvent(e)
         if e.button() == QtCore.Qt.RightButton:
             # NB: We set CustomContextMenu only here to prevent the
-            # menu to be updated / shown uppon mouseReleaseEvent
+            # menu to be updated / shown uppon mouseReleaseEvent wich
+            # can hapen far from the item
             self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
             self.customContextMenuRequested.emit(e.pos())
             self.setContextMenuPolicy(QtCore.Qt.DefaultContextMenu)

@@ -7,7 +7,8 @@ from qtpy import QtWidgets, QtGui, QtCore
 
 from ..styles import StylesManager
 
-from ..icons import gui  # noqa # just declaring resources...
+from ..icons import gui     # noqa # just declaring resources...
+from ..icons import status  # noqa # just declaring resources...
 from kabaret.app import resources
 
 
