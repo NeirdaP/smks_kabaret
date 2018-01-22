@@ -338,21 +338,23 @@ class InitAction(Action):
 
 class ShotTask(ShotObject):
 
-    filename = Computed()
-    exists = Computed().editor('bool')
-    explore = Child(ExploreAction)
-    is_reversionned = BoolParam()
-    add_to_reversion = Child(AddToReversionAction)
-    locked_by = Computed()
-    steal_work = Child(ProtectedAction)
-    trash_work = Child(ProtectedAction)
-    history = Child(FileHistoryMap)
+    filename = Computed().ui(group='file')
+    exists = Computed().editor('bool').ui(group='file')
+    explore = Child(ExploreAction).ui(group='file')
 
-    publish = Child(PublishAction)
-    open = Child(TextEditAction)
-    initialize = Child(InitAction)
+    is_reversionned = BoolParam().ui(group='rvs')
+    add_to_reversion = Child(AddToReversionAction).ui(group='rvs')
+    locked_by = Computed().ui(group='rvs')
+    steal_work = Child(ProtectedAction).ui(group='rvs')
+    trash_work = Child(ProtectedAction).ui(group='rvs')
+    history = Child(FileHistoryMap).ui(group='rvs')
 
-    open = Child(MayaEditAction)
+    publish = Child(PublishAction).ui(group='rvs')
+
+    open = Child(TextEditAction).ui(group='work')
+    initialize = Child(InitAction).ui(group='work')
+
+    open = Child(MayaEditAction).ui(group='work')
 
     @classmethod
     def get_source_display(self, oid):
@@ -402,19 +404,17 @@ class Shot(Object):
 
     ICON = 'shot'
 
-    status = Status().watched()
-    montage = Child(Montage)
+    status = Status().watched().ui(group='Prod')
+    montage = Child(Montage).ui(group='Prod')
 
     film = Parent(2)
 
-    casting = Child(Casting)
-    animatic = Child(ShotTask)
-    sound = Child(ShotTask)
-    anim = Child(ShotTask)
-    lighting = Child(ShotTask)
-    comp = Child(ShotTask)
-
-    some_action = Child(SomeAction)
+    casting = Child(Casting).ui(group='Prod')
+    animatic = Child(ShotTask).ui(group='Tasks')
+    sound = Child(ShotTask).ui(group='Tasks')
+    anim = Child(ShotTask).ui(group='Tasks')
+    lighting = Child(ShotTask).ui(group='Tasks')
+    comp = Child(ShotTask).ui(group='Tasks')
 
     @classmethod
     def get_source_display(cls, oid):

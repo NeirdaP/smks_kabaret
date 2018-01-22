@@ -45,7 +45,7 @@ class ObjectActionMenuManager(object):
         actions_info = self.session.cmds.Flow.get_object_actions(oid)
         # =>  (
         #         relation.index,
-        #         relation.group,
+        #         ui_group,
         #         relative_action_path,
         #         {
         #             'action_icon': relation_related_type.ICON,
@@ -172,7 +172,7 @@ class ObjectActionsMenu(QtWidgets.QWidget):
     #     actions_info = self.session.cmds.Flow.get_actions(oid)
     #     # =>  (
     #     #         relation.index,
-    #     #         relation.group,
+    #     #         ui_group,
     #     #         relation.name,
     #     #         {
     #     #             'action_icon': relation_related_type.ICON,
@@ -270,9 +270,9 @@ class FlowField(FormField):
 
         super(FlowField, self).__init__(parent)
 
-    def _get_icon(self, icon_name):
+    def _get_icon(self, icon_name,  resource_folder='icons.flow'):
         if isinstance(icon_name, six.string_types):
-            icon_ref = ('icons.flow', icon_name)
+            icon_ref = (resource_folder, icon_name)
         else:
             icon_ref = icon_name
         try:
@@ -288,9 +288,9 @@ class FlowField(FormField):
             return None
         return self._get_icon(icon_name)
 
-    def _get_icon_for(self, text):
+    def _get_icon_for(self, text, resource_folder='icons.status'):
         first_word = text.split(' ', 1)[0]
-        return self._get_icon(('icons.status', first_word.upper()))
+        return self._get_icon(first_word.upper(), resource_folder)
 
     def activated(self, col):
         if (

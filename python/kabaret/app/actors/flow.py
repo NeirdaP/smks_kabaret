@@ -282,13 +282,15 @@ class Get_Object_Actions(Cmd):
                     if action.needs_dialog():
                         continue
 
+                ui_config = relation.get_ui()
+                group = ui_config.get('group')
                 action_infos.append((
                     relation.index,
-                    relation.group,
+                    group,
                     rel_path + (relation.name,),
                     {
                         'action_icon': relation_related_type.ICON,
-                        'ui': relation.get_ui(),
+                        'ui': ui_config,
                         # FIXME: should be handled by the relation!
                         'oid': o.oid() + '/' + relation.name,
                         'path': rel_path,

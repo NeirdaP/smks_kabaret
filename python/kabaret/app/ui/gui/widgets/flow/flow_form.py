@@ -34,7 +34,7 @@ class ObjectField(FlowField):
 
     def build(self):
         # we may have 0 buttons, so ensure a default minimum size:
-        self.setSizeHint(1, QtCore.QSize(20, 20))
+        self.setSizeHint(1, QtCore.QSize(32, 32))
 
         # self.setTextAlignment(0, QtCore.Qt.AlignCenter|QtCore.Qt.AlignRight)
         self.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
@@ -327,6 +327,38 @@ class ActionButtonsField(FlowField):
     def _on_button(self, button):
         self.treeWidget().run_action(self.oid, button)
 
+class GroupField(FlowField):
+
+    def __init__(self, parent, label):
+        super(GroupField, self).__init__(parent, session=None, oid=label, ui_config={})
+
+    def activated(self, col):
+        if not self.isExpanded():
+            self.setExpanded(True)
+        else:
+            self.setExpanded(False)
+
+    def build(self):
+
+        tree = self.treeWidget()
+
+        self.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+        tree.setFirstItemColumnSpanned(self, True)
+
+        label = QtWidgets.QLabel(tree)
+        label.setText(self._label)
+        label.setStyleSheet('border: 1px solid palette(mid); padding: 5px; ')
+        tree.setItemWidget(self, 0, label)
+
+        self.setExpanded(True)
+
+    def _dispatch_touch_event(self, oid):
+        for i in range(self.childCount()):
+            c = self.child(i)
+            handled = c.on_touch_event(oid)
+            if handled:
+                return True
+        return False
 
 class FlowForm(FormTree):
 
@@ -336,13 +368,20 @@ class FlowForm(FormTree):
         self._config = dict(
             show_hidden_relations=False,
             show_protected_relations=False,
+            group_relations=False,
         )
 
-    def configure(self, show_hidden_relations=None, show_protected_relations=None):
+    def configure(
+        self, 
+        show_hidden_relations=None, show_protected_relations=None,
+        group_relations=None,
+    ):
         if show_hidden_relations is not None:
             self._config['show_hidden_relations'] = show_hidden_relations
         if show_protected_relations is not None:
             self._config['show_protected_relations'] = show_protected_relations
+        if group_relations is not None:
+            self._config['group_relations'] = group_relations
         self.page.refresh()
 
     def config(self):
@@ -363,11 +402,25 @@ class FlowForm(FormTree):
             show_hidden=self._config['show_hidden_relations'],
             show_protected=self._config['show_protected_relations'],
         )
+
+        last_group = None
+        group_items = {None:parent_item}
+        create_groups = self._config.get('group_relations', False)
         for (
             relation_name, relation_type,
             is_action, is_map, ui_config,
         ) in relations:
             related_oid = oid + '/' + relation_name
+            if create_groups:
+                group = ui_config.get('group')
+                if group != last_group:
+                    last_group = group
+                    try:
+                        group_item = group_items[group]
+                    except KeyError:
+                        group_item = GroupField(group_items[None], label=group)
+                        group_items[group] = group_item
+                    parent_item = group_item
 
             if is_action:
                 ActionField(parent_item, session, related_oid, ui_config)

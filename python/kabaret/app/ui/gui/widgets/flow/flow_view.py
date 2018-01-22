@@ -212,8 +212,12 @@ class FlowView(View):
         self.add_header_tool('*', '*', 'Duplicate View', self.create_view)
 
         self.view_menu.setTitle('Options')
-        #not implemented yet, might never be: self.view_menu.addAction('Group Relation')
-        a = self.view_menu.addAction('Show Hidden Relation')
+        a = self.view_menu.addAction('Group Relations')
+        a.setCheckable(True)
+        a.setChecked(False)
+        a.toggled.connect(self.set_group_relations)
+
+        a = self.view_menu.addAction('Show Hidden Relations')
         a.setCheckable(True)
         a.setChecked(False)
         a.toggled.connect(self.set_show_hidden_relations)
@@ -249,6 +253,9 @@ class FlowView(View):
 
     def set_show_protected_relations(self, b):
         self.page.form.configure(show_protected_relations=b)
+
+    def set_group_relations(self, b):
+        self.page.form.configure(group_relations=b)
 
     def toggle_script_line(self):
         self.script_line.setVisible(not self.script_line.isVisible())

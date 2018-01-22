@@ -441,7 +441,8 @@ class _Relation(object):
             'editor_options': {},
             'editable': False,
             'enabled': True,
-            'label': None
+            'label': None,
+            'group': None,
         }
 
     def ui(self, editor=None, editable=None, label=None, group=None, hidden=None):
@@ -452,7 +453,7 @@ class _Relation(object):
         if label is not None:
             self._ui['label'] = label
         if group is not None:
-            self.group = group
+            self._ui['group'] = group
         if hidden is not None:
             self._ui['hidden'] = hidden and True or False
         return self
