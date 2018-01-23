@@ -295,6 +295,10 @@ class ParamField(FlowField):
     def update_content(self):
         self._editor.update()
 
+    def apply_edit(self):
+        if self._editor.is_edited():
+            self._editor.apply()
+
 
 class ActionButtonsField(FlowField):
 
@@ -473,5 +477,5 @@ class FlowForm(FormTree):
         self.page.show_action_dialog(action_oid)
 
     def run_action(self, action_oid, button):
-        print('=========== !!!TODO: APPLY ALL EDITED FIELDS BEFORE RUNNING ACTION !')
+        self.apply_all_edits()
         self.page.run_action(action_oid, button)

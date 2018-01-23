@@ -50,6 +50,15 @@ class FormField(QtWidgets.QTreeWidgetItem):
         self.treeWidget().scheduleDelayedItemsLayout()
         # self.treeWidget().doItemsLayout()
 
+    def apply_all_edits(self):
+        for i in range(self.childCount()):
+            child = self.child(i)
+            child.apply_all_edits()
+        self.apply_edit()
+
+    def apply_edit(self):
+        pass 
+
     def build(self):
         raise NotImplementedError()
 
@@ -130,3 +139,9 @@ QTreeView[form_tree="true"]::branch {
             event.accept()
         else:
             super(FormTree, self).keyPressEvent(event)
+
+    def apply_all_edits(self):
+        root = self.invisibleRootItem()
+        for i in range(root.childCount()):
+            item = root.child(i)
+            item.apply_all_edits()
