@@ -103,7 +103,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         '''
         Must be implemented to return the value currently displayed.
         '''
-        value = self.toPlainText()
+        value = self._te.toPlainText()
         return value
 
     def _show_edited(self):
