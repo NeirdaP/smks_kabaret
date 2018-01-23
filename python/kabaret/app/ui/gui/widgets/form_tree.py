@@ -5,17 +5,38 @@ from qtpy import QtWidgets, QtGui, QtCore
 
 class FormField(QtWidgets.QTreeWidgetItem):
 
+    _LAST_EXPANDED_STATES = {}
+    _DEFAULT_EXPANDED_STATE = False
+
     def __init__(self, parent):
         super(FormField, self).__init__(parent)
         self._children_built = False
         # self.setFlags(QtCore.Qt.NoItemFlags)
         self.build()
+        self.auto_expand()
 
-    def depth(self):
+    def _pref_id(self):
+        '''Returns an id used to manage preferences'''
+        fid = ''
         p = self.parent()
-        if p:
-            return self.parent().depth() + 1
-        return 0
+        if p is not None:
+            fid = p._pref_id()+'.'
+        fid += self.text(0)
+        return fid
+
+    def auto_expand(self):
+        try:
+            expanded = self.__class__._LAST_EXPANDED_STATES[self._pref_id()]
+        except KeyError:
+            expanded = self.__class__._DEFAULT_EXPANDED_STATE
+
+        if expanded:
+            self.ensure_children_built()
+        self.setExpanded(expanded)
+
+    def setExpanded(self, b):
+        super(FormField, self).setExpanded(b)
+        self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = b
 
     def clicked(self, col):
         pass

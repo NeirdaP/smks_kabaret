@@ -329,14 +329,24 @@ class ActionButtonsField(FlowField):
 
 class GroupField(FlowField):
 
+    _DEFAULT_EXPANDED_STATE = True
+    
     def __init__(self, parent, label):
         super(GroupField, self).__init__(parent, session=None, oid=label, ui_config={})
+
+    def _pref_id(self):
+        '''Overriden to omit hierachy'''
+        return 'Group:'+self._label
 
     def activated(self, col):
         if not self.isExpanded():
             self.setExpanded(True)
         else:
             self.setExpanded(False)
+
+    def build_children(self):
+        # we must not build children for Groups 
+        return
 
     def build(self):
 
@@ -349,8 +359,6 @@ class GroupField(FlowField):
         label.setText(self._label)
         label.setStyleSheet('border: 1px solid palette(mid); padding: 5px; ')
         tree.setItemWidget(self, 0, label)
-
-        self.setExpanded(True)
 
     def _dispatch_touch_event(self, oid):
         for i in range(self.childCount()):
@@ -368,7 +376,7 @@ class FlowForm(FormTree):
         self._config = dict(
             show_hidden_relations=False,
             show_protected_relations=False,
-            group_relations=False,
+            group_relations=True,
         )
 
     def configure(

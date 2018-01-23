@@ -212,11 +212,6 @@ class FlowView(View):
         self.add_header_tool('*', '*', 'Duplicate View', self.create_view)
 
         self.view_menu.setTitle('Options')
-        a = self.view_menu.addAction('Group Relations')
-        a.setCheckable(True)
-        a.setChecked(False)
-        a.toggled.connect(self.set_group_relations)
-
         a = self.view_menu.addAction('Show Hidden Relations')
         a.setCheckable(True)
         a.setChecked(False)
@@ -268,13 +263,23 @@ class FlowView(View):
         if self.dev_menu is not None:
             return
         self.dev_menu = self.menubar.addMenu('[DEV]')
+
         self.dev_menu.addAction('Toggle Script Line', self.toggle_script_line)
+
+        a = self.view_menu.addAction('Group Relations')
+        a.setCheckable(True)
+        a.setChecked(True)
+        a.toggled.connect(self.set_group_relations)
+
         a = self.dev_menu.addAction('Show Protected Relations')
         a.setCheckable(True)
         a.setChecked(False)
         a.toggled.connect(self.set_show_protected_relations)
+
         self.dev_menu.addSeparator()
+
         self.dev_menu.addAction('Reload Projects Definition', self.reload_projects)
+
         self.toggle_script_line()
 
     def create_view(self, oid=None):
