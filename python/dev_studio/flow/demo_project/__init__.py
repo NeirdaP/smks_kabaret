@@ -369,7 +369,7 @@ class ShotTask(ShotObject):
         child_value.set({
             self.filename: 'path/to/filename.ext',
             self.exists: False,
-            self.is_reversionned: False,
+            self.is_versionned: False,
             self.locked_by: '-?-',
         }[child_value])
 
