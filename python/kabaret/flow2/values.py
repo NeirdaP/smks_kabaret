@@ -112,9 +112,9 @@ class IntValue(_TypedValue):
     DEFAULT_EDITOR = 'int'
 
     def validate(self, value):
+        if not value and value != 0:
+            return self._default_value
         try:
-            if not value and value != 0:
-                return self._default_value
             return int(value)
         except:
             raise TypeError(
@@ -163,9 +163,9 @@ class FloatValue(_TypedValue):
     DEFAULT_EDITOR = 'float'
 
     def validate(self, value):
+        if not value and value != 0:
+            return self._default_value
         try:
-            if not value and value != 0:
-                return self._default_value
             return float(value)
         except:
             raise TypeError(
