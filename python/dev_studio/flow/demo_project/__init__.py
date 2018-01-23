@@ -329,7 +329,7 @@ class FileHistoryMap(Map):
 
 
 class PublishAction(Action):
-    ICON = 'rvs_publish'
+    ICON = ('icons.gui', 'share-option')
 
 
 class InitAction(Action):
@@ -342,14 +342,14 @@ class ShotTask(ShotObject):
     exists = Computed().editor('bool').ui(group='file')
     explore = Child(ExploreAction).ui(group='file')
 
-    is_reversionned = BoolParam().ui(group='rvs')
-    add_to_reversion = Child(AddToReversionAction).ui(group='rvs')
-    locked_by = Computed().ui(group='rvs')
-    steal_work = Child(ProtectedAction).ui(group='rvs')
-    trash_work = Child(ProtectedAction).ui(group='rvs')
-    history = Child(FileHistoryMap).ui(group='rvs')
+    is_versionned = BoolParam().ui(group='cvs')
+    activate_versionning = Child(AddToReversionAction).ui(group='cvs')
+    locked_by = Computed().ui(group='cvs')
+    steal_work = Child(ProtectedAction).ui(group='cvs')
+    trash_work = Child(ProtectedAction).ui(group='cvs')
+    history = Child(FileHistoryMap).ui(group='cvs')
 
-    publish = Child(PublishAction).ui(group='rvs')
+    publish = Child(PublishAction).ui(group='cvs')
 
     open = Child(TextEditAction).ui(group='work')
     initialize = Child(InitAction).ui(group='work')
@@ -546,7 +546,7 @@ class CreateProjectFoldersAction(Action):
 
 class ReversionAdmin(Object):
 
-    repo_path = Param('path/to/rvs_repo')
+    repo_path = Param('path/to/cvs_repo')
     repo_exists = Param(True).ui(editor='bool')
 
     work_path = Param('path/to/work_dir')
