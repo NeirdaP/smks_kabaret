@@ -142,7 +142,7 @@ class _Manager(object):
             yield name, object
 
 #---OLD
-    def __contains__(self,  object_name):
+    def __contains__(self, object_name):
         raise WIPException('This should not be useful')
         return object_name in self.children
 
@@ -403,7 +403,7 @@ class _Relation(object):
     _RELATION_TYPE_NAME = None  # see cls.relation_type_name()
 
     MAX_INDEX = 100  # maximum automatic relation index.
-
+    ICON = None
     _next_relation_index = 0
 
     @classmethod
@@ -445,7 +445,7 @@ class _Relation(object):
             'group': None,
         }
 
-    def ui(self, editor=None, editable=None, label=None, group=None, hidden=None):
+    def ui(self, editor=None, editable=None, label=None, group=None, hidden=None, icon=None):
         if editor is not None:
             self._ui['editor_type'] = editor
         if editable is not None:
@@ -456,6 +456,8 @@ class _Relation(object):
             self._ui['group'] = group
         if hidden is not None:
             self._ui['hidden'] = hidden and True or False
+        if icon is not None:
+            self.ICON = icon
         return self
 
     def editor(self, editor_type_name, **editor_options):
@@ -468,7 +470,9 @@ class _Relation(object):
 
     def get_ui(self):
         ui = self._ui.copy()
-        if self.related_type is not None:
+        if self.ICON is not None:
+            ui['icon'] = self.ICON
+        elif self.related_type is not None:
             ui['icon'] = self.related_type.ICON
         return ui
 
