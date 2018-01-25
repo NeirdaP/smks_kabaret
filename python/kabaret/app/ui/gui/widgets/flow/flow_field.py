@@ -241,22 +241,35 @@ class ObjectActionsMenu(QtWidgets.QWidget):
 
 class ObjectSummary(QtWidgets.QWidget):
 
-    def __init__(self, session, parent):
+    def __init__(self, session, parent, icon_provider=None):
         super(ObjectSummary, self).__init__()
         self.session = session
+        self.icon_provider = icon_provider
 
         lo = QtWidgets.QHBoxLayout()
         lo.setContentsMargins(0, 0, 0, 0)
         self.setLayout(lo)
 
+        self._tb = QtWidgets.QToolButton(self)
+        self._tb.hide()
         self._lb = QtWidgets.QLabel(self)
 
+        lo.addWidget(self._tb)
         lo.addWidget(self._lb)
 
     def load_summary(self, oid):
         summary = self.session.cmds.Flow.get_summary(oid)
         self._lb.setText(summary)
+        if self.icon_provider is not None:
+            icon = self.icon_provider(summary)
+            self.set_icon(icon)
 
+    def set_icon(self, icon):
+        if icon is None:
+            self._tb.hide()
+            return
+        self._tb.setIcon(icon)
+        self._tb.show()
 
 class FlowField(FormField):
 
@@ -289,6 +302,8 @@ class FlowField(FormField):
         return self._get_icon(icon_name)
 
     def _get_icon_for(self, text, resource_folder='icons.status'):
+        if text is None:
+            return None
         first_word = text.split(' ', 1)[0]
         return self._get_icon(first_word.upper(), resource_folder)
 

@@ -2,8 +2,12 @@
 
 
 '''
+import os
 
-from qtpy import QtWidgets, QtCore
+import six
+from qtpy import QtWidgets, QtGui, QtCore
+
+from kabaret.app import resources
 
 from .. import event_filters
 from ..form_tree import FormTree
@@ -12,7 +16,6 @@ from ..editors import editor_factory
 from .flow_field import FlowField, ObjectSummary, ObjectActionsMenu
 from .map_field import MapField
 
-from kabaret.app import resources
 
 
 class ObjectField(FlowField):
@@ -37,7 +40,11 @@ class ObjectField(FlowField):
         self.setSizeHint(1, QtCore.QSize(32, 32))
 
         # self.setTextAlignment(0, QtCore.Qt.AlignCenter|QtCore.Qt.AlignRight)
-        self.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+        self.setFlags(
+            QtCore.Qt.ItemIsEnabled | 
+            QtCore.Qt.ItemIsSelectable |
+            QtCore.Qt.ItemIsDragEnabled
+        )
         tree = self.treeWidget()
 
         self.setText(0, self._label)
@@ -64,6 +71,319 @@ class ObjectField(FlowField):
         tree.setItemWidget(self, 1, w)
 
 
+class ImageSequenceViewer(QtWidgets.QLabel):
+
+    def __init__(self, parent):
+        super(ImageSequenceViewer, self).__init__(parent)
+        self.label = None
+        self.path = None
+        self.first = None
+        self.last = None
+        self.fps = None
+        self._freq = None
+        if self.fps:
+            self._freq = 1000.0/self.fps
+        self.curr = None
+        self.nb_frames = None
+        self.aspect_ratio = None
+
+        self._scrubbed_start_f = None
+        self._scrubbed_start_x = None
+
+        self._px_cache = {}
+        self._px_height = None
+
+        self._is_seq = False
+        self._play = False
+
+        self.no_cache_brush = QtGui.QBrush(QtGui.QColor('#440000'))
+        self.curr_frame_brush = QtGui.QBrush(QtGui.QColor('#00FFFF'))
+
+        self.setFocusPolicy(QtCore.Qt.ClickFocus)
+
+    def clear_cache(self):
+        self._px_cache.clear()
+
+    def set_sequence(self, label, path, first, last, fps):
+        label = label or os.path.basename(path).split('.',1)[0]
+
+        self._is_seq = None not in (first, last)
+
+        clear_cache = False
+        if self.label != label:
+            self.label = label
+            clear_cache = True
+
+        if self.path != path:
+            self.path = path
+            clear_cache = True
+
+        if self.first != first:
+            self.first = first
+            clear_cache = True
+
+        if self.last != last:
+            self.last = last
+            clear_cache = True
+
+        if self.fps != fps:
+            self.fps = fps
+            if self.fps:
+                self._freq = 1000.0/self.fps
+            clear_cache = True
+
+        if clear_cache:
+            self.clear_cache()
+            if self._is_seq:
+                self.nb_frames = (self.last-self.first)
+                curr = self.first + self.nb_frames/2
+            else:
+                self.nb_frames = 0
+                curr = None
+        else:
+            curr = self.curr
+
+        self.curr = None
+        self.set_current_frame(curr)
+
+    def set_current_frame(self, f):
+        if not self.path:
+            return
+        if self._is_seq:
+            f = min(self.last, max(self.first, f))
+            if f == self.curr:
+                return
+            self.curr = f
+        self._update_image()
+
+    def _update_image(self):
+        if self.path is None:
+            raise ValueError('Sequence Path not set !')
+
+        try:
+            px = self._px_cache[self.curr]
+        except KeyError:
+            if not self._is_seq:
+                p = self.path
+            else:
+                p = self.path % (self.curr,)
+            px = QtGui.QPixmap(p)
+            h = self.height()
+            pxh = px.height()
+            height = h #min(h, pxh)
+            px = px.scaledToHeight(height)
+            self._px_cache[self.curr] = px
+
+        if self.aspect_ratio is None:
+            self.aspect_ratio = px.width()/(px.height()*1.0)
+        self.setPixmap(px)
+
+    def toggle_play(self):
+        if not self._play:
+            self._play = True
+            self._play_step()
+        else:
+            self._play = False
+
+    def _play_step(self):
+        if not self._is_seq:
+            self.set_current_frame(None)
+            return
+
+        if self.curr == self.last:
+            f = self.first
+        else:
+            f = self.curr + 1
+        self.set_current_frame(f)
+        if self._play:
+            QtCore.QTimer.singleShot(self._freq, self._play_step)
+
+    def resizeEvent(self, e):
+        self.clear_cache()
+        f = self.curr
+        if not self._is_seq or f is not None:
+            self.curr = None
+            self.set_current_frame(f)
+
+    def keyPressEvent(self, e):
+        k = e.key()
+        if k == QtCore.Qt.Key_Left:
+            self._play = False
+            f = self.curr
+            self.set_current_frame(f-1)
+
+        elif k == QtCore.Qt.Key_Right:
+            self._play = False
+            f = self.curr
+            self.set_current_frame(f+1)
+
+        elif k == QtCore.Qt.Key_Space:
+            self.toggle_play()
+
+    def mousePressEvent(self, e):
+        if e.button() == QtCore.Qt.LeftButton:
+            self._scrubbed_start_f = None
+            self._scrubbed_start_x = None
+            e.accept()
+        else:
+            super(ImageSequenceViewer, self).mousePressEvent(e)
+
+    def mouseMoveEvent(self, e):
+        if e.buttons() & QtCore.Qt.LeftButton:
+            if self._scrubbed_start_f is None:
+                self._scrubbed_start_f = self.curr
+                self._scrubbed_start_x = e.pos().x()
+            else:
+                self._play = False
+                new_frame = self._scrubbed_start_f + (
+                    e.pos().x() -
+                    self._scrubbed_start_x 
+                ) / 1
+                self.set_current_frame(new_frame)
+            e.accept()
+        else:
+            super(ImageSequenceViewer, self).mouseMoveEvent(e)
+
+    def mouseReleaseEvent(self, e):
+        if e.button() == QtCore.Qt.LeftButton:
+            self._scrubbed_start_f = None
+            self._scrubbed_start_x = None
+            e.accept()
+        else:
+            super(ImageSequenceViewer, self).mouseReleaseEvent(e)
+
+    def paintEvent(self, e):
+        super(ImageSequenceViewer, self).paintEvent(e)
+        curr = self.curr
+        is_seq = self._is_seq
+
+        p = QtGui.QPainter(self)
+
+        p.setBrush(self.curr_frame_brush)
+        p.setPen(QtCore.Qt.black)
+        x = 20
+        y = 30
+        if is_seq:
+            t = '%04i/%04i/%04i - %s' % (self.first, curr, self.last, self.label)
+        else:
+            t = self.label
+
+        p.drawText(x, y, t)
+        p.setPen(QtCore.Qt.white)
+        p.drawText(x-1, y-1, t)
+
+        if not is_seq:
+            return
+
+        nb = self.nb_frames
+        cr = self.contentsRect()
+        fw = cr.width() / (nb*1.0)
+        h = cr.height()
+
+        p.setPen(QtGui.QPen(QtCore.Qt.NoPen))
+        p.setBrush(self.no_cache_brush)
+        fr = QtCore.QRectF(0, h-8, fw, 4)
+        for i, f in enumerate(range(self.first, self.last+1)):
+            fr.moveLeft(i*fw)
+            if f == curr:
+                p.setBrush(self.curr_frame_brush)
+                p.drawRect(fr)
+                p.setBrush(self.no_cache_brush)
+                continue
+
+            try:
+                self._px_cache[f]
+            except KeyError:
+                p.drawRect(fr)
+
+
+class ObjectPreviewFied(FlowField):
+
+    def activated(self, col):
+        self.treeWidget().goto(self.oid)
+
+    def build(self):
+        self.setFlags(
+            QtCore.Qt.ItemIsEnabled | 
+            QtCore.Qt.ItemIsSelectable |
+            QtCore.Qt.ItemIsDragEnabled
+        )
+        tree = self.treeWidget()
+
+        self.setText(0, self._label)
+
+        w = QtWidgets.QWidget(tree)
+
+        lo = QtWidgets.QHBoxLayout()
+        lo.setContentsMargins(2, 2, 2, 2)
+        w.setLayout(lo)
+
+        self._thumbnail = ImageSequenceViewer(w)
+        self._resizer = event_filters.MouseResizer(
+            self._thumbnail, self.update_height, 
+            aspect_ratio=None,  # will be set in update()
+        )
+        self._resizer.min_h = 50
+        self._resizer.propagate_events = False
+        self._thumbnail.installEventFilter(self._resizer)
+        # ! This connection must not be done in the ImageSequenceViewer
+        # or the slot is never called !
+        self._thumbnail.destroyed.connect(self._on_thumbnail_destroyed)
+
+        lo.addWidget(self._thumbnail, 100)
+
+        self.actions_menu = ObjectActionsMenu(
+            self.session, w, tree.show_action_dialog
+        )
+        w.layout().addWidget(self.actions_menu)
+
+        self.summary = ObjectSummary(self.session, w, self._get_icon_for)
+        w.layout().addWidget(self.summary)
+
+        w.layout().addStretch()
+
+        tree.setItemWidget(self, 1, w)
+
+        self.update_content()
+
+    def _on_thumbnail_destroyed(self):
+        self._thumbnail.clear_cache()
+
+    def update_content(self):
+        info = self.session.cmds.Flow.get_thumbnail_info(self.oid)
+        if info.get('is_sequence'):
+            label = info.get('label')
+            path = info.get('path')
+            first = info.get('first')
+            last = info.get('last')
+            fps = info.get('fps')
+            default_height = info.get('default_height', 100)
+
+        elif info.get('is_image'):
+            label = info.get('label')
+            path = info.get('path')
+            first, last, fps = None, None, None
+            default_height = info.get('default_height', 100)
+        
+        else:
+            label = info.get('label')
+            folder = info.get('folder') 
+            name = info.get('name')
+            path = resources.get(folder, name)
+            if path is None:
+                path = resources.get('icons.gui', 'remove-symbol')
+            first, last, fps = None, None, None
+            default_height = info.get('default_height', 100)
+
+        self._thumbnail.set_sequence(label, path, first, last, fps)
+        if self._resizer.aspect_ratio is None:
+            self._resizer.aspect_ratio = self._thumbnail.aspect_ratio
+            self._resizer.apply_resize(default_height, default_height, 0,0)
+
+        self.actions_menu.load_actions(self.oid)
+
+        self.summary.load_summary(self.oid)
+            
 class ParentField(FlowField):
 
     def __init__(self, parent, session, oid, ui_config=None):
@@ -372,6 +692,7 @@ class GroupField(FlowField):
                 return True
         return False
 
+
 class FlowForm(FormTree):
 
     def __init__(self, page, parent):
@@ -382,6 +703,8 @@ class FlowForm(FormTree):
             show_protected_relations=False,
             group_relations=True,
         )
+
+        self.setDragEnabled(True)
 
     def configure(
         self, 
@@ -405,6 +728,19 @@ class FlowForm(FormTree):
 
     def build_roots(self, oid):
         self._build(oid, self)
+
+    def supportedDropActions(self):
+        return QtCore.Qt.CopyAction
+
+    def mimeData(self, items):
+        mime_data = super(FormTree, self).mimeData(items)
+
+        oids = [item.oid for item in items]
+        md = self.page.session.cmds.Flow.to_mime_data(oids)
+        for data_type, data in six.iteritems(md):
+            mime_data.setData(data_type, data)
+
+        return mime_data
 
     def _build(self, oid, parent_item):
         session = self.page.session
@@ -466,6 +802,12 @@ class FlowForm(FormTree):
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
             ActionButtonsField(parent_item, session, oid)
+
+        if session.cmds.Flow.is_map(oid):
+            # MappedItemsFied(parent_item, session, oid, {})
+            mapped_oids = session.cmds.Flow.get_mapped_oids(oid)
+            for mapped_oid in mapped_oids:
+                ObjectPreviewFied(parent_item, session, mapped_oid, {})
 
     def open(self, oid):
         self.page.open(oid)

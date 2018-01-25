@@ -68,7 +68,7 @@ from .relations import (
 from . import values
 from .value_store import AbstractValueStore, MemoryValueStore
 
-from .object import Object, SessionObject, Root
+from .object import Object, SessionObject, Root, ThumbnailInfo
 from .action import (
     Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,

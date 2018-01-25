@@ -5,7 +5,7 @@ from collections import OrderedDict
 
 from kabaret.flow2 import (
     values,
-    Object, Map, Action, ConnectAction,
+    Object, ThumbnailInfo, Map, Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,
     Child, Parent, Computed, Connection,
     Param, IntParam, BoolParam, HashParam
@@ -399,10 +399,55 @@ class SomeAction(Action):
     def run(self, button):
         print('ACTION', self.oid())
 
+class DemoShotThumbnail(ThumbnailInfo):
+    '''
+    This class generates different thumbnail for demo purpose
+    '''
+
+    _RESOURCE = 'shot'
+    _IMAGE = 'E:/tmp/Computer-Guy-Facepalm.jpg'
+
+    _shot = Parent()
+
+    def shot_num(self):
+        return int(self._shot.name()[-1])
+
+    def is_resource(self):
+        return not self.shot_num()%3
+
+    def get_resource(self):
+        return self._RESOURCE
+
+    def is_image(self):
+        return not (self.shot_num()-1)%3
+
+    def is_sequence(self):
+        return not (self.shot_num()-2)%3
+
+    def get_label(self):
+        return None
+
+    def get_path(self):
+        if self.is_sequence():
+            p = 'M:/KABARET_PROJECTS/MINUS/SYSTEM/RVS/REPO/films/M2/S2210/P0100/blast/LastBlast=M2_S2210_P0100-Animation-Blast/M2_S2210_P0100-anim_blasts.%04i.png'
+            p = 'E:/tmp/TEST_SEQ/HD_1420x594/M2_S2210_P0100-anim_blasts.%04i.jpg'
+            p = 'E:/tmp/TEST_SEQ/LD_355x149/seq_ld.%04i.jpg'
+            return p
+        return self._IMAGE
+
+    def get_default_height(self):
+        return 200
+
+    def get_first_last_fps(self):
+        if self.is_sequence():
+            return 1001, 1179, 24
+        return None, None, None
 
 class Shot(Object):
 
     ICON = 'shot'
+
+    _thumbnail = Child(DemoShotThumbnail)
 
     status = Status().watched().ui(group='Prod')
     montage = Child(Montage).ui(group='Prod')
@@ -424,6 +469,16 @@ class Shot(Object):
     def child_value_changed(self, child_value):
         if child_value is self.status:
             self.touch()
+
+    def summary(self):
+        return '%s (Anim, Lighting)' % (self.status.get(),)
+
+    def get_thumbnail_object(self):
+        '''
+        Implementing this method let the GUI know how to
+        display images for this object
+        '''
+        return self._thumbnail
 
 # --------------------------------------- FILM
 

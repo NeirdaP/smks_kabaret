@@ -719,3 +719,85 @@ class Root(Object):
         '''
         for handler in self._object_touched_handler:
             handler(object)
+
+class ThumbnailInfo(Object):
+    '''
+    This object defines the interface needed to provide "object image view" in
+    the GUI.
+
+    You define an object's thumbnail by defining its get_thumbnail_object() 
+    method and returning a related ThumbnailInfo instance:
+        class MyObject(Object):
+
+            _thumbnail = Child(MyThumbnailIn)
+    '''
+
+    def is_resource(self):
+        '''
+        Must return True if your thumbnail source is a resource file.
+        If this returns True, does methods need to be implemented:
+            get_default_heigth()
+            get_label()
+            get_resource()
+        '''
+        raise NotImplementedError()
+
+    def get_resource(self):
+        '''
+        If is_resource() returns True, this must return a 2d string:
+            resource_folder_name, resource_name
+        '''
+        raise NotImplementedError()
+
+    def is_image(self):
+        '''
+        Must return True if your thumbnail source is a single image.
+        If this returns True, does methods need to be implemented:
+            get_default_heigth()
+            get_label()
+            get_path()
+        '''
+        raise NotImplementedError()
+
+    def is_sequence(self):
+        '''
+        Must return True if your thumbnail source is a sequence of images.
+        If this returns True, does methods need to be implemented:
+            get_default_heigth()
+            get_label()
+            get_path()
+            get_first_and_last()
+        '''
+        raise NotImplementedError()
+
+    def get_label(self):
+        '''
+        Returns the label to display on the thumbnail.
+        A value of None will use the basename of the thumbnail source file.
+        '''
+        return None 
+
+    def get_path(self):
+        '''
+        Returns the path of the thumbnail source.
+        If is_sequence() returns True, the path must contain a formater for the
+        frame number:
+            /path/to/my/images.%04d.jpg
+
+        Supported images types are roughtly the same as a standard webbrowser.
+        (I.e: no EXP support here.)
+        '''
+        raise NotImplementedError()
+
+    def get_default_height(self):
+        '''
+        Returns the default height of the thumbnail when first show in GUI.
+        '''
+        return 50
+
+    def get_first_last_fps(self):
+        '''
+        If is_sequence() returns True, this must return the index of the
+        first and the last frames, and the frame per second rate
+        '''
+        raise NotImplementedError()

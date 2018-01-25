@@ -104,6 +104,35 @@ class LS(Cmd):
 
 
 @FlowCmds.cmd
+class Is_Map(Cmd):
+    '''
+    Returns True if the given oid is a Map
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        return isinstance(o, (flow.DynamicMap, flow.Map))
+
+@FlowCmds.cmd
+class Get_Mapped_Oids(Cmd):
+    '''
+    Returns a list of oids mapped in the given map_oid
+    '''
+
+    def _decode(self, map_oid, page_num=0, page_size=None):
+        self.map_oid = map_oid
+        self.page_num = page_num
+        self.page_size = page_size
+
+    def _execute(self):
+        map = self.actor().get_object(self.map_oid)
+        return [o.oid() for o in map.mapped_items(self.page_num, self.page_size)]
+
+
+@FlowCmds.cmd
 class Get_Mapped_Columns(Cmd):
     '''
     Returns the columns to show inline for the given map.
@@ -231,6 +260,78 @@ class Get_Summary(Cmd):
         o = self.actor().get_object(self.oid)
         return o.summary()
 
+@FlowCmds.cmd
+class Get_Thumbnail_Info(Cmd):
+    '''
+    Returns a dict depicting the thumbnail to use for the given oid.
+    A thumbnail may be:
+        A sequence of image:
+            is_sequence == True
+            label   -> optional string label to display 
+            first   -> int first frame of the sequence
+            last    -> int last frame of the sequence
+            path    -> string path of the sequence with a formater for the frame:
+                        /path/to/seq/seq_name.%04i.png
+            default_height -> the optional default height of the image to show
+
+        A single image:
+            is_image == True
+            label   -> optional string label to display
+            path    -> string path of the image
+            default_height -> the optional default height of the image to show
+
+        A resource ref:
+            is_resource == True
+            folder  -> string name of the resource folder
+            name    -> sting name of the resource file
+    
+    If the object does not have thumbnail representation, it defaults to the object's ICON. 
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def get_default(self, o):
+        icon = o.__class__.ICON
+        info = self.get_resource(icon)
+        info['label'] = o.oid()
+        return info
+
+    def get_resource(self, icon):
+        info = dict(is_resource=True)
+        
+        if not isinstance(icon, six.string_types):
+            info['folder'], info['name'] = icon
+        else:
+            info['folder'] = 'icons.flow'
+            info['name'] = icon
+        
+        return info
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        try:
+            thumbnail = o.get_thumbnail_object()
+        except AttributeError:
+            return self.get_default(o)
+
+        info = {}
+    
+        is_resource = thumbnail.is_resource()
+        if is_resource:
+            return self.get_resource(thumbnail.get_resource())
+        else:        
+            is_sequence = thumbnail.is_sequence()
+            info['is_sequence'] = is_sequence
+            info['is_image'] = not is_sequence
+
+            info['label'] = thumbnail.get_label()
+            info['path'] = thumbnail.get_path()
+            info['default_height'] = thumbnail.get_default_height()
+
+            info['first'], info['last'], info['fps'] = thumbnail.get_first_last_fps()
+
+        return info
 
 @FlowCmds.cmd
 class Get_Parent_Oid(Cmd):
