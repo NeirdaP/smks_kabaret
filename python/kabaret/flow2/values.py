@@ -112,6 +112,8 @@ class IntValue(_TypedValue):
     DEFAULT_EDITOR = 'int'
 
     def validate(self, value):
+        if not value and value != 0:
+            return self._default_value
         try:
             return int(value)
         except:
@@ -161,6 +163,8 @@ class FloatValue(_TypedValue):
     DEFAULT_EDITOR = 'float'
 
     def validate(self, value):
+        if not value and value != 0:
+            return self._default_value
         try:
             return float(value)
         except:
@@ -171,7 +175,7 @@ class FloatValue(_TypedValue):
             )
 
     def set(self, value):
-        super(IntValue, self).set(self.validate(value))
+        super(FloatValue, self).set(self.validate(value))
 
 
 class StringValue(_TypedValue):
@@ -189,7 +193,7 @@ class StringValue(_TypedValue):
             )
 
     def set(self, value):
-        super(IntValue, self).set(self.validate(value))
+        super(StringValue, self).set(self.validate(value))
 
 
 class DictValue(_TypedValue):
@@ -207,7 +211,8 @@ class DictValue(_TypedValue):
             )
 
     def set(self, value):
-        super(IntValue, self).set(self.validate(value))
+        super(DictValue, self).set(self.validate(value))
+
 
 class OrderedStringSetValue(Value):
     '''
@@ -256,6 +261,7 @@ class OrderedStringSetValue(Value):
     def set_score(self, member, score):
         self._mng.oss_set_score(member, score)
         self.notify()
+
 
 class HashValue(_TypedValue):
 
