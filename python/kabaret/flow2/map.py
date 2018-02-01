@@ -7,7 +7,7 @@
     The mapped children must derive from the type returned by mapped_type()
     Use the add() and remove() method in Action subclasses to modify the children list.
 
-        
+
 '''
 from __future__ import print_function
 
@@ -90,7 +90,7 @@ class DynamicMap(Object):
         Returns a list of (oid, dict) per child in the order given by mapped_names().
         All dicts must contains the keys found in self.columns() + an optional "_style" key.
 
-        Subclasses should not reimplement this but _fill_row_cells() and _fill_row_style() to 
+        Subclasses should not reimplement this but _fill_row_cells() and _fill_row_style() to
         customize table cells for the mapped items.
 
         Default behavior is to return the 'name' keys only in rows.
@@ -145,11 +145,11 @@ class DynamicMap(Object):
         Returns the type of the given mapped item.
         Default is the return the Map's default mapped type.
 
-        NB: The GUI assumes that the returned type is a subclass 
+        NB: The GUI assumes that the returned type is a subclass
         of mapped_type().
 
         '''
-        # MEMO: 
+        # MEMO:
         # To get a type from a 'fully qualified type name' string, with
         # a fallback to the map's default mapped type:
         # try:
@@ -189,14 +189,14 @@ class DynamicMap(Object):
                 pass
 
         if not self.has_mapped_name(name):
-            #FIXME: Shouldn't this raise an Exception from flow2.exceptions instead of ValueError ???
+            # FIXME: Shouldn't this raise an Exception from flow2.exceptions instead of ValueError ???
             raise ValueError('No %r mapped item declared under %s' %
                              (name, self.oid()))
 
         object_type = self._get_mapped_item_type(name)
         return self._create_child(name, object_type)
 
-#FIXME: UPDATE THIS IF STILL NEEDED:
+# FIXME: UPDATE THIS IF STILL NEEDED:
     # def _bake_children_type(self):
     #     '''
     #     When the mapped_type's name has changed, every entry in self._items
@@ -221,7 +221,7 @@ class Map(DynamicMap):
     def mapped_names(self, page_num=0, page_size=None):
         if page_size is not None:
             first = (page_num * page_size) + 1
-            last = first+page_size
+            last = first + page_size
             return self._mapped_names.get_range(first, last)
         return self._mapped_names.get()
 
@@ -235,12 +235,19 @@ class Map(DynamicMap):
         if object_type is None:
             object_type = mapped_type
         elif not issubclass(object_type, mapped_type):
-                raise TypeError(
-                    'Cannot add %r of type %r to Map %r: not a subclass of %r' % (
-                        name, object_type, self.oid(), mapped_type
-                    )
+            raise TypeError(
+                'Cannot add %r of type %r to Map %r: not a subclass of %r' % (
+                    name, object_type, self.oid(), mapped_type
                 )
-
+            )
+        if '.' in name:
+            raise TypeError(
+                'Invalid object name %r (it must be a valid attribute name).' % (name,))
+        try:
+            exec(name + '=None') in {}
+        except:
+            raise TypeError(
+                'Invalid object name %r (it must be a valid attribute name).' % (name,))
         if self._mapped_names.has(name):
             raise ValueError(
                 'An item %r is already mapped in %r.' %
@@ -281,13 +288,6 @@ class Map(DynamicMap):
         # repopulation is probably going to occur.
         # So we let the user decide if he needs it:
         # self.touch()
-
-
-
-
-
-
-
 
 
 class OLD_HASH_Map(Object):
@@ -613,7 +613,7 @@ class OLD_HASH_Map(Object):
 
         if not self.has_mapped_name(name):
             # We use to do this:
-            #raise MissingChildError(self.oid(), name)
+            # raise MissingChildError(self.oid(), name)
             # but the child is not missing, it is actually not registered....
             # so:
             raise ValueError('No %r mapped item declared under %s' %
