@@ -24,6 +24,7 @@ class TextEditAction(Action):
 
     ICON = 'notepad'
 
+
 class MayaEditAction(Action):
 
     ICON = 'maya'
@@ -35,7 +36,7 @@ class MayaEditAction(Action):
         maya = 'D:/Autodesk/Maya2015/bin/maya.exe'
         env = os.environ.copy()
 
-        # The idea is to have the code configuring maya's embedded kabaret 
+        # The idea is to have the code configuring maya's embedded kabaret
         # somewhere inside you studio.
         # Here we have:
         #   dev_studio.flow.demo_project.maya_startup
@@ -47,7 +48,7 @@ class MayaEditAction(Action):
         # a shared install (It avoid installing it inside maya on
         # every workstation)
         # But beware of your .pyc files ! If your python is not the
-        # same as Mayapy you should have a separated installation 
+        # same as Mayapy you should have a separated installation
         # for import made from inside maya.
         #
         # An easy way to deal with this is to set a studio env var like
@@ -70,7 +71,7 @@ class MayaEditAction(Action):
         # In order to start a Kabaret Session for this project, maya code
         # will need to know the cluster connection arguments.
         # Most of the time, you'd better get them from a function in your
-        # studio. But for this demo we use command line args so I'll just 
+        # studio. But for this demo we use command line args so I'll just
         # use env to pass the info to maya:
         host, port, cluster_name = self.root().session().cmds.Cluster.get_connection_info()
         env['KABARET_HOST'] = host
@@ -78,10 +79,10 @@ class MayaEditAction(Action):
         env['KABARET_CLUSTER_NAME'] = cluster_name
 
         # Use PYTHONPATH to make maya exec our userSetup.py at startup:
-        from . import maya_startup  
+        from . import maya_startup
         userSetup_dir = os.path.dirname(maya_startup.__file__)
         PYTHONPATH = os.environ.get('PYTHONPATH', '')
-        env['PYTHONPATH'] = userSetup_dir+';'+PYTHONPATH
+        env['PYTHONPATH'] = userSetup_dir + ';' + PYTHONPATH
 
         # Obviously the action should open a file :p
         # Adding a scene = Parent() relation would let you do something like:
@@ -94,8 +95,9 @@ class MayaEditAction(Action):
         # Here you go !
         popen = subprocess.Popen(command_args, env=env)
 
+
 class SetWAIT(ChoiceValueSetAction):
-    ICON = ('icons.status','WAIT')
+    ICON = ('icons.status', 'WAIT')
     VALUE_TO_SET = 'WAIT'
 
 
@@ -105,17 +107,17 @@ class SetWIP(ChoiceValueSetAction):
 
 
 class SetRVW(ChoiceValueSetAction):
-    ICON = ('icons.status','RVW')
+    ICON = ('icons.status', 'RVW')
     VALUE_TO_SET = 'RVW'
 
 
 class SetRTK(ChoiceValueSetAction):
-    ICON = ('icons.status','RTK')
+    ICON = ('icons.status', 'RTK')
     VALUE_TO_SET = 'RTK'
 
 
 class SetDONE(ChoiceValueSetAction):
-    ICON = ('icons.status','DONE')
+    ICON = ('icons.status', 'DONE')
     VALUE_TO_SET = 'DONE'
 
 
@@ -145,6 +147,7 @@ class Asset(Object):
     ICON = 'asset'
 
     some_param = Param('some value...')
+
 
 class CreateAssetAction(Action):
 
@@ -399,6 +402,7 @@ class SomeAction(Action):
     def run(self, button):
         print('ACTION', self.oid())
 
+
 class DemoShotThumbnail(ThumbnailInfo):
     '''
     This class generates different thumbnail for demo purpose
@@ -413,25 +417,25 @@ class DemoShotThumbnail(ThumbnailInfo):
         return int(self._shot.name()[-1])
 
     def is_resource(self):
-        return not self.shot_num()%3
+        return not self.shot_num() % 3
 
     def get_resource(self):
         return self._RESOURCE
 
     def is_image(self):
-        return not (self.shot_num()-1)%3
+        return not (self.shot_num() - 1) % 3
 
     def is_sequence(self):
-        return not (self.shot_num()-2)%3
+        return not (self.shot_num() - 2) % 3
 
     def get_label(self):
         return None
 
     def get_path(self):
         if self.is_sequence():
-            p = 'M:/KABARET_PROJECTS/MINUS/SYSTEM/RVS/REPO/films/M2/S2210/P0100/blast/LastBlast=M2_S2210_P0100-Animation-Blast/M2_S2210_P0100-anim_blasts.%04i.png'
             p = 'E:/tmp/TEST_SEQ/HD_1420x594/M2_S2210_P0100-anim_blasts.%04i.jpg'
             p = 'E:/tmp/TEST_SEQ/LD_355x149/seq_ld.%04i.jpg'
+            p = 'M:/KABARET_PROJECTS/MINUS/SYSTEM/RVS/REPO/films/M2/S2210/P0100/blast/LastBlast=M2_S2210_P0100-Animation-Blast/M2_S2210_P0100-anim_blasts.%04i.png'
             return p
         return self._IMAGE
 
@@ -442,6 +446,7 @@ class DemoShotThumbnail(ThumbnailInfo):
         if self.is_sequence():
             return 1001, 1179, 24
         return None, None, None
+
 
 class Shot(Object):
 
@@ -542,6 +547,7 @@ class CreateFilmAction(Action):
         self._map.touch()
         return self.get_result(goto=film.oid())
 
+
 class Films(Map):
 
     create_film = Child(CreateFilmAction)
@@ -624,6 +630,7 @@ class Admin(Object):
     create_folders = Child(CreateProjectFoldersAction)
     reversion = Child(ReversionAdmin)
     project_monkey_patch = Child(ProjectMonkeyPatch)
+
 
 class DemoProject(Object):
 

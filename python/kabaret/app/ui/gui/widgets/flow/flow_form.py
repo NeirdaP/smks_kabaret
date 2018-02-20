@@ -3,6 +3,7 @@
 
 '''
 import os
+import math
 
 import six
 from qtpy import QtWidgets, QtGui, QtCore
@@ -15,7 +16,6 @@ from ..editors import editor_factory
 
 from .flow_field import FlowField, ObjectSummary, ObjectActionsMenu
 from .map_field import MapField
-
 
 
 class ObjectField(FlowField):
@@ -41,7 +41,7 @@ class ObjectField(FlowField):
 
         # self.setTextAlignment(0, QtCore.Qt.AlignCenter|QtCore.Qt.AlignRight)
         self.setFlags(
-            QtCore.Qt.ItemIsEnabled | 
+            QtCore.Qt.ItemIsEnabled |
             QtCore.Qt.ItemIsSelectable |
             QtCore.Qt.ItemIsDragEnabled
         )
@@ -81,8 +81,11 @@ class ImageSequenceViewer(QtWidgets.QLabel):
         self.last = None
         self.fps = None
         self._freq = None
-        if self.fps:
-            self._freq = 1000.0/self.fps
+        self._actual_fps = None
+        self._freq_comp = 0
+        self._played_frames = 0
+        self._freq = None
+
         self.curr = None
         self.nb_frames = None
         self.aspect_ratio = None
@@ -96,6 +99,9 @@ class ImageSequenceViewer(QtWidgets.QLabel):
         self._is_seq = False
         self._play = False
 
+        self._last_time = QtCore.QTime()
+        self._ave_time = QtCore.QTime()
+
         self.no_cache_brush = QtGui.QBrush(QtGui.QColor('#440000'))
         self.curr_frame_brush = QtGui.QBrush(QtGui.QColor('#00FFFF'))
 
@@ -105,7 +111,7 @@ class ImageSequenceViewer(QtWidgets.QLabel):
         self._px_cache.clear()
 
     def set_sequence(self, label, path, first, last, fps):
-        label = label or os.path.basename(path).split('.',1)[0]
+        label = label or os.path.basename(path).split('.', 1)[0]
 
         self._is_seq = None not in (first, last)
 
@@ -129,14 +135,14 @@ class ImageSequenceViewer(QtWidgets.QLabel):
         if self.fps != fps:
             self.fps = fps
             if self.fps:
-                self._freq = 1000.0/self.fps
+                self._freq = 1000.0 / self.fps
             clear_cache = True
 
         if clear_cache:
             self.clear_cache()
             if self._is_seq:
-                self.nb_frames = (self.last-self.first)
-                curr = self.first + self.nb_frames/2
+                self.nb_frames = (self.last - self.first)
+                curr = self.first + self.nb_frames / 2
             else:
                 self.nb_frames = 0
                 curr = None
@@ -169,17 +175,22 @@ class ImageSequenceViewer(QtWidgets.QLabel):
                 p = self.path % (self.curr,)
             px = QtGui.QPixmap(p)
             h = self.height()
-            pxh = px.height()
-            height = h #min(h, pxh)
+            # pxh = px.height()
+            height = h  # min(h, pxh)
             px = px.scaledToHeight(height)
             self._px_cache[self.curr] = px
 
         if self.aspect_ratio is None:
-            self.aspect_ratio = px.width()/(px.height()*1.0)
+            self.aspect_ratio = px.width() / (px.height() * 1.0)
         self.setPixmap(px)
 
     def toggle_play(self):
+        self._nb_avr_frames = 2
+        self._actual_fps = None
+        self._played_frames = 0
         if not self._play:
+            self._last_time.start()
+            self._ave_time.start()
             self._play = True
             self._play_step()
         else:
@@ -190,13 +201,28 @@ class ImageSequenceViewer(QtWidgets.QLabel):
             self.set_current_frame(None)
             return
 
+        elapsed = self._last_time.restart() * 1.0
+        self._played_frames += 1
+        if self._played_frames == self._nb_avr_frames:
+            d = self._ave_time.restart() * 1.0
+            self._actual_fps = 1.0 / ((d / self._nb_avr_frames) / 1000.0)
+            self._played_frames = 0
+            self._nb_avr_frames = min(self.fps, self._nb_avr_frames * 2)
+
         if self.curr == self.last:
             f = self.first
         else:
             f = self.curr + 1
         self.set_current_frame(f)
         if self._play:
-            QtCore.QTimer.singleShot(self._freq, self._play_step)
+            if elapsed / self._freq > 2:
+                d = 0
+                self._nb_avr_frames = 2
+            else:
+                late = elapsed - self._freq
+                self._freq_comp += math.copysign(.5, late)
+                d = max(0, self._freq - self._freq_comp)
+            QtCore.QTimer.singleShot(max(0, d), self._play_step)
 
     def resizeEvent(self, e):
         self.clear_cache()
@@ -210,12 +236,12 @@ class ImageSequenceViewer(QtWidgets.QLabel):
         if k == QtCore.Qt.Key_Left:
             self._play = False
             f = self.curr
-            self.set_current_frame(f-1)
+            self.set_current_frame(f - 1)
 
         elif k == QtCore.Qt.Key_Right:
             self._play = False
             f = self.curr
-            self.set_current_frame(f+1)
+            self.set_current_frame(f + 1)
 
         elif k == QtCore.Qt.Key_Space:
             self.toggle_play()
@@ -237,7 +263,7 @@ class ImageSequenceViewer(QtWidgets.QLabel):
                 self._play = False
                 new_frame = self._scrubbed_start_f + (
                     e.pos().x() -
-                    self._scrubbed_start_x 
+                    self._scrubbed_start_x
                 ) / 1
                 self.set_current_frame(new_frame)
             e.accept()
@@ -254,6 +280,7 @@ class ImageSequenceViewer(QtWidgets.QLabel):
 
     def paintEvent(self, e):
         super(ImageSequenceViewer, self).paintEvent(e)
+
         curr = self.curr
         is_seq = self._is_seq
 
@@ -264,27 +291,34 @@ class ImageSequenceViewer(QtWidgets.QLabel):
         x = 20
         y = 30
         if is_seq:
-            t = '%04i/%04i/%04i - %s' % (self.first, curr, self.last, self.label)
+            fps = ''
+            if self._actual_fps:
+                fps = ' (%i fps) ' % (self._actual_fps,)
+                if abs(self._actual_fps - self.fps) > 1:
+                    p.setPen(QtCore.Qt.red)
+            t = '%04i/%04i/%04i - %s%s' % (
+                self.first, curr, self.last, self.label, fps
+            )
         else:
             t = self.label
 
         p.drawText(x, y, t)
         p.setPen(QtCore.Qt.white)
-        p.drawText(x-1, y-1, t)
+        p.drawText(x - 1, y - 1, t)
 
         if not is_seq:
             return
 
         nb = self.nb_frames
         cr = self.contentsRect()
-        fw = cr.width() / (nb*1.0)
+        fw = cr.width() / (nb * 1.0)
         h = cr.height()
 
         p.setPen(QtGui.QPen(QtCore.Qt.NoPen))
         p.setBrush(self.no_cache_brush)
-        fr = QtCore.QRectF(0, h-8, fw, 4)
-        for i, f in enumerate(range(self.first, self.last+1)):
-            fr.moveLeft(i*fw)
+        fr = QtCore.QRectF(0, h - 8, fw, 4)
+        for i, f in enumerate(range(self.first, self.last + 1)):
+            fr.moveLeft(i * fw)
             if f == curr:
                 p.setBrush(self.curr_frame_brush)
                 p.drawRect(fr)
@@ -304,7 +338,7 @@ class ObjectPreviewFied(FlowField):
 
     def build(self):
         self.setFlags(
-            QtCore.Qt.ItemIsEnabled | 
+            QtCore.Qt.ItemIsEnabled |
             QtCore.Qt.ItemIsSelectable |
             QtCore.Qt.ItemIsDragEnabled
         )
@@ -320,7 +354,7 @@ class ObjectPreviewFied(FlowField):
 
         self._thumbnail = ImageSequenceViewer(w)
         self._resizer = event_filters.MouseResizer(
-            self._thumbnail, self.update_height, 
+            self._thumbnail, self.update_height,
             aspect_ratio=None,  # will be set in update()
         )
         self._resizer.min_h = 50
@@ -364,10 +398,10 @@ class ObjectPreviewFied(FlowField):
             path = info.get('path')
             first, last, fps = None, None, None
             default_height = info.get('default_height', 100)
-        
+
         else:
             label = info.get('label')
-            folder = info.get('folder') 
+            folder = info.get('folder')
             name = info.get('name')
             path = resources.get(folder, name)
             if path is None:
@@ -378,12 +412,13 @@ class ObjectPreviewFied(FlowField):
         self._thumbnail.set_sequence(label, path, first, last, fps)
         if self._resizer.aspect_ratio is None:
             self._resizer.aspect_ratio = self._thumbnail.aspect_ratio
-            self._resizer.apply_resize(default_height, default_height, 0,0)
+            self._resizer.apply_resize(default_height, default_height, 0, 0)
 
         self.actions_menu.load_actions(self.oid)
 
         self.summary.load_summary(self.oid)
-            
+
+
 class ParentField(FlowField):
 
     def __init__(self, parent, session, oid, ui_config=None):
@@ -464,7 +499,8 @@ class ConnectionField(ObjectField):
         self.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
         tree = self.treeWidget()
 
-        self.source_oid, source_display, source_icon = self.session.cmds.Flow.get_connection(self.oid)
+        self.source_oid, source_display, source_icon = self.session.cmds.Flow.get_connection(
+            self.oid)
         if source_display is None:
             source_display = '<Not Set>'
             source_icon = 'ref'
@@ -475,7 +511,6 @@ class ConnectionField(ObjectField):
         lo = QtWidgets.QHBoxLayout()
         lo.setContentsMargins(2, 2, 2, 2)
         w.setLayout(lo)
-
 
         b = QtWidgets.QPushButton(source_display, w)
         b.clicked.connect(self.goto_ref)
@@ -508,6 +543,7 @@ class ConnectionField(ObjectField):
         if self.source_oid is not None:
             tree = self.treeWidget()
             tree.build_children(self, self.source_oid)
+
 
 class ActionField(FlowField):
 
@@ -580,7 +616,8 @@ class ParamField(FlowField):
         self.setIcon(0, self._get_config_icon())
 
         w = QtWidgets.QWidget(tree)
-        resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
+        resizer = event_filters.MouseResizer(
+            w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QHBoxLayout()
@@ -651,16 +688,18 @@ class ActionButtonsField(FlowField):
     def _on_button(self, button):
         self.treeWidget().run_action(self.oid, button)
 
+
 class GroupField(FlowField):
 
     _DEFAULT_EXPANDED_STATE = True
-    
+
     def __init__(self, parent, label):
-        super(GroupField, self).__init__(parent, session=None, oid=label, ui_config={})
+        super(GroupField, self).__init__(
+            parent, session=None, oid=label, ui_config={})
 
     def _pref_id(self):
         '''Overriden to omit hierachy'''
-        return 'Group:'+self._label
+        return 'Group:' + self._label
 
     def activated(self, col):
         if not self.isExpanded():
@@ -669,7 +708,7 @@ class GroupField(FlowField):
             self.setExpanded(False)
 
     def build_children(self):
-        # we must not build children for Groups 
+        # we must not build children for Groups
         return
 
     def build(self):
@@ -707,7 +746,7 @@ class FlowForm(FormTree):
         self.setDragEnabled(True)
 
     def configure(
-        self, 
+        self,
         show_hidden_relations=None, show_protected_relations=None,
         group_relations=None,
     ):
@@ -752,7 +791,7 @@ class FlowForm(FormTree):
         )
 
         last_group = None
-        group_items = {None:parent_item}
+        group_items = {None: parent_item}
         create_groups = self._config.get('group_relations', False)
         for (
             relation_name, relation_type,
