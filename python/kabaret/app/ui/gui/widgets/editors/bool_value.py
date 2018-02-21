@@ -46,8 +46,8 @@ class BoolValueEditor(QtWidgets.QCheckBox, Editor_Interface):
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        self._true_text = options.get('true_text', 'Yes')
-        self._false_text = options.get('false_text', 'No')
+        self._true_text = options.get('true_text', '')
+        self._false_text = options.get('false_text', '')
 
         if not options.get('enabled', True):
             self.set_editable(False)
