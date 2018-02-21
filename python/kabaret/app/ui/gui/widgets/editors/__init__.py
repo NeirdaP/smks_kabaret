@@ -11,6 +11,7 @@ from .bool_value import BoolValueEditor
 from .choice_value import ChoiceValueEditor
 from .multichoice_value import MultiChoiceValueEditor
 from .textarea import TextAreaEditor
+from .label import LabelEditor
 
 
 class EditorFactory(object):
@@ -45,5 +46,6 @@ def editor_factory():
         _FACTORY.register_editor_type(ChoiceValueEditor)
         _FACTORY.register_editor_type(MultiChoiceValueEditor)
         _FACTORY.register_editor_type(TextAreaEditor)
+        _FACTORY.register_editor_type(LabelEditor)
 
     return _FACTORY
