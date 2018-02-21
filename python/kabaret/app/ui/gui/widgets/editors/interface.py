@@ -37,7 +37,8 @@ class Editor_Interface(object):
         self._getter = getter
         self._setter = setter
         self._icon_provider = icon_provider
-        self.set_editable(self._setter is not None)
+        if self._setter is None:
+            self.set_editable(False)
 
     def needs_choices(self):
         '''
