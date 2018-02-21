@@ -21,14 +21,14 @@
     - Drop Map row_icons, use a special column '_style' in rows that olds icon, colors, etc...
     - Map.rows() must accept a page len and a page number
 
-    - value store dont send old/new values on set methods (network noise for nothing)   
+    - value store dont send old/new values on set methods (network noise for nothing)
     - object should not use parent's value store but the return value of parent.default_related_value_store
         (so Object can override its value store and still provide default value store for children)
     - computed values must not be saved in the value store (maybe add an option to do it sometimes...)
 
     - relations to values must have an option "dont_store_value" so object can have some on its
     related value in memory only (and no all related object like when you override the value store)
-    - in memory value should not send touch event to other sessions 
+    - in memory value should not send touch event to other sessions
 
     - Action._buttons => this sucks, find something better.
     - Action must be able to be visible in parent inline w/o being visible in parent page
@@ -39,8 +39,8 @@
     - see if Object instanciation is too costly (__new__ stuff), and fix it if needed.
 
     - Connection (Refs...) are only used for flow configuration by the user (casting, todo list...)
-        when an Ojbect needs to know another -not directly related one (blast's maya scene), it should use 
-        a method returning that object (so that subclasses can override it)
+        when an Ojbect needs to know another -not directly related one (blast's maya scene), 
+        it should use a method returning that object (so that subclasses can override it)
         -> drop the smoky "PipelineConnection" stuff
 
     Wish list:
@@ -60,8 +60,10 @@ from .exceptions import (
 
 from .relations import (
     Parent, Child,
-    Param, IntParam, BoolParam, FloatParam, StringParam, DictParam, 
-    OrderedStringSetParam, HashParam,
+    Separator, Label,
+    Param, SessionParam,
+    IntParam, BoolParam, FloatParam, StringParam,
+    DictParam, OrderedStringSetParam, HashParam,
     Computed,
     Connection
 )
