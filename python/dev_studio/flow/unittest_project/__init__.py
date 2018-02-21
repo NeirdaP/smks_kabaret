@@ -1,5 +1,4 @@
 
-from collections import OrderedDict
 
 from kabaret.flow2 import (
     values,
@@ -10,9 +9,14 @@ from kabaret.flow2 import (
 )
 
 from .icon_browser import IconBrowserGroup
+from .showcase import ValuesGroup, MapsGroup, EditorsGroup, RelationsGroup
+
 
 class UnittestProject(Object):
 
-    icons = Child(IconBrowserGroup)
+    values = Child(ValuesGroup)
+    maps = Child(MapsGroup)
+    relations = Child(RelationsGroup)
+    editors = Child(EditorsGroup)
 
-    sorry = Param('Tests not yet implemented, but you can enjoy icon browsing ^.^').ui(editable=False)
+    icons = Child(IconBrowserGroup)

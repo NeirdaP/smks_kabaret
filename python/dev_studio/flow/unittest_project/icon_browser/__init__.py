@@ -3,7 +3,8 @@ from kabaret.flow2 import (
     Object, DynamicMap, Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,
     Child, Parent, Computed, Connection,
-    Param, IntParam, BoolParam, HashParam
+    Param, IntParam, BoolParam, HashParam,
+    Label
 )
 
 from kabaret.app import resources
@@ -26,8 +27,8 @@ class Icons(DynamicMap):
         super(Icons, self).__init__(parent, name)
         self._items = dict(
             [
-            ('i_'+n.replace('.', '_').replace('-', '_'), n)
-            for n in resources.list_folder(self.folder_name())
+                ('i_' + n.replace('.', '_').replace('-', '_'), n)
+                for n in resources.list_folder(self.folder_name())
             ]
         )
 
@@ -42,7 +43,7 @@ class Icons(DynamicMap):
         icon_name = self._items[name]
         child.icon_name.set(icon_name)
         return child
-        
+
     def folder_name(self):
         return self._icon_folder.folder_name.get()
 
@@ -57,15 +58,17 @@ class Icons(DynamicMap):
     def _fill_row_cells(self, row, item):
         row['Name'] = ''
         row['Ref'] = repr((self.folder_name(), item.icon_name.get()))
-                    
+
     def _fill_row_style(self, style, item, row):
         style['icon'] = self.get_icon_ref(item)
+
 
 class IconFolder(Object):
 
     folder_name = Param().ui(editable=False)
 
     icons = Child(Icons)
+
 
 class IconFolders(DynamicMap):
 
@@ -77,8 +80,8 @@ class IconFolders(DynamicMap):
         super(IconFolders, self).__init__(parent, name)
         self._items = dict(
             [
-            (n.replace('.', '_').replace('-', '_'), n)
-            for n in resources.get_folder_names()
+                (n.replace('.', '_').replace('-', '_'), n)
+                for n in resources.get_folder_names()
             ]
         )
 
@@ -97,4 +100,5 @@ class IconFolders(DynamicMap):
 
 class IconBrowserGroup(Object):
 
+    doc = Label('<H2>Here you can browse icons from the resources folder.</H2>')
     folder_names = Child(IconFolders)
