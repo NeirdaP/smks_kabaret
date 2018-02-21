@@ -13,7 +13,7 @@ from qtpy import QtWidgets, QtGui, QtCore
 from kabaret.app import resources
 
 from .. import event_filters
-from .flow_field import FlowField, ObjectActionMenuManager, ObjectActionsMenu
+from .flow_field import FlowField, ObjectSummary, ObjectActionMenuManager, ObjectActionsMenu
 
 
 class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
@@ -151,7 +151,7 @@ class MapFieldTree(QtWidgets.QTreeWidget):
             self.setDragEnabled(True)
         else:
             self.setDragEnabled(False)
- 
+
         super(MapFieldTree, self).mousePressEvent(e)
         if e.button() == QtCore.Qt.RightButton:
             # NB: We set CustomContextMenu only here to prevent the
@@ -246,6 +246,9 @@ class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
 
 class MapField(FlowField):
 
+    def build_children(self):
+        return
+
     def _inspect_touch_event(self, oid):
         # print('===================', self.oid)
         # print('???', oid)
@@ -285,7 +288,8 @@ class MapField(FlowField):
         self.setText(0, self._label)
 
         w = QtWidgets.QWidget(tree)
-        resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
+        resizer = event_filters.MouseResizer(
+            w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QVBoxLayout()
@@ -302,6 +306,10 @@ class MapField(FlowField):
         )
         top_lo.addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
+
+        summary = ObjectSummary(self.session, w)
+        summary.load_summary(self.oid)
+        top_lo.addWidget(summary)
 
         top_lo.addStretch()
 
