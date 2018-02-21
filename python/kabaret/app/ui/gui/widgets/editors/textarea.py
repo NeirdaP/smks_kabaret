@@ -7,7 +7,6 @@ from qtpy import QtWidgets, QtCore
 from ..event_filters import IgnoreMouseButton
 
 
-
 class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
     '''
     This editor lets you enter multiline text value.
@@ -35,9 +34,9 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         super(TextAreaEditor, self).__init__(parent)
         self._show_html = True
 
-        # :'( we should not assume parent has this, but I've been looking for 
+        # :'( we should not assume parent has this, but I've been looking for
         # another way to have the text edit not too big for more time that I should :'(
-        parent.setFixedHeight(50)
+        parent.setFixedHeight(100)
 
         self.setLayout(QtWidgets.QHBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
@@ -59,7 +58,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
     def set_editable(self, b):
         '''
         Must be implemented to prevent editing if b is False.
-        Visual cue show also be given to the user.
+        Visual cue should also be given to the user.
         '''
         self._te.setReadOnly(not b)
         self._apply_button.setVisible(b)
@@ -130,7 +129,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
 
     def _show_clean(self):
         '''
-        Must be implemented to show that the displayed value is 
+        Must be implemented to show that the displayed value is
         up to date.
         '''
         self._apply_button.setEnabled(False)

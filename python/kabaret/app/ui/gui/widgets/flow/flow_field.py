@@ -271,6 +271,7 @@ class ObjectSummary(QtWidgets.QWidget):
         self._tb.setIcon(icon)
         self._tb.show()
 
+
 class FlowField(FormField):
 
     def __init__(self, parent, session, oid, ui_config=None):
@@ -283,7 +284,7 @@ class FlowField(FormField):
 
         super(FlowField, self).__init__(parent)
 
-    def _get_icon(self, icon_name,  resource_folder='icons.flow'):
+    def _get_icon(self, icon_name, resource_folder='icons.flow'):
         if isinstance(icon_name, six.string_types):
             icon_ref = (resource_folder, icon_name)
         else:
