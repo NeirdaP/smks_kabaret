@@ -53,7 +53,8 @@ class _Manager(object):
             curr = parent._mng
 
     def oid(self):
-        # TODO: since we cant rename an item, and we use this quite a lot, should not we bake it ?
+        # TODO: since we cant rename an item, and we use this quite a lot:
+        # shouldn't we bake it ?
         # (it may help for Map.rows())
         if self.parent is None:
             return self.name
@@ -82,7 +83,7 @@ class _Manager(object):
     def destroy_child(self, name):
         try:
             old = self.children[name]
-        except:
+        except KeyError:
             raise MissingChildError(self.oid(), name)
         else:
             old._mng.destroy()
@@ -91,7 +92,6 @@ class _Manager(object):
 #---OLD
     def children_names(self):
         # relations must be used to find children names.
-        # (Map has a special method for that, and it should be renamed mapped_names)
         raise WIPException('This should not be useful')
         try:
             return self.object.children_names()
@@ -142,7 +142,7 @@ class _Manager(object):
             yield name, object
 
 #---OLD
-    def __contains__(self,  object_name):
+    def __contains__(self, object_name):
         raise WIPException('This should not be useful')
         return object_name in self.children
 
@@ -156,7 +156,8 @@ class _Manager(object):
     def get_existing_child(self, name):
         '''
         Return the child object named 'name'.
-        This DOES NOT involve _Relation instance and can only return already existing children.
+        This DOES NOT involve Relation instance and can only return already
+        existing children.
 
         If no such child exists, a MissingChildError is raised.
         '''
@@ -178,14 +179,18 @@ class _Manager(object):
         '''
         Returns the object with the given oid.
         If oid is relative (does not start with /), returns a (grand) child.
-        The oid may contain . and .. has in posix paths (do we really use that ? o.O)
 
-        This will evaluate the _Relation used by self.object and the potential override of __getattr__.
+        The oid may contain . and .. has in posix paths
+        (do we really use that ? o.O)
+
+        This will evaluate the _Relation used by self.object and potential
+        override of __getattr__.
         '''
         if oid is None:
             return self.object
 
-        # remove consecutive slashes (//) to avoid requesting root in the middle of the search
+        # remove consecutive slashes (//) to avoid requesting root in
+        # the middle of the search
         while '//' in oid:
             oid = oid.replace('//', '/')
 
@@ -237,9 +242,7 @@ class _Manager(object):
         oid = object.oid()
         refs = set(self.refs())
         if oid in refs:
-            # On object creation, constructor may connect stuff that will be connected
-            # by the value_store as well.. (a.e. PipelineConnection)
-            # We avoid doubles and extra refresh/events when possible
+            # Avoid doubles and extra refresh/events:
             return
         refs.add(object.oid())
         refs = sorted(refs)
@@ -293,7 +296,7 @@ class _Manager(object):
         self.value_store.decr(self.oid(), by)
         self._on_value_changed()
 
-    #--- OSS
+    # --- OSS
 
     def oss_get(self):
         return self.value_store.oss_get(self.oid())
@@ -322,7 +325,7 @@ class _Manager(object):
         self.value_store.oss_set_score(self.oid(), member, score)
         self._on_value_changed()
 
-    #--- HASH
+    # --- HASH
 
     def get_hash_value(self):
         return self.value_store.get(self.oid())
@@ -377,13 +380,16 @@ class _Manager(object):
             target = self.object.get()
             if target is not None:
                 infos = "%s<%s>(%s)" % (
-                    self.object.__class__.__name__, target.__class__.__name__, target._mng.oid())
+                    self.object.__class__.__name__,
+                    target.__class__.__name__,
+                    target._mng.oid()
+                )
             else:
                 infos = "%s<%s>" % (
                     self.object.__class__.__name__, target.__class__.__name__)
         elif isinstance(self.object, Value):
-            infos = "%s(%r)" % (
-                self.object.__class__.__name__, self.object.get())
+            infos = "%s(%s)" % (
+                self.object.__class__.__name__, repr(self.object.get())[:50])
         else:
             infos = self.object.__class__.__name__
         head = "%s%s = %s" % (
@@ -421,7 +427,7 @@ class _Relation(object):
     @classmethod
     def relation_type_name(cls):
         '''
-        Used by clients to classify relations. 
+        Used by clients to classify relations.
         Returns cls._RELATION_TYPE_NAME. Subclass can set this
         class attribute to alter the string returned here.
         '''
@@ -437,7 +443,7 @@ class _Relation(object):
         self.used = False
 
         self._ui = {
-            # dont define a default, lack of key means use default: 'editor_type': None,
+            # missing key means use default: 'editor_type': None,
             'editor_options': {},
             'editable': False,
             'enabled': True,
@@ -445,7 +451,11 @@ class _Relation(object):
             'group': None,
         }
 
-    def ui(self, editor=None, editable=None, label=None, group=None, hidden=None):
+    def ui(
+        self,
+        editor=None, editable=None,
+        label=None, group=None, hidden=None
+    ):
         if editor is not None:
             self._ui['editor_type'] = editor
         if editable is not None:
@@ -475,7 +485,9 @@ class _Relation(object):
     def set_related_type(self, related_type):
         if self.used:
             raise RuntimeError(
-                'Too late to change the related type: some related object have already been created.')
+                'Too late to change the related type: '
+                'some related object have already been created.'
+            )
         self.related_type = related_type
 
     def _create_object(self, parent):
@@ -506,8 +518,11 @@ class ObjectType(type):
         default_relation_group = class_dict.get('LABEL', class_name)
         if bases != (object,):  # if it's not our most base class
             if 'oid' in class_dict:
-                raise ValueError('Cannot create ObjectType %r with %r named "oid" (reserved name)' % (
-                    class_name, class_dict['oid']))
+                raise ValueError(
+                    'Cannot create ObjectType %r with %r named "oid" (reserved name)' % (
+                        class_name, class_dict['oid']
+                    )
+                )
             if 'name' in class_dict:
                 raise ValueError('Cannot create ObjectType %r with %r named "name" (reserved name)' % (
                     class_name, class_dict['name']))
@@ -544,7 +559,8 @@ class ObjectType(type):
         # remove overridden relations by using only the last ones with same name:
         relations = dict([(r.name, r) for r in relations])
 
-        def relation_sort_key(r): return r.index
+        def relation_sort_key(r):
+            return r.index
         relations = sorted(
             six.viewvalues(relations),  # py 2+3 version of relations.values()
             key=relation_sort_key
@@ -560,7 +576,7 @@ class Object(six.with_metaclass(ObjectType, object)):
     @classmethod
     def _create_value_store(cls, parent, name):
         '''
-        Subclasses may override this class method to return 
+        Subclasses may override this class method to return
         the value store they want to use.
         Default is to return None, which will lead to using the parent's value_store
         '''
@@ -622,7 +638,7 @@ class Object(six.with_metaclass(ObjectType, object)):
                     'Invalid object name %r (it must be a valid attribute name).' % (name,))
             try:
                 exec(name + '=None') in {}
-            except:
+            except Exception:
                 raise TypeError(
                     'Invalid object name %r (it must be a valid attribute name).' % (name,))
 
@@ -669,7 +685,7 @@ class Object(six.with_metaclass(ObjectType, object)):
         '''
         Called when a ComputeValue child need its value to be computed.
 
-        This happens when a computed value was touched before someone 
+        This happens when a computed value was touched before someone
         asks for its value.
 
         You must set the result of the computation to the child_value.
@@ -677,7 +693,8 @@ class Object(six.with_metaclass(ObjectType, object)):
         raise NotImplementedError(
             'missing compute_child_value(child_value) in %s' % (self.oid()))
 
-#---OLD #FIXME: replace this by a _summary child or a Summary relation... anything with a touch() mechanism
+#---OLD #FIXME: replace this by a _summary child or a Summary relation...
+# (anything with a touch() mechanism)
     def summary(self):
         return None
 
@@ -703,7 +720,8 @@ class Root(Object):
 
     def get_mapped(self, name):
         '''
-        Implementing this is needed to have Ref's working with source_oid specified as absolute.
+        Implementing this is needed to have Ref's working with
+        source_oid specified as absolute.
         '''
         raise NotImplementedError()
 
@@ -720,12 +738,13 @@ class Root(Object):
         for handler in self._object_touched_handler:
             handler(object)
 
+
 class ThumbnailInfo(Object):
     '''
     This object defines the interface needed to provide "object image view" in
     the GUI.
 
-    You define an object's thumbnail by defining its get_thumbnail_object() 
+    You define an object's thumbnail by defining its get_thumbnail_object()
     method and returning a related ThumbnailInfo instance:
         class MyObject(Object):
 
@@ -775,7 +794,7 @@ class ThumbnailInfo(Object):
         Returns the label to display on the thumbnail.
         A value of None will use the basename of the thumbnail source file.
         '''
-        return None 
+        return None
 
     def get_path(self):
         '''

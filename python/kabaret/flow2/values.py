@@ -116,7 +116,7 @@ class IntValue(_TypedValue):
             return self._default_value
         try:
             return int(value)
-        except:
+        except TypeError:
             raise TypeError(
                 'Invalid value type %r for %s (must be a int)' % (
                     value, self.oid(),
@@ -141,7 +141,7 @@ class BoolValue(_TypedValue):
     def validate(self, value):
         try:
             return bool(value)
-        except:
+        except TypeError:
             raise TypeError(
                 'Invalid value type %r for %s (must be a bool)' % (
                     value, self.oid(),
@@ -167,7 +167,7 @@ class FloatValue(_TypedValue):
             return self._default_value
         try:
             return float(value)
-        except:
+        except TypeError:
             raise TypeError(
                 'Invalid value type %r for %s (must be a float)' % (
                     value, self.oid(),
@@ -185,7 +185,7 @@ class StringValue(_TypedValue):
     def validate(self, value):
         try:
             return str(value)
-        except:
+        except TypeError:
             raise TypeError(
                 'Invalid value type %r for %s (must be a str)' % (
                     value, self.oid(),
@@ -203,7 +203,7 @@ class DictValue(_TypedValue):
     def validate(self, value):
         try:
             return dict(value)
-        except:
+        except TypeError:
             raise TypeError(
                 'Invalid value type %r for %s (must be a dict)' % (
                     value, self.oid(),
@@ -226,7 +226,8 @@ class OrderedStringSetValue(Value):
         # We dont support default value but the Relation will give us one.
         # So the only acceptable value is None:
         if value is not None:
-            raise Exception('You cant configure the default of an OrderedStringSetValue')
+            raise Exception(
+                'You cant configure the default of an OrderedStringSetValue')
 
     def revert_to_default(self):
         self._mng.del_value()
@@ -447,7 +448,7 @@ class Ref(Value):
                 return None
             try:
                 self.source_object = self._mng.get_object(source_oid)
-            except MissingChildError:
+            except (MissingChildError, MissingRelationError):
                 raise RefSourceError(self.oid(), source_oid)
 
         return self.source_object

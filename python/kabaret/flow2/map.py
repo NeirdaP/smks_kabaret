@@ -180,7 +180,7 @@ class DynamicMap(Object):
         '''
         Returns the item mapped under 'name', instanciating it if not yet done.
         '''
-        if 1:
+        if 1:  # FIXME: WTF IS THIS ???
             try:
                 return self._mng.get_existing_child(name)
             except MissingChildError:
@@ -257,7 +257,8 @@ class Map(DynamicMap):
             )
 
         self._mapped_names.add(name, 0)
-        object_qualified_type_name = self._mng.get_qualified_type_name(object_type)
+        object_qualified_type_name = self._mng.get_qualified_type_name(
+            object_type)
         self._mapped_types.set_key(name, object_qualified_type_name)
 
         return self.get_mapped(name)

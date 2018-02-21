@@ -47,7 +47,7 @@ from .exceptions import WIPException
 from .object import _Relation
 from .values import (
     Value, SessionValue,
-    IntValue, BoolValue, FloatValue, StringValue, DictValue, 
+    IntValue, BoolValue, FloatValue, StringValue, DictValue,
     OrderedStringSetValue, HashValue,
     ComputedValue, Ref
 )
@@ -132,7 +132,7 @@ class Param(Child):
         self._ui['editable'] = True
         try:
             default_editor = value_type.DEFAULT_EDITOR
-        except:
+        except Exception:
             pass
         else:
             self._ui['editor_type'] = default_editor
@@ -194,6 +194,7 @@ class OrderedStringSetParam(Param):
     def __init__(self, value_type=None):
         super(OrderedStringSetParam, self).__init__(None, value_type)
 
+
 class HashParam(Param):
 
     _DEFAULT_VALUE_TYPE = HashValue
@@ -202,7 +203,12 @@ class HashParam(Param):
         super(HashParam, self).__init__({}, value_type)
 
 
-def Separator(): return Param(None).editor('label', label='<hr>').ui(label='')
+def Separator():
+    return Param(None).editor('label', label='<hr>').ui(label='')
+
+
+def Label(text, label=''):
+    return Param(None).editor('label', label=text).ui(label=label)
 
 
 class Computed(Param):
@@ -250,7 +256,7 @@ class Connection(Child):
                 ref_type = related_type.ref_type()
             # else:
             # This mean the type will be configured later (I hope!)
-            # It it use for example to have a ref to the same class.
+            # It it used for example to have a ref to the same class.
         super(Connection, self).__init__(ref_type)
 
         # default for Connection is editable:
