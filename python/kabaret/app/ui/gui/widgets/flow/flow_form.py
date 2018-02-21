@@ -489,7 +489,68 @@ class ParentField(FlowField):
         tree.setItemWidget(self, 1, w)
 
 
+class ConnectionButton(QtWidgets.QPushButton):
+
+    def __init__(self, session, oid, parent):
+        super(ConnectionButton, self).__init__('???', parent)
+        self.session = session
+        self.oid = oid
+        self.setAcceptDrops(True)
+
+    def dragEnterEvent(self, event):
+        if self.session.cmds.Flow.can_handle_mime_formats(
+            event.mimeData().formats()
+        ):
+            event.acceptProposedAction()
+        else:
+            return super(ConnectionButton, self).dragEnterEvent(event)
+
+    def dragMoveEvent(self, event):
+        if self.session.cmds.Flow.can_handle_mime_formats(
+            event.mimeData().formats()
+        ):
+            event.acceptProposedAction()
+        else:
+            return super(ConnectionButton, self).dragMoveEvent(event)
+
+    def dropEvent(self, event):
+        mime_data = event.mimeData()
+        md = {}
+        for format in mime_data.formats():
+            md[format] = mime_data.data(format).data()
+        oids, urls = self.session.cmds.Flow.from_mime_data(md)
+
+        if not oids and not urls:
+            return False    # let the event propagate up
+
+        self.session.cmds.Flow.connect(self.oid, oids, urls)
+        return True
+
+
 class ConnectionField(ObjectField):
+
+    def update_content(self):
+        expanded = self.isExpanded()
+
+        source_icon = None
+        try:
+            self.source_oid, source_display, source_icon = self.session.cmds.Flow.get_connection(
+                self.oid
+            )
+        except Exception, err:
+            source_display = 'ERROR: %s' % (err,)
+        else:
+            if source_display is None:
+                source_display = '<Not Set>'
+        source_icon = source_icon or 'ref'
+
+        self.setIcon(0, self._get_icon(source_icon))
+        self.b.setText(source_display)
+
+        if expanded:
+            self.delete_all_children()
+            self.ensure_children_built()
+            self.setExpanded(True)
 
     def build(self):
         # we may have 0 buttons, so ensure a default minimum size:
@@ -499,25 +560,20 @@ class ConnectionField(ObjectField):
         self.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
         tree = self.treeWidget()
 
-        self.source_oid, source_display, source_icon = self.session.cmds.Flow.get_connection(
-            self.oid)
-        if source_display is None:
-            source_display = '<Not Set>'
-            source_icon = 'ref'
-
         self.setText(0, self._label)
-        self.setIcon(0, self._get_icon(source_icon))
+
         w = QtWidgets.QWidget(tree)
         lo = QtWidgets.QHBoxLayout()
         lo.setContentsMargins(2, 2, 2, 2)
         w.setLayout(lo)
 
-        b = QtWidgets.QPushButton(source_display, w)
-        b.clicked.connect(self.goto_ref)
+        #b = QtWidgets.QPushButton(source_display, w)
+        self.b = ConnectionButton(self.session, self.oid, w)
+        self.b.clicked.connect(self.goto_ref)
         icon = self._get_icon('ref')
         if icon is not None:
-            b.setIcon(icon)
-        w.layout().addWidget(b, 100)
+            self.b.setIcon(icon)
+        w.layout().addWidget(self.b, 100)
 
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog)
@@ -531,6 +587,8 @@ class ConnectionField(ObjectField):
         w.layout().addStretch(100)
 
         tree.setItemWidget(self, 1, w)
+
+        self.update_content()
 
     def goto(self):
         self.goto_ref()
@@ -612,8 +670,13 @@ class ParamField(FlowField):
 
         tree = self.treeWidget()
 
-        self.setText(0, self._label)
-        self.setIcon(0, self._get_config_icon())
+        if self._label:
+            self.setText(0, self._label)
+            self.setIcon(0, self._get_config_icon())
+            editor_col = 1
+        else:
+            tree.setFirstItemColumnSpanned(self, True)
+            editor_col = 0
 
         w = QtWidgets.QWidget(tree)
         resizer = event_filters.MouseResizer(
@@ -634,7 +697,8 @@ class ParamField(FlowField):
         if self._editor.needs_choices():
             getter = self._get_value_and_choices
         self._editor.configure(getter, self._set_value, self._get_icon_for)
-        self._editor.set_editable(self.ui_config.get('editable', True))
+        if not self.ui_config.get('editable', True):
+            self._editor.set_editable(False)
 
         w.layout().addWidget(self._editor, 100)
 
@@ -646,7 +710,7 @@ class ParamField(FlowField):
 
         w.layout().addStretch()
 
-        tree.setItemWidget(self, 1, w)
+        tree.setItemWidget(self, editor_col, w)
         self._editor.update()
 
     def update_content(self):

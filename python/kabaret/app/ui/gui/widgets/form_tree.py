@@ -20,7 +20,7 @@ class FormField(QtWidgets.QTreeWidgetItem):
         fid = ''
         p = self.parent()
         if p is not None:
-            fid = p._pref_id()+'.'
+            fid = p._pref_id() + '.'
         fid += self.text(0)
         return fid
 
@@ -57,10 +57,16 @@ class FormField(QtWidgets.QTreeWidgetItem):
         self.apply_edit()
 
     def apply_edit(self):
-        pass 
+        pass
 
     def build(self):
         raise NotImplementedError()
+
+    def delete_all_children(self):
+        while self.childCount():
+            c = self.takeChild(0)
+            del c
+        self._children_built = False
 
     def build_children(self):
         raise NotImplementedError()
