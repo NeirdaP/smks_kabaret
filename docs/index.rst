@@ -8,15 +8,55 @@ Welcome to Kabaret's documentation
 
 **Kabaret** is a Free and Open Source VFX/Animation Studio Framework.
 
-It is made for TDs and Scripters in charge of managing Production Tracking, Asset Management and Pipelines used by Production Managers and CGI Artists.
+It is made for TDs and Scripters involved in Production Tracking, Asset Management and Pipelines used by Production Managers and CG Artists.
 
+
+Status
+------
+**Kabaret** has been used in productions for over two years by a couple of studios, with only minor changes done the second year.
+This as been the signal that it was ready to be shared with the world.
+
+We were wrong :p
+
+Being bug-free and optimally tweaked did not shadow the fact that the original specs were containing features
+that had never been used during those two years.
+So we decided to refactor in order to drop the non-vital features that were adding unessessary complexity (namely: the station/client architecture, the filesystem database, some Flow features, most Actors...).
+
+This refactoring is done, but we lost compatibility with previous projects and unittests. 
+One could say we also lost the confidence gained with the two years in productions.
+Until unittest are back, there is no arguing against this.
+
+**tl;dr:** Have fun with kabaret, but do not use it in production *yet*.
+
+
+Introduction
+============
+.. toctree::
+   :maxdepth: 2
+
+   why_and_how.rst
+
+Quick Tour
+================
+.. toctree::
+   :maxdepth: 2
+
+   flow_quick_tour.rst
+   extending_quick_tour.rst
 
 Tutorials
 =========
 .. toctree::
    :maxdepth: 2
 
-   quick_tour.rst
+   create_my_studio.rst
+   my_first_project.rst
+   using_maps.rst
+   using_refs.rst
+   using_dynamic_maps.rst
+   computed_values.rst
+   pull_computed.rst
+   extending_resources.rst
 
 
 Documentation
@@ -26,7 +66,8 @@ Documentation
 
    install.rst
    user_guide.rst
-   reference_guide.rst
+   flow_reference_guide.rst
+   app_reference_guide.rst
    faq.rst
 
 Indices and tables

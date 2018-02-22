@@ -1,4 +1,10 @@
 '''
+    The Flow let you model you project structure, pipeline and tracking strategies.
+
+    < insert introductionnal description here >
+'''
+
+WIP = '''
 
 
     Changes to implement:
@@ -39,7 +45,7 @@
     - see if Object instanciation is too costly (__new__ stuff), and fix it if needed.
 
     - Connection (Refs...) are only used for flow configuration by the user (casting, todo list...)
-        when an Ojbect needs to know another -not directly related one (blast's maya scene), 
+        when an Ojbect needs to know another -not directly related one (blast's maya scene),
         it should use a method returning that object (so that subclasses can override it)
         -> drop the smoky "PipelineConnection" stuff
 

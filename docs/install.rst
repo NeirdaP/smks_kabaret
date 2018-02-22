@@ -38,7 +38,8 @@ The local installation is the most straightforward and can be used to discover K
 
 Shared
 ------
-A Shared installation puts **kabaret** and all its dependencies in the folder you choose
+A Shared installation puts **kabaret** and all its dependencies in a folder of you choice
+(most probably one shared across all workstations).
 ::
 	mkdir ./KABARET_INSTALL
 	pip install --install-option="--prefix=./KABARET_INSTALL" -U kabaret

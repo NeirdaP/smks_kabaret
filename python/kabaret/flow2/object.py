@@ -405,7 +405,16 @@ class _Manager(object):
 
 
 class _Relation(object):
+    '''
+    This is the base class of all relations.
+    You must use one of the subclasses.
 
+    Relations are descriptors managing the instantiation and the access
+    to object related to the relation owner.
+
+    You can configure the relation behavior using the :any:`ui()` and :any:`editor()`
+    methods.
+    '''
     _RELATION_TYPE_NAME = None  # see cls.relation_type_name()
 
     MAX_INDEX = 100  # maximum automatic relation index.
@@ -456,6 +465,14 @@ class _Relation(object):
         editor=None, editable=None,
         label=None, group=None, hidden=None
     ):
+        '''
+        Configure the relation GUI.
+        This method returns self so that you can chain
+        it in assigment:
+        ::
+            meh = MyRelation('example').ui(label='Amazing')
+
+        '''
         if editor is not None:
             self._ui['editor_type'] = editor
         if editable is not None:
@@ -469,6 +486,16 @@ class _Relation(object):
         return self
 
     def editor(self, editor_type_name, **editor_options):
+        '''
+        Configure the relation editor used in GUI.
+        This is used only if the related type is a Value.
+
+        This method returns self so that you can chain
+        it in assigment:
+        ::
+            epoch = MyRelation(0).editor('datetime')
+
+        '''
         self._ui['editor_type'] = editor_type_name
         self._ui['editor_options'] = editor_options
         return self
@@ -703,6 +730,13 @@ class Object(six.with_metaclass(ObjectType, object)):
 
 
 class SessionObject(Object):
+    '''
+    The SessionObject overrides its default value store
+    with a MemoryValueStore() (all value die when the session ends)
+
+    As the default value store is inherited by parent Objects, the
+    whole branch under this one will also be "in memory only".
+    '''
 
     @classmethod
     def _create_value_store(cls, parent, name):

@@ -54,7 +54,9 @@ from .values import (
 
 
 class Parent(_Relation):
-
+    '''
+    The Parent relation give access to the related object's parent or grand-parents.
+    '''
     _RELATION_TYPE_NAME = 'Parent'
 
     def __init__(self, nb_levels=1):
@@ -74,7 +76,10 @@ class Parent(_Relation):
 
 
 class Child(_Relation):
-
+    '''
+    The Child relation sets an Object as the Child of the owner of the relation
+    (wich in turn becomes the parent)
+    '''
     _RELATION_TYPE_NAME = 'Child'
 
     def _create_object(self, parent):
@@ -91,6 +96,9 @@ class Child(_Relation):
 
 
 class Param(Child):
+    '''
+    A Child relating to a :any:`Value` or one of its subclasses.
+    '''
 
     _RELATION_TYPE_NAME = 'Param'
 
@@ -139,6 +147,10 @@ class Param(Child):
         self._watched = False
 
     def watched(self, b=True):
+        '''
+        Configures the related value to be watched or not (default is False).
+        Watched value call their parent's child_value_changed() when changed.
+        '''
         self._watched = b
         return self
 
@@ -158,36 +170,57 @@ class Param(Child):
 
 
 class SessionParam(Param):
+    '''
+    A Param relating to a :any:`SessionValue`.
+    '''
 
     _DEFAULT_VALUE_TYPE = SessionValue
 
 
 class IntParam(Param):
+    '''
+    A Param relating to an :any:`IntValue`.
+    '''
 
     _DEFAULT_VALUE_TYPE = IntValue
 
 
 class BoolParam(Param):
+    '''
+    A Param relating to a :any:`BoolValue`.
+    '''
 
     _DEFAULT_VALUE_TYPE = BoolValue
 
 
 class FloatParam(Param):
+    '''
+    A Param relating to a :any:`FloatValue`.
+    '''
 
     _DEFAULT_VALUE_TYPE = FloatValue
 
 
 class StringParam(Param):
+    '''
+    A Param relating to a :any:`StringValue`.
+    '''
 
     _DEFAULT_VALUE_TYPE = StringValue
 
 
 class DictParam(Param):
+    '''
+    A Param relating to a :any:`DictValue`.
+    '''
 
     _DEFAULT_VALUE_TYPE = DictValue
 
 
 class OrderedStringSetParam(Param):
+    '''
+    A Param relating to an :any:`OrderedStringSetValue`.
+    '''
 
     _DEFAULT_VALUE_TYPE = OrderedStringSetValue
 
@@ -196,6 +229,9 @@ class OrderedStringSetParam(Param):
 
 
 class HashParam(Param):
+    '''
+    A Param relating to a :any:`HashValue`.
+    '''
 
     _DEFAULT_VALUE_TYPE = HashValue
 
@@ -204,18 +240,25 @@ class HashParam(Param):
 
 
 def Separator():
+    '''
+    Returns a Param relation showing an horizontal line in GUI.
+    '''
     return Param(None).editor('label', label='<hr>').ui(label='')
 
 
 def Label(text, label=''):
+    '''
+    Returns a Param relation showing a (potentially html) text in GUI.
+    '''
     return Param(None).editor('label', label=text).ui(label=label)
 
 
 class Computed(Param):
     '''
-    Computed is a Param whit a ComputedValue.
+    A Param relating to a :any:`ComputedValue`
+
     The value computation is delegated to the parent's compute_child_value() method.
-    The cached constuctor argument will configure the ComputedValue.
+    The 'cached' and 'store_value' constuctor arguments will configure the ComputedValue.
     (See kabaret.flow2.values.ComputedValue)
 
     You can use a subclass of ComputedValue by specifying computed_value_type in the constructor
@@ -238,7 +281,9 @@ class Computed(Param):
 
 
 class Connection(Child):
-
+    '''
+    A Child relating to a :any:`Ref` subclass.
+    '''
     _RELATION_TYPE_NAME = 'Connection'
 
     def __init__(self, related_type=None, ref_type=None):
@@ -277,6 +322,9 @@ class Connection(Child):
 
 
 class PipelineConnection(Connection):
+    '''
+    A Connection with ui(editable=False).
+    '''
 
     def __init__(self, related_type=None, ref_type=None):
         raise WIPException('THIS IS OBSOLETE')

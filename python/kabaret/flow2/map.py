@@ -87,7 +87,10 @@ class DynamicMap(Object):
 
     def rows(self):
         '''
-        Returns a list of (oid, dict) per child in the order given by mapped_names().
+        Returns a list of
+        ::
+            (oid, dict) 
+        per child in the order given by mapped_names().
         All dicts must contains the keys found in self.columns() + an optional "_style" key.
 
         Subclasses should not reimplement this but _fill_row_cells() and _fill_row_style() to
@@ -111,7 +114,9 @@ class DynamicMap(Object):
 
     def row(self, item):
         '''
-        Returns one of the entry returned by rows: (item_oid, cells_data)
+        Returns one of the entry returned by rows:
+        ::
+            (item_oid, cells_data)
         '''
         row = {}
         self._fill_row_cells(row, item)
@@ -214,7 +219,10 @@ class DynamicMap(Object):
 
 
 class Map(DynamicMap):
+    '''
+    A Map manages a per-instance list of children Objects.
 
+    '''
     _mapped_names = OrderedStringSetParam()
     _mapped_types = HashParam()
 
@@ -264,6 +272,9 @@ class Map(DynamicMap):
         return self.get_mapped(name)
 
     def remove(self, name):
+        '''
+        Removes an Object from the map.
+        '''
         self._mapped_names.remove(name)
         self._mapped_types.del_key(name)
 
@@ -274,6 +285,9 @@ class Map(DynamicMap):
             pass
 
     def clear(self):
+        '''
+        Remove all Objects from the Map.
+        '''
         item_names = self.mapped_names()
 
         self._mapped_names.revert_to_default()
