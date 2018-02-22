@@ -537,7 +537,7 @@ class ConnectionField(ObjectField):
             self.source_oid, source_display, source_icon = self.session.cmds.Flow.get_connection(
                 self.oid
             )
-        except Exception, err:
+        except Exception as err:
             source_display = 'ERROR: %s' % (err,)
         else:
             if source_display is None:
