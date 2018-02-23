@@ -41,6 +41,7 @@ Quick Tour
 .. toctree::
    :maxdepth: 2
 
+   gui_quick_tour.rst
    flow_quick_tour.rst
    extending_quick_tour.rst
 
@@ -69,10 +70,10 @@ Documentation
    flow_reference_guide.rst
    app_reference_guide.rst
    faq.rst
-
-Indices and tables
-==================
+   credits.rst
+   
+Indices
+=======
 
 * :ref:`genindex`
 * :ref:`modindex`
-* :ref:`search`

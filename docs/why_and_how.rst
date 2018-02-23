@@ -8,6 +8,6 @@ Why another Pipeline software ?
 ===============================
 
 
-How is Kabaret solving this ?
+How is Kabaret different ?
 =============================
 
