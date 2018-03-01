@@ -8,8 +8,20 @@ Welcome to Kabaret's documentation
 
 **Kabaret** is a Free and Open Source VFX/Animation Studio Framework.
 
-It is made for TDs and Scripters involved in Production Tracking, Asset Management and Pipelines used by Production Managers and CG Artists.
+It is made for TDs and Scripters involved in Production Tracking, Asset Management, Workflow and Pipelines used by Production Managers and CG Artists.
 
+Main Features
+-------------
+
+* Fast and Easy Project modeling.
+* No desision made for you, your pipe = your rules !
+* Based on 20+ years of `experience <credits.html>`_ in the field.
+* Generative end-user GUI: zero code *needed*.
+* Modular and Extendable pure-python architecture.
+* Python 2.7+ and 3.6+ compatible.
+* Embeddable in PyQt5, PyQt4 and PySide based applications.
+* Tested under Windows and Linux.
+* There's an example project so you can start experimenting in less than 5 minutes !
 
 Status
 ------

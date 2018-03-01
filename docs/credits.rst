@@ -29,7 +29,7 @@ hundreds of commercial spots and commercial series, as well as on VFX and Full C
 We have a deep faith in the open source philosophy and we wish every CG Talent could focus on the beauty of 
 their work (may it be cost tracking, pixel enhancement, or code magnificence) instead of struggling 
 with the machine.
-The Kabaret Framework is our contributions to make this dream get real.
+**Kabaret** is our contributions to make this dream get real.
 
 We hope you'll join us in this adventure.
 
