@@ -14,7 +14,7 @@ Some variables must be define in your environment:
 	- KBR_PYTHON_3 	: path the to the python 3.6+ to use.
 		It must have all dependencies installed
 		+ one of the Qt wrappers (PyQt4, PyQt5, PySide, PySide2)
-		+ sphinx and sphinx-autobuild if you want to edit the doc
+		+ sphinx, sphinx-autobuild and sphinx_rtd_theme if you want to edit/build the doc
 		+ setuptools if you want to package
 		+ setuptools if you want to upload to pypi (you need PyPI access for that...)
 
