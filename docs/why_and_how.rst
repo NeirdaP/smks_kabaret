@@ -58,9 +58,11 @@ We also wanted to provide:
 	can't evolve, and it should not require downtimes or migrations to do so.
 	
 	* **The end of GUI development**
-	It can costs more than the implementation of the actual automation job.
+	It can costs more than the implementation of the actual pipeline features.
 	We need automatic default GUI, with configurable behavior.
-	
+	Of course you can extend or event replace the default,
+	but you'll get a pretty good GUI out of the box.
+
 	* **Problem isolation, Reusability of solutions**
 	Two projects are not the same, but they surely share a lot:
 	Naming conventions, version control, long running tasks dispatching, etc...
@@ -72,3 +74,28 @@ We also wanted to provide:
 	Let's deal with that later by adding blocks :D
 
 Doesn't it whet your appetite ? :D
+
+
+What Kabaret is not ?
+=====================
+
+Kabaret is not a Pipeline software, nor a exhaustive Pipeline solution.
+It is a Framework and it delivers only generique features that may or may not be used by someone to build his very own solution.
+
+That being said, there are a number of generique features that are not available in Kabaret.
+The reason is that we want to keep it to the bare minimum so that code quality prevails over feature quantity.
+It does not mean that we won't provide thoses, on the contrary. We focused on delivering an extensible architecture so that whatever would be the scope of a missing feature, one can implement it without modifying Kabaret's code, and package the result to share it with the community.
+
+
+Here are some examples of what we will provide as 'extensions' packages:
+	
+	* A Script view, with python syntax hilighting and code completion. 
+	* A collection of Flow Objects to handle planning informations along with a Gantt view to visualize and edit them.
+	* Others collections of Flow Objects like BPM Workflow, Shotgun sync, mail automations, etc...
+	* An Actor to manage subprocesses spawned by the flow.
+	* An Actor to manage users, teams and their preferences.
+	* Some Actors as alternative key-value stores.
+
+You can look for extensions on the `Python Package Index <https://pypi.org/search/?q=kabaret>`_ or discuss with the comunities on the `studio forum <http://groups.google.com/group/kabaret-studio>`_ and the `development forum <http://groups.google.com/group/kabaret-dev>`_
+
+We encourage you to share your extensions there too :)

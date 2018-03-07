@@ -56,6 +56,7 @@ Quick Tour
    gui_quick_tour.rst
    flow_quick_tour.rst
    extending_quick_tour.rst
+   featured_extensions.rst
 
 Tutorials
 =========

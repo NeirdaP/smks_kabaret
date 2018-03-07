@@ -41,12 +41,12 @@ Many ideas in Kabaret come from the outstanding people we had the chance to meet
 
 Most notably:
 
-	* Etienne Chex Pecheux, on the dataflow and automation.
-	* Albert Lobo Bonnefous, on the overall CG world. 
-	* Pierrick Ick Brault, on pipeline and asset exploitation.
-	* Thierry Mamouth Lauthelier, for ignition.
+	* Etienne 'Chex' Pecheux, on the dataflow and automation.
+	* Albert 'Lobo' Bonnefous, on the overall CG world. 
+	* Pierrick 'Ick' Brault, on pipeline and asset exploitation.
+	* Thierry 'Mamouth' Lauthelier, for ignition.
 	* Alexis Casas, for understanding and support.
-	* Nicolas Nikko Brack, for endless higher expectations :)
+	* Nicolas 'Nikko' Brack, for endless higher expectations :)
 	
 ============
 Contributors
