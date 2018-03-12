@@ -46,6 +46,7 @@ Representing both in a single graph is the idea that led to **Kabaret**.
 But there's more !
 
 We also wanted to provide:
+
 	* **A framework, not a Solution**
 	Every need is different and every project should not deal with decisions made for another project or studio.
 	Any choice you did not make yourself is not the better one.
@@ -72,6 +73,7 @@ We also wanted to provide:
 	* **Modular and Extendable**
 	There will always be more.
 	Let's deal with that later by adding blocks :D
+
 
 Doesn't it whet your appetite ? :D
 
