@@ -529,7 +529,7 @@ class Shots(Map):
 
 class Film(Object):
 
-    shots = Child(Shots)
+    shots = Child(Shots).editor(None, default_height=500)
 
 
 class CreateFilmAction(Action):

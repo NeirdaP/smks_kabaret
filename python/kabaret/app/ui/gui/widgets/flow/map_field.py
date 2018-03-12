@@ -339,6 +339,11 @@ class MapField(FlowField):
         fle = MapFieldFilterLineEdit(w, self._map_tree)
         top_lo.addWidget(fle)
 
+        editor_options = self.ui_config.get('editor_options', {})
+        default_height = editor_options.get('default_height')
+        if default_height:
+            w.setFixedHeight(default_height)
+
         tree.setItemWidget(self, 1, w)
         self.update_content()
 
