@@ -7,7 +7,6 @@ from ...session import KabaretSession
 from qtpy import QtCore, QtWidgets
 from .widgets.main_window import MainWindowManager
 from .widgets.flow.flow_view import FlowView
-from .widgets.script_view import ScriptView
 
 
 class KabaretStandaloneGUISession(KabaretSession):
@@ -38,9 +37,6 @@ class KabaretStandaloneGUISession(KabaretSession):
         '''
         type_name = self.main_window_manager.register_view_type(FlowView)
         self.main_window_manager.add_view(type_name)
-
-        type_name = self.main_window_manager.register_view_type(ScriptView)
-        self.main_window_manager.add_view(type_name, visible=False)
 
     def _on_cluster_connected(self):
         '''
