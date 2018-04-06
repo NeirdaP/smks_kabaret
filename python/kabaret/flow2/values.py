@@ -362,6 +362,7 @@ class ComputedValue(Value):
         self._value = value
         if self._cached:
             self._dirty = False
+        self.notify()
 
 
 class ChoiceValue(Value):

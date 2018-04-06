@@ -275,6 +275,7 @@ class Computed(Param):
 
     def _create_object(self, parent):
         value = self.related_type(parent, self.name)
+        value.set_watched(self._watched)
         value.set_cached(self._cached)
         value.set_store_value(self._store_value)
         return value
