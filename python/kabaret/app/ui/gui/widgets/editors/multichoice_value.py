@@ -5,9 +5,10 @@ from .interface import Editor_Interface
 
 from qtpy import QtWidgets, QtGui, QtCore
 
+from ..event_filters import IgnoreMouseButton
 
 
-class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
+class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
     '''
     This editor lets you choose several items in a choice list.
 
@@ -39,11 +40,26 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
 
     def __init__(self, parent, options):
         super(MultiChoiceValueEditor, self).__init__(parent)
+
+        self._list = QtWidgets.QListWidget(self)
+        # UGLY BUT SEE #FUCKLAYOUT
+        parent.setMinimumHeight(32)
+        parent.setMaximumHeight(32)
+
+        lo = QtWidgets.QHBoxLayout()
+        lo.setContentsMargins(0,0,0,0)
+        self.setLayout(lo)
+
+        lo.addWidget(self._list)
+
+        self._list.viewport().installEventFilter(IgnoreMouseButton(self))
+        self._list.installEventFilter(IgnoreMouseButton(self))
         self.apply_options(options)
 
         self._editable = True
         self._sorted = False
         self._current_value = []
+
 
     def needs_choices(self):
         '''
@@ -71,9 +87,9 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         self.set_editable(self._editable)
 
         if self._editable:
-            self.setSelectionMode(self.ExtendedSelection)
-            self.itemActivated.connect(self._on_item_activate)
-            self.itemChanged.connect(self._on_item_changed)
+            self._list.setSelectionMode(self._list.ExtendedSelection)
+            self._list.itemActivated.connect(self._on_item_activate)
+            self._list.itemChanged.connect(self._on_item_changed)
 
         tooltip = options.get('tooltip')
         if tooltip:
@@ -84,12 +100,12 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.
         '''
-        self.blockSignals(True)
+        self._list.blockSignals(True)
         # this is because needs_choices() returns True
         value, choices = self.fetch_value()
         self._current_value = value     # avoid copy
 
-        self.clear()
+        self._list.clear()
         try:
             remaining = set(self._current_value)
         except TypeError as err:
@@ -101,7 +117,7 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
                 label = ''
             else:
                 label = str(choice)
-            item = QtWidgets.QListWidgetItem(label, self)
+            item = QtWidgets.QListWidgetItem(label, self._list)
             item._choice = choice
 
             if not self._editable:
@@ -126,7 +142,7 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
                 label = ''
             else:
                 label = str(choice)
-            item = QtWidgets.QListWidgetItem(label, self)
+            item = QtWidgets.QListWidgetItem(label, self._list)
             item._choice = choice
 
             if not self._editable:
@@ -141,14 +157,13 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         if self._sorted:
             self._list.sortItems()
 
-        hint = self.sizeHintForColumn(0) + self.sizeHintForRow(0)
-        self.setMinimumWidth(hint)
-        self.setMaximumWidth(hint)
-        hint = self.sizeHintForRow(0) * (len(choices) + 1)
-        self.setMinimumHeight(hint)
-        self.setMaximumHeight(hint)
+        # This is ugly but #FUCKLAYOUT
+        # I spent way to much time trying to fix this correctly. I'll let the user resize with MMB... :/
+        parent = self.parentWidget()
+        hint = self._list.sizeHintForRow(0) * (self._list.count() + 1)
+        parent.setMinimumHeight(hint)
 
-        self.blockSignals(False)
+        self._list.blockSignals(False)
         self._on_updated()
 
     def _on_item_activate(self, item):
@@ -181,9 +196,9 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         needs to be applied.
         '''
         # This will not happend, the changes are directly applied.
-        self.setProperty('edited', True)
-        self.setProperty('applying', False)
-        self.style().polish(self)
+        self._list.setProperty('edited', True)
+        self._list.setProperty('applying', False)
+        self._list.style().polish(self)
 
     def _show_applied(self):
         '''
@@ -194,22 +209,22 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         If you are using the Editor without this kind of round trip,
         you can call update here.
         '''
-        self.setProperty('applying', True)
+        self._list.setProperty('applying', True)
 
     def _show_clean(self):
         '''
         Must be implemented to show that the displayed value is 
         up to date.
         '''
-        self.setProperty('edited', False)
-        self.setProperty('applying', False)
-        self.style().polish(self)
+        self._list.setProperty('edited', False)
+        self._list.setProperty('applying', False)
+        self._list.style().polish(self)
 
     def _show_error(self, error_message):
         '''
         Must be implemented to show that the given error occured.
         '''
-        self.setProperty('error', True)
-        self.style().polish(self)
+        self._list.setProperty('error', True)
+        self._list.style().polish(self)
         msg = '/!\\ ERROR: ' + error_message
-        self.setToolTip(self.toolTip() + '\n' + msg)
+        self._list.setToolTip(self.toolTip() + '\n' + msg)
