@@ -1,5 +1,5 @@
 ===================
-Featured Extendions
+Featured Extensions
 ===================
 
 **Kabaret** delivers an extensible architecture so that whatever is the scope of a missing feature, one can implement it without modifying Kabaret's code, and package the result to share it with the community.
