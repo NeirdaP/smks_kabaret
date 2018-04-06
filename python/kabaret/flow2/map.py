@@ -304,6 +304,27 @@ class Map(DynamicMap):
         # So we let the user decide if he needs it:
         # self.touch()
 
+    def _get_mapped_item_type(self, mapped_name):
+        '''
+        Returns the type of the given mapped item.
+        NB: The GUI assumes that the returned type is a subclass
+        of mapped_type().
+
+        '''
+        object_qualified_type_name = self._mapped_types.get_key(mapped_name)
+        try:
+            object_type = self._mng.qualified_type_name_to_type(
+                object_qualified_type_name
+            )
+        except ImportError:
+            mapped_type = self.mapped_type()
+            print(
+                'WARNING: unable to access type %r. Downgrading to map default type %r' % (
+                    object_qualified_type_name, mapped_type
+                )
+            )
+            object_type = mapped_type
+        return object_type
 
 class OLD_HASH_Map(Object):
 
