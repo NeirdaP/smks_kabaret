@@ -62,13 +62,16 @@ class ObjectField(FlowField):
         actions_menu.load_actions(self.oid)
         tree.setFirstItemColumnSpanned(self, False)
 
-        summary = ObjectSummary(self.session, w)
-        summary.load_summary(self.oid)
-        w.layout().addWidget(summary)
+        self._summary = ObjectSummary(self.session, w)
+        self._summary.load_summary(self.oid)
+        w.layout().addWidget(self._summary)
 
         w.layout().addStretch(100)
 
         tree.setItemWidget(self, 1, w)
+
+    def update_content(self):
+        self._summary.load_summary(self.oid)
 
 
 class ImageSequenceViewer(QtWidgets.QLabel):
@@ -755,14 +758,14 @@ class ActionButtonsField(FlowField):
 
 class GroupField(FlowField):
 
-    _DEFAULT_EXPANDED_STATE = True
+    _DEFAULT_EXPANDED_STATE = False
 
     def __init__(self, parent, label):
         super(GroupField, self).__init__(
             parent, session=None, oid=label, ui_config={})
 
     def _pref_id(self):
-        '''Overriden to omit hierachy'''
+        '''Overrides FromField._pref_id to omit hierachy (used by auto_expand())''' 
         return 'Group:' + self._label
 
     def activated(self, col):
