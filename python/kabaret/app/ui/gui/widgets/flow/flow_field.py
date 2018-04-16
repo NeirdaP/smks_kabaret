@@ -274,7 +274,6 @@ class ObjectSummary(QtWidgets.QWidget):
         self._tb.setIcon(icon)
         self._tb.show()
 
-
 class FlowField(FormField):
 
     def __init__(self, parent, session, oid, ui_config=None):
@@ -347,4 +346,4 @@ class FlowField(FormField):
         return False
 
     def update_content(self):
-        raise NotImplementedError()
+        raise NotImplementedError(self.__class__.__name__)
