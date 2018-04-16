@@ -16,6 +16,9 @@ class KabaretStandaloneGUISession(KabaretSession):
         self.main_window_manager = None
         self.tick_every_ms = tick_every_ms
 
+    def is_gui(self):
+        return True
+        
     def start(self):
         app = QtWidgets.QApplication(sys.argv)
         self.main_window_manager = MainWindowManager.create_window(self)

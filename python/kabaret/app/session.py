@@ -55,6 +55,9 @@ class KabaretSession(object):
         self._cluster_actor = Cluster(self)     # this one is mandatory.
         self._create_actors()
 
+    def is_gui(self):
+        return False
+
     def add_ticked(self, callable):
         '''
         Register a callable with no args to be called periodically.
