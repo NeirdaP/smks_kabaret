@@ -245,7 +245,7 @@ class Set_Value(Cmd):
     def _execute(self):
         o = self.actor().get_object(self.oid)
         return o.set(self.value)
-
+        
 
 @FlowCmds.cmd
 class Get_Summary(Cmd):

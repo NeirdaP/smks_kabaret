@@ -496,7 +496,7 @@ class Add10ShotsAction(Action):
 
     def run(self, button):
         start = len(self._shots) + 1
-        for i in range(10):
+        for i in range(100):
             self._shots.add('P%03i' % (i + start))
 
         self._shots.touch()
