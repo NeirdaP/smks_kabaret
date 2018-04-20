@@ -185,13 +185,12 @@ class DynamicMap(Object):
         '''
         Returns the item mapped under 'name', instanciating it if not yet done.
         '''
-        if 1:  # FIXME: WTF IS THIS ???
-            try:
-                return self._mng.get_existing_child(name)
-            except MissingChildError:
-                # This child does not exists yet
-                # We will need to create and store it (if it is a registered mapped name)
-                pass
+        try:
+            return self._mng.get_existing_child(name)
+        except MissingChildError:
+            # This child does not exists yet
+            # We will need to create and store it (if it is a registered mapped name)
+            pass
 
         if not self.has_mapped_name(name):
             # FIXME: Shouldn't this raise an Exception from flow2.exceptions instead of ValueError ???
