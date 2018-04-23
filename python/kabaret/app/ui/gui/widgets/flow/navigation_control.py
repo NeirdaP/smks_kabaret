@@ -148,25 +148,9 @@ class NavigationOIDControls(QtWidgets.QWidget):
     def update(self):
         self._flow_lo.clear()
 
-        oid = self._navigator.current_oid()
-        root_oid = self._navigator.root_oid()
-        oid_prefix = ''
-        if root_oid and '/' in root_oid:
-            root_parent, root_name = root_oid.rsplit('/', 1)
-            if oid.startswith(root_parent):
-                oid = oid[len(root_parent):]
-                oid_prefix = root_parent + '/'
-
-        names = oid.split('/')
-        coid = ['']
-        while names:
-            name = names.pop(0)
-            if not name:
-                continue
-            coid.append(name)
-            goto_oid = oid_prefix + ('/'.join(coid))
-
-            tb = NavigationButton(name, goto_oid, self)
+        label_to_oid = self._navigator.split_current_oid()
+        for label, goto_oid in label_to_oid:
+            tb = NavigationButton(label, goto_oid, self)
             self._flow_lo.addWidget(tb)
 
     def _goto(self, oid):
@@ -190,7 +174,7 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         self.prev_bt.setProperty('no_border', True)
         self.prev_bt.setText('<')
         self.prev_bt.setIcon(resources.get_icon(
-            ('icons.gui', 'chevron-sign-left'), 
+            ('icons.gui', 'chevron-sign-left'),
             disabled_ref=('icons.gui', 'chevron-sign-left-disabled')
         ))
         self.prev_bt.clicked.connect(self._on_prev_bt)
@@ -199,7 +183,7 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         self.up_bt.setProperty('no_border', True)
         self.up_bt.setText('/\\')
         self.up_bt.setIcon(resources.get_icon(
-            ('icons.gui', 'chevron-sign-up'), 
+            ('icons.gui', 'chevron-sign-up'),
             disabled_ref=('icons.gui', 'chevron-sign-up-disabled')
         ))
         self.up_bt.clicked.connect(self._on_up_bt)
@@ -208,7 +192,7 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         self.next_bt.setProperty('no_border', True)
         self.next_bt.setText('>')
         self.next_bt.setIcon(resources.get_icon(
-            ('icons.gui', 'chevron-sign-to-right'), 
+            ('icons.gui', 'chevron-sign-to-right'),
             disabled_ref=('icons.gui', 'chevron-sign-to-right-disabled')
         ))
         self.next_bt.clicked.connect(self._on_next_bt)

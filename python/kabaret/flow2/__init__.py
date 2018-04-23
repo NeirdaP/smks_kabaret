@@ -82,3 +82,4 @@ from .action import (
     ChoiceValueSetAction, ChoiceValueSelectAction,
 )
 from .map import DynamicMap, Map
+MAP_TYPES = (DynamicMap, Map)

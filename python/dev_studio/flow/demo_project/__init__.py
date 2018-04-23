@@ -20,9 +20,20 @@ class ExploreAction(Action):
     ICON = 'explorer'
 
 
+class TextEditActionOptions(Object):
+
+    those = Param()
+    are = Param()
+    grouped = Param()
+    action = Param()
+    params = Param()
+
+
 class TextEditAction(Action):
 
     ICON = 'notepad'
+
+    options = Child(TextEditActionOptions)
 
 
 class MayaEditAction(Action):
@@ -354,7 +365,7 @@ class ShotTask(ShotObject):
 
     publish = Child(PublishAction).ui(group='cvs')
 
-    open = Child(TextEditAction).ui(group='work')
+    edit = Child(TextEditAction).ui(group='work')
     initialize = Child(InitAction).ui(group='work')
 
     open = Child(MayaEditAction).ui(group='work')

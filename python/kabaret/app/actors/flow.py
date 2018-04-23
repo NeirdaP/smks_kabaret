@@ -40,6 +40,47 @@ class Resolve_Path(Cmd):
 
 
 @FlowCmds.cmd
+class Split_Oid(Cmd):
+    '''
+    Returns a 2D list of [label, oid] with all objects
+    from up_to_oid to to oid.
+
+    If up_to_oid is None, the oid root is used.
+
+    If skip_maps is True, the oid of parent Map Object
+    will be skiped and the label of their mapped_item will
+    show the map name.
+
+    '''
+
+    def _decode(self, oid, skip_maps=True, up_to_oid=None):
+        self.oid = oid
+        self.skip_maps = skip_maps
+        self.up_to_oid = up_to_oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        root = o.root()
+        if self.up_to_oid is None:
+            up_to = root
+        else:
+            up_to = self.actor().get_object(self.up_to_oid)
+
+        splited = []
+        while o not in (up_to, root):
+            # skip only if not the first item:
+            if splited and self.skip_maps and isinstance(o, flow.MAP_TYPES):
+                    mapped_item_name = splited[-1][0]
+                    splited[-1][0] = o.name() + ':' + mapped_item_name
+            else:
+                splited.append([o.name(), o.oid()])
+            o = o._mng.parent
+
+        splited.reverse()
+        return splited
+
+
+@FlowCmds.cmd
 class LS(Cmd):
     '''
     Return two lists:
@@ -72,7 +113,7 @@ class LS(Cmd):
 
         if relation.related_type is not None:
             is_action = issubclass(relation.related_type, flow.Action)
-            is_map = issubclass(relation.related_type, (flow.DynamicMap, flow.Map))
+            is_map = issubclass(relation.related_type, flow.MAP_TYPES)
 
         if is_action and not relation.related_type.SHOW_IN_PARENT_DETAILS:
             return None
@@ -86,7 +127,7 @@ class LS(Cmd):
         )
 
     def _get_mapped_names(self, o):
-        if not isinstance(o, flow.Map):
+        if not isinstance(o, flow.MAP_TYPES):
             return []
         return o.mapped_names()
 
@@ -114,7 +155,8 @@ class Is_Map(Cmd):
 
     def _execute(self):
         o = self.actor().get_object(self.oid)
-        return isinstance(o, (flow.DynamicMap, flow.Map))
+        return isinstance(o, flow.MAP_TYPES)
+
 
 @FlowCmds.cmd
 class Get_Mapped_Oids(Cmd):
@@ -245,7 +287,7 @@ class Set_Value(Cmd):
     def _execute(self):
         o = self.actor().get_object(self.oid)
         return o.set(self.value)
-        
+
 
 @FlowCmds.cmd
 class Get_Summary(Cmd):
@@ -260,6 +302,7 @@ class Get_Summary(Cmd):
         o = self.actor().get_object(self.oid)
         return o.summary()
 
+
 @FlowCmds.cmd
 class Get_Thumbnail_Info(Cmd):
     '''
@@ -267,7 +310,7 @@ class Get_Thumbnail_Info(Cmd):
     A thumbnail may be:
         A sequence of image:
             is_sequence == True
-            label   -> optional string label to display 
+            label   -> optional string label to display
             first   -> int first frame of the sequence
             last    -> int last frame of the sequence
             path    -> string path of the sequence with a formater for the frame:
@@ -284,8 +327,8 @@ class Get_Thumbnail_Info(Cmd):
             is_resource == True
             folder  -> string name of the resource folder
             name    -> sting name of the resource file
-    
-    If the object does not have thumbnail representation, it defaults to the object's ICON. 
+
+    If the object does not have thumbnail representation, it defaults to the object's ICON.
     '''
 
     def _decode(self, oid):
@@ -336,16 +379,21 @@ class Get_Thumbnail_Info(Cmd):
 @FlowCmds.cmd
 class Get_Parent_Oid(Cmd):
 
-    def _decode(self, oid):
+    def _decode(self, oid, skip_maps=True):
         self.oid = oid
+        self.skip_maps = skip_maps
 
     def _execute(self):
         o = self.actor().get_object(self.oid)
         parent = o._mng.parent
+        while self.skip_maps and isinstance(parent, flow.MAP_TYPES):
+            parent = parent._mng.parent
+
         if parent:
             oid = parent.oid()
             if oid:
                 return oid
+                
         return self.actor().home_root().Home.oid()
 
 
@@ -815,7 +863,7 @@ class Get_Navigable_Oids(Cmd):
         parent = object._mng.parent
 
         parent_oid = parent.oid()
-        if isinstance(parent, flow.Map):
+        if isinstance(parent, flow.MAP_TYPES):
             ret = [
                 (
                     ''.join((n, subs)),
@@ -839,7 +887,7 @@ class Get_Navigable_Oids(Cmd):
 
         object_name = object.name()
         oid = object.oid()
-        if isinstance(object, flow.Map):
+        if isinstance(object, flow.MAP_TYPES):
             ret.extend(
                 [(object_name + '/' + n, get_related_oid(oid, n))
                  for n in object.mapped_names()]

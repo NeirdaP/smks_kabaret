@@ -111,7 +111,8 @@ class Navigator(object):
         self.goto_parent_of(self._current_oid, new_view)
 
     def goto_parent_of(self, oid, new_view=False):
-        parent_oid = self.session.cmds.Flow.get_parent_oid(oid)
+        skip_maps = True
+        parent_oid = self.session.cmds.Flow.get_parent_oid(oid, skip_maps)
         self.goto(parent_oid, new_view)
 
     def goto_related(self, relation_name, resolve_ref=True, new_view=False):
@@ -122,6 +123,13 @@ class Navigator(object):
 
     def goto_root(self):
         self.goto(self.root_oid())
+
+    def split_current_oid(self):
+        skip_maps = True
+        label_to_oid = self.session.cmds.Flow.split_oid(
+            self._current_oid, skip_maps, self._root_oid
+        )
+        return label_to_oid
 
     def get_navigable_oids(self, oid, send_to):
         return self.session.cmds.Flow.get_navigable_oids(oid)
