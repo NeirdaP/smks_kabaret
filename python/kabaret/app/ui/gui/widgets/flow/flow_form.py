@@ -70,6 +70,8 @@ class ObjectField(FlowField):
 
         tree.setItemWidget(self, 1, w)
 
+        self.show_may_have_children()
+        
     def update_content(self):
         self._summary.load_summary(self.oid)
 

@@ -1,6 +1,6 @@
 
 
-from qtpy import QtWidgets, QtGui, QtCore
+from qtpy import QtWidgets, QtCore
 
 
 class FormField(QtWidgets.QTreeWidgetItem):
@@ -10,6 +10,7 @@ class FormField(QtWidgets.QTreeWidgetItem):
 
     def __init__(self, parent):
         super(FormField, self).__init__(parent)
+        self._preload_child = None
         self._children_built = False
         # self.setFlags(QtCore.Qt.NoItemFlags)
         self.build()
@@ -35,6 +36,8 @@ class FormField(QtWidgets.QTreeWidgetItem):
         self.setExpanded(expanded)
 
     def setExpanded(self, b):
+        if b:
+            self._clear_preload_child()
         super(FormField, self).setExpanded(b)
         self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = b
 
@@ -43,6 +46,13 @@ class FormField(QtWidgets.QTreeWidgetItem):
 
     def activated(self, col):
         pass
+
+    def expanded(self):
+        self.ensure_children_built()
+        self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = True
+
+    def collapsed(self):
+        self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = False
 
     def update_height(self, w):
         size = w.size().boundedTo(QtCore.QSize(32, 32))
@@ -62,6 +72,21 @@ class FormField(QtWidgets.QTreeWidgetItem):
     def build(self):
         raise NotImplementedError()
 
+    def show_may_have_children(self):
+        if self._children_built:
+            return
+        if self._preload_child is None:
+            self._preload_child = QtWidgets.QTreeWidgetItem(
+                self, ['_PRELOAD_CHILD_']
+            )
+
+    def _clear_preload_child(self):
+        if self._preload_child is not None:
+            index = self.indexOfChild(self._preload_child)
+            c = self.takeChild(index)
+            del c
+            self._preload_child = None
+
     def delete_all_children(self):
         while self.childCount():
             c = self.takeChild(0)
@@ -73,8 +98,9 @@ class FormField(QtWidgets.QTreeWidgetItem):
 
     def ensure_children_built(self):
         if not self._children_built:
-            self._children_built = True
+            self._clear_preload_child()
             self.build_children()
+            self._children_built = True
 
 
 class FormTree(QtWidgets.QTreeWidget):
@@ -89,6 +115,8 @@ class FormTree(QtWidgets.QTreeWidget):
 
         self.itemClicked.connect(self._on_clicked)
         self.itemActivated.connect(self._on_activated)
+        self.itemExpanded.connect(self._on_expanded)
+        self.itemCollapsed.connect(self._on_collapsed)
 
         self.setVerticalScrollMode(self.ScrollPerPixel)
         self.setAutoScroll(False)
@@ -97,8 +125,6 @@ class FormTree(QtWidgets.QTreeWidget):
         h.setStretchLastSection(True)
         h.setSectionResizeMode(0, self.header().ResizeToContents)
         h.hide()
-
-        #self.setIndentation(self.indentation() * 2)
 
         self.setStyleSheet(
             '''
@@ -136,6 +162,12 @@ QTreeView[form_tree="true"]::branch {
 
     def _on_activated(self, item, col):
         item.activated(col)
+
+    def _on_expanded(self, item):
+        item.expanded()
+
+    def _on_collapsed(self, item):
+        item.collapsed()
 
     def keyPressEvent(self, event):
         '''
