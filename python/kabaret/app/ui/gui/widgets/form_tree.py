@@ -1,7 +1,5 @@
-
-
 from qtpy import QtWidgets, QtCore
-
+import kabaret.app.resources
 
 class FormField(QtWidgets.QTreeWidgetItem):
 
@@ -149,11 +147,18 @@ QTreeView[form_tree="true"]::item:hover {
     color: palette(highlight);
     border: none;
 }
-/*
-QTreeView[form_tree="true"]::branch {
-    background: palette(midlight);
+
+QTreeView::branch:has-children:!has-siblings:closed,
+QTreeView::branch:closed:has-children:has-siblings {
+        border-image: none;
+        image: url('''+kabaret.app.resources.get('icons.flow','collapsed').replace('\\','/')+''');
 }
-*/
+
+QTreeView::branch:open:has-children:!has-siblings,
+QTreeView::branch:open:has-children:has-siblings  {
+        border-image: none;
+        image: url('''+kabaret.app.resources.get('icons.flow','expanded').replace('\\','/')+''');
+}
 '''
         )
 

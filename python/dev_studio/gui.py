@@ -3,8 +3,8 @@ import sys
 
 from kabaret.app.ui import gui
 
-from .icons import gui as _ # register our icons.gui resourses
-from .icons import flow as _  # register our icons.flow resourses
+from dev_studio.icons import gui as _ # register our icons.gui resourses
+from dev_studio.icons import flow as _  # register our icons.flow resourses
 
 
 from kabaret.app.ui.gui.styles import Style

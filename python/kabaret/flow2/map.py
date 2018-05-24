@@ -105,6 +105,7 @@ class DynamicMap(Object):
 
         '''
         # TODO: implement another method for 'thumbnail' view
+        # TODO: sort rows
         page_num = self.current_page_num()
         page_size = self.page_size()
         rows = []
