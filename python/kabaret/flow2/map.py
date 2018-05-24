@@ -177,7 +177,17 @@ class DynamicMap(Object):
         Creates and return a new child object of the given type.
         '''
         object = object_type(self, name)
+        self._configure_child(object)
         return object
+
+    def _configure_child(self, child):
+        '''
+        This can be used by subclass to modify mapped items right
+        after their instanciation (by _create_child())
+        
+        Default is to do nothing.
+        ''' 
+        pass
 
     def __getitem__(self, name):
         return self.get_mapped(name)
