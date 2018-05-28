@@ -274,6 +274,7 @@ class ObjectSummary(QtWidgets.QWidget):
         self._tb.setIcon(icon)
         self._tb.show()
 
+
 class FlowField(FormField):
 
     def __init__(self, parent, session, oid, ui_config=None):
@@ -340,9 +341,15 @@ class FlowField(FormField):
             # print('  Child OTE', self.oid)
             for i in range(self.childCount()):
                 c = self.child(i)
-                handled = c.on_touch_event(oid)
-                if handled:
-                    return True
+                try:
+                    c.on_touch_event
+                except AttributeError:
+                    # This occurs over "_PRELOAD_CHILD_" :/ (who said ugly? :p)
+                    pass
+                else:
+                    handled = c.on_touch_event(oid)
+                    if handled:
+                        return True
         return False
 
     def update_content(self):

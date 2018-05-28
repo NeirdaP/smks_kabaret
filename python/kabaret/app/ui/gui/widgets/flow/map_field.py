@@ -58,7 +58,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
                     self.setIcon(i, QtGui.QIcon())
                 else:
                     self.setIcon(i, icon)
-            self.setText(i, row.get(col, '!'))
+            self.setText(i, str(row.get(col, '!')))
 
 
 class MapFieldTree(QtWidgets.QTreeWidget):
