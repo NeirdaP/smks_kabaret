@@ -24,7 +24,8 @@ class Connect(Cmd):
 
     def _execute(self):
         actor = self.actor()
-        actor.log('Connecting to %s port:%r, index:%r'%(self.host, self.port, self.db_index))
+        actor.log('Connecting to %s port:%r, index:%r' %
+                  (self.host, self.port, self.db_index))
 
         actor.host = self.host
         actor.port = self.port
@@ -36,7 +37,7 @@ class Connect(Cmd):
             KABARET_HOST=self.host,
             KABARET_PORT=self.port,
             KABARET_CLUSTER_NAME=self.cluster_name,
-            KABARET_DB=repr(self.db_index),
+            KABARET_DB=self.db_index,
             KABARET_PASS=self.password or '',
         ))
 
@@ -49,11 +50,13 @@ class Connect(Cmd):
             self.cluster_name
         )
 
+
 @ClusterCmds.cmd
 class Connect_From_Env(Cmd):
     '''
     Will connect using the env var values.
     '''
+
     def _decode(self):
         pass
 
@@ -64,12 +67,14 @@ class Connect_From_Env(Cmd):
             host = os.environ['KABARET_HOST']
             port = os.environ['KABARET_PORT']
             cluster_name = os.environ['KABARET_CLUSTER_NAME']
-            db_index = int(os.environ['KABARET_DB'])
-            password  = os.environ.get('KABARET_PASS', None) or None
+            db_index = os.environ['KABARET_DB']
+            password = os.environ.get('KABARET_PASS', None) or None
         except (KeyError, ValueError) as err:
-            raise Exception('Could not auto_connect the session (env value error): %s'%(err,))
+            raise Exception(
+                'Could not auto_connect the session (env value error): %s' % (err,))
         else:
-            actor.log(' => Env Connection: %s port:%r, index:%r'%(host, port, db_index))
+            actor.log(' => Env Connection: %s port:%r, index:%r' %
+                      (host, port, db_index))
 
         actor.host = host
         actor.port = port
@@ -94,7 +99,8 @@ class Get_Connection_Info(Cmd):
 
     def _execute(self):
         return self.actor().get_connection_info()
-        
+
+
 @ClusterCmds.cmd
 class Disconnect(Cmd):
 

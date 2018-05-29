@@ -43,7 +43,7 @@ class KabaretSession(object):
             '-C', '--cluster', default='DEFAULT_CLUSTER', dest='cluster_name', help='Cluster Name'
         )
         parser.add_argument(
-            '-D', '--db', default=1, dest='db', help='Database Index'
+            '-D', '--db', default='1', dest='db', help='Database Index'
         )
         parser.add_argument(
             '-p', '--password', default=None, dest='password', help='Database Password'
