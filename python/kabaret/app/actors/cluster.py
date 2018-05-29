@@ -2,37 +2,87 @@ from __future__ import print_function
 
 import six
 import redis
-
+import os
 
 from .._actor import Actor, Cmd, Cmds
 
 
 class ClusterCmds(Cmds):
+
     pass
-    # connect = GetCmd(ConnectCmd)
-    # disconnect = GetCmd(DisconnectCmd)
 
 
 @ClusterCmds.cmd
 class Connect(Cmd):
 
-    def _decode(self, host, port, cluster_name):
-        self.ADMIN_DB_INDEX = 3  # should it be an arg ?
+    def _decode(self, host, port, cluster_name, db_index, password=None):
         self.host = host
         self.port = port
         self.cluster_name = cluster_name
+        self.db_index = db_index
+        self.password = password
 
     def _execute(self):
         actor = self.actor()
-        actor.log('Connecting to', self.host, self.port)
+        actor.log('Connecting to %s port:%r, index:%r'%(self.host, self.port, self.db_index))
 
         actor.host = self.host
         actor.port = self.port
+        actor.db_index = self.db_index
+        actor.password = self.password
+
+        # We add those to environment so that subprocesses' session can use connect_from_env():
+        os.environ.update(dict(
+            KABARET_HOST=self.host,
+            KABARET_PORT=self.port,
+            KABARET_CLUSTER_NAME=self.cluster_name,
+            KABARET_DB=repr(self.db_index),
+            KABARET_PASS=self.password or '',
+        ))
 
         # NOTE: decode_responses is needed with python 3 who wont accept bytes as string.
         actor.set_db(
-            redis.StrictRedis(self.host, self.port, self.ADMIN_DB_INDEX, decode_responses=True),
+            redis.StrictRedis(
+                self.host, self.port, self.db_index, self.password,
+                decode_responses=True,
+            ),
             self.cluster_name
+        )
+
+@ClusterCmds.cmd
+class Connect_From_Env(Cmd):
+    '''
+    Will connect using the env var values.
+    '''
+    def _decode(self):
+        pass
+
+    def _execute(self):
+        actor = self.actor()
+        actor.log('Connecting From Env...')
+        try:
+            host = os.environ['KABARET_HOST']
+            port = os.environ['KABARET_PORT']
+            cluster_name = os.environ['KABARET_CLUSTER_NAME']
+            db_index = int(os.environ['KABARET_DB'])
+            password  = os.environ.get('KABARET_PASS', None) or None
+        except (KeyError, ValueError) as err:
+            raise Exception('Could not auto_connect the session (env value error): %s'%(err,))
+        else:
+            actor.log(' => Env Connection: %s port:%r, index:%r'%(host, port, db_index))
+
+        actor.host = host
+        actor.port = port
+        actor.db_index = db_index
+        actor.password = password
+
+        # NOTE: decode_responses is needed with python 3 who wont accept bytes as string.
+        actor.set_db(
+            redis.StrictRedis(
+                host, port, db_index, password,
+                decode_responses=True,
+            ),
+            cluster_name
         )
 
 
@@ -96,6 +146,8 @@ class Cluster(Actor):
 
         self.host = None
         self.port = None
+        self.db_index = None
+        self.password = None
         self.cluster_name = None
 
         self._pubsubs = []
@@ -104,7 +156,7 @@ class Cluster(Actor):
         '''
         Returns the info used to connect.
         '''
-        return self.host, self.port, self.cluster_name
+        return self.host, self.port, self.cluster_name, self.db_index
 
     def _create_cmds(self):
         return ClusterCmds(self)

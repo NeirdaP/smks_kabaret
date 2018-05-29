@@ -3,8 +3,8 @@ import sys
 
 from kabaret.app.ui import gui
 
-from dev_studio.icons import gui as _ # register our icons.gui resourses
-from dev_studio.icons import flow as _  # register our icons.flow resourses
+from .icons import gui as _  # register our icons.gui resourses
+from .icons import flow as _  # register our icons.flow resourses
 
 
 from kabaret.app.ui.gui.styles import Style
@@ -18,6 +18,7 @@ class MyStyle(Style):
     splitters need some luvin'!)
 
     '''
+
     def __init__(self):
         super(MyStyle, self).__init__('MyStyle')
 
@@ -35,7 +36,7 @@ class MyStyle(Style):
             QtWidgets.QApplication.setPalette(palette)
 
 # Uncomment this to activate MyStyle
-#MyStyle() # install my style (the last installed is set as default)
+# MyStyle() # install my style (the last installed is set as default)
 
 
 class MyStudioGUISession(gui.KabaretStandaloneGUISession):
@@ -45,11 +46,13 @@ class MyStudioGUISession(gui.KabaretStandaloneGUISession):
 
 if __name__ == '__main__':
     argv = sys.argv[1:]  # get ride of first args wich is script filename
-    host, port, cluster_name, session_name = MyStudioGUISession.parse_command_line_args(
-        argv
-    )
+    (
+        session_name,
+        host, port, cluster_name,
+        db_index, password
+    ) = MyStudioGUISession.parse_command_line_args(argv)
     session = MyStudioGUISession(session_name=session_name)
-    session.cmds.Cluster.connect(host, port, cluster_name)
+    session.cmds.Cluster.connect(host, port, cluster_name, db_index, password)
+
     session.start()
     session.close()
- 
