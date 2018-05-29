@@ -18,7 +18,7 @@ Some variables must be define in your environment:
 		+ setuptools if you want to package
 		+ setuptools if you want to upload to pypi (you need PyPI access for that...)
 
-	- KRB_SESSION_FLAGS	: the flags to use. Something like: 
+	- KBR_SESSION_FLAGS	: the flags to use. Something like: 
 		"--host <redis-host> --port <redis-port> --cluster <cluster_name> --session <session_name>
 
 Some are provided by the build_systems defined in kabaret.sublime-project:

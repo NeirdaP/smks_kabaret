@@ -28,6 +28,11 @@ class KabaretSession(object):
         parser = argparse.ArgumentParser(
             description='Kabaret Session Arguments'
         )
+
+        parser.add_argument(
+            '-S', '--session', default=None, dest='session_name', help='Session Name'
+        )
+
         parser.add_argument(
             '-H', '--host', default='localhost', help='Cluster Host address'
         )
@@ -38,11 +43,18 @@ class KabaretSession(object):
             '-C', '--cluster', default='DEFAULT_CLUSTER', dest='cluster_name', help='Cluster Name'
         )
         parser.add_argument(
-            '-S', '--session', default=None, dest='session_name', help='Session Name'
+            '-D', '--db', default=1, dest='db', help='Database Index'
+        )
+        parser.add_argument(
+            '-p', '--password', default=None, dest='password', help='Database Password'
         )
 
         values = parser.parse_args(args)
-        return values.host, values.port, values.cluster_name, values.session_name
+        return (
+            values.session_name,
+            values.host, values.port, values.cluster_name,
+            values.db, values.password
+        )
 
     def __init__(self, session_name=None):
         super(KabaretSession, self).__init__()
