@@ -718,7 +718,7 @@ class Object(six.with_metaclass(ObjectType, object)):
         You must set the result of the computation to the child_value.
         '''
         raise NotImplementedError(
-            'missing compute_child_value(child_value) in %s' % (self.oid()))
+            'missing compute_child_value(child_value) in %s (child name: %r)' % (self.oid(), child_value.name()))
 
 #---OLD #FIXME: replace this by a _summary child or a Summary relation...
 # (anything with a touch() mechanism)
