@@ -15,7 +15,7 @@ from collections import OrderedDict
 
 from .exceptions import WIPException
 
-from .exceptions import MissingChildError
+from .exceptions import MissingChildError, MappedNameError
 from .object import Object
 from .relations import OrderedStringSetParam, HashParam, Parent, Child, Computed
 from .action import Action
@@ -204,9 +204,7 @@ class DynamicMap(Object):
             pass
 
         if not self.has_mapped_name(name):
-            # FIXME: Shouldn't this raise an Exception from flow2.exceptions instead of ValueError ???
-            raise ValueError('No %r mapped item declared under %s' %
-                             (name, self.oid()))
+            raise MappedNameError(self.oid(), name)
 
         object_type = self._get_mapped_item_type(name)
         return self._create_child(name, object_type)
