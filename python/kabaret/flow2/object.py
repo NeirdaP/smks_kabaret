@@ -453,17 +453,25 @@ class _Relation(object):
 
         self._ui = {
             # missing key means use default: 'editor_type': None,
-            'editor_options': {},
+            'icon': None,
+            'editor_type': None,
             'editable': False,
-            'enabled': True,
             'label': None,
             'group': None,
+            'hiddent': False,
+            'tooltip': None,
         }
 
     def ui(
         self,
-        editor=None, editable=None,
-        label=None, group=None, hidden=None
+        icon=None,
+        editor=None,
+        editable=None,
+        label=None,
+        group=None,
+        hidden=None,
+        tooltip=None,
+        **editor_options
     ):
         '''
         Configure the relation GUI.
@@ -473,6 +481,8 @@ class _Relation(object):
             meh = MyRelation('example').ui(label='Amazing')
 
         '''
+        if icon is not None:
+            self._ui['icon'] = icon
         if editor is not None:
             self._ui['editor_type'] = editor
         if editable is not None:
@@ -483,29 +493,31 @@ class _Relation(object):
             self._ui['group'] = group
         if hidden is not None:
             self._ui['hidden'] = hidden and True or False
+        if editor_options:
+            self._ui.update(editor_options)
         return self
 
-    def editor(self, editor_type_name, **editor_options):
-        '''
-        Configure the relation editor used in GUI.
-        This is used only if the related type is a Value.
+    # def editor(self, editor_type_name, **editor_options):
+    #     '''
+    #     Configure the relation editor used in GUI.
+    #     This is used only if the related type is a Value.
 
-        This method returns self so that you can chain
-        it in assigment:
-        ::
-            epoch = MyRelation(0).editor('datetime')
+    #     This method returns self so that you can chain
+    #     it in assigment:
+    #     ::
+    #         epoch = MyRelation(0).editor('datetime')
 
-        '''
-        self._ui['editor_type'] = editor_type_name
-        self._ui['editor_options'] = editor_options
-        return self
+    #     '''
+    #     self._ui['editor_type'] = editor_type_name
+    #     self._ui['editor_options'] = editor_options
+    #     return self
 
     def is_hidden(self):
         return self._ui.get('hidden', False)
 
     def get_ui(self):
         ui = self._ui.copy()
-        if self.related_type is not None:
+        if not ui.get('icon') and if self.related_type is not None:
             ui['icon'] = self.related_type.ICON
         return ui
 

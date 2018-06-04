@@ -71,7 +71,7 @@ class ObjectField(FlowField):
         tree.setItemWidget(self, 1, w)
 
         self.show_may_have_children()
-        
+
     def update_content(self):
         self._summary.load_summary(self.oid)
 
@@ -693,17 +693,21 @@ class ParamField(FlowField):
         w.setLayout(lo)
 
         editor_type = self.ui_config.get('editor_type', None)
-        editor_options = self.ui_config.get('editor_options', {})
         self._editor = editor_factory().create(
-            w, editor_type, editor_options
+            w, editor_type, self.ui_config
         )
 
         getter = self._get_value
         if self._editor.needs_choices():
             getter = self._get_value_and_choices
         self._editor.configure(getter, self._set_value, self._get_icon_for)
+
         if not self.ui_config.get('editable', True):
             self._editor.set_editable(False)
+
+        tooltip = self.ui_config.get('tooltip')
+        if tooltip:
+            self._editor.setToolTip(tooltip)
 
         w.layout().addWidget(self._editor, 100)
 
@@ -767,7 +771,7 @@ class GroupField(FlowField):
             parent, session=None, oid=label, ui_config={})
 
     def _pref_id(self):
-        '''Overrides FromField._pref_id to omit hierachy (used by auto_expand())''' 
+        '''Overrides FromField._pref_id to omit hierachy (used by auto_expand())'''
         return 'Group:' + self._label
 
     def activated(self, col):
