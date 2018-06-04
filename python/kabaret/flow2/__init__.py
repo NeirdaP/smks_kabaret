@@ -60,7 +60,7 @@ WIP = '''
 '''
 
 from .exceptions import (
-    MissingChildError, MissingRelationError,
+    MissingChildError, MissingRelationError, MappedNameError,
     RefSourceTypeError, RefSourceError,
 )
 
