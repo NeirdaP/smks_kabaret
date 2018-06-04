@@ -1,8 +1,8 @@
 from qtpy import QtWidgets, QtCore
 import kabaret.app.resources
 
-class FormField(QtWidgets.QTreeWidgetItem):
 
+class FormField(QtWidgets.QTreeWidgetItem):
     _LAST_EXPANDED_STATES = {}
     _DEFAULT_EXPANDED_STATE = False
 
@@ -15,7 +15,7 @@ class FormField(QtWidgets.QTreeWidgetItem):
         self.auto_expand()
 
     def _pref_id(self):
-        '''Returns an id used to manage preferences'''
+        """ Returns an id used to manage preferences """
         fid = ''
         p = self.parent()
         if p is not None:
@@ -120,47 +120,56 @@ class FormTree(QtWidgets.QTreeWidget):
         self.setAutoScroll(False)
 
         h = self.header()
-        h.setStretchLastSection(True)
         h.setSectionResizeMode(0, self.header().ResizeToContents)
         h.hide()
 
-        self.setStyleSheet(
+        stylesheet = \
             '''
-QTreeView[form_tree="true"] {
-    border: 0;
-    outline: none;
-    background: palette(window);
-}
-QTreeView[form_tree="true"]::item:selected {
-    border: none;
-}
-QTreeView[form_tree="true"]::item:focus {
-    border: none;
-}
-QTreeView[form_tree="true"]::item:hover {
-    /*color: palette(highlight);*/
-    /*background-color: palette(mid);*/
-    /*
-    border-top: 1px solid red;
-    border-bottom: 1px solid red;
-    */
-    color: palette(highlight);
-    border: none;
-}
+            QTreeView[form_tree="true"] {
+                border: 0;
+                outline: none;
+                background: palette(window);
+            }
+            QTreeView[form_tree="true"]::item:selected {
+                border: none;
+            }
+            QTreeView[form_tree="true"]::item:focus {
+                border: none;
+            }
+            QTreeView[form_tree="true"]::item:hover {
+                border: none;
+            }
+            '''
 
-QTreeView::branch:has-children:!has-siblings:closed,
-QTreeView::branch:closed:has-children:has-siblings {
-        border-image: none;
-        image: url('''+kabaret.app.resources.get('icons.flow','collapsed').replace('\\','/')+''');
-}
+        try:
+            collapsed = kabaret.app.resources.get('icons.flow', 'collapsed').replace('\\', '/')
+            expanded = kabaret.app.resources.get('icons.flow', 'expanded').replace('\\', '/')
+            branch = kabaret.app.resources.get('icons.flow', 'branch').replace('\\', '/')
+            # branch_more = kabaret.app.resources.get('icons.flow', 'branch-more').replace('\\', '/')
+            # branch_end = kabaret.app.resources.get('icons.flow', 'branch-end').replace('\\', '/')
+        except (kabaret.app.resources.ResourcesError, kabaret.app.resources.NotFoundError) as e:
+            print ("WARNING: Can't load tree view icons: %s", e.message)
+        else:
+            stylesheet = '\n'.join((stylesheet,
+                                    '''
+                                        QTreeView::branch:has-children:!has-siblings:closed,
+                                        QTreeView::branch:closed:has-children:has-siblings {
+                                            border-image: none;
+                                            image: url(%s);
+                                        }
+                                        
+                                        QTreeView::branch:open:has-children:!has-siblings,
+                                        QTreeView::branch:open:has-children:has-siblings  {
+                                            border-image: none;
+                                            image: url(%s);
+                                        }
+                                        
+                                        QTreeView::branch:has-siblings:!adjoins-item {
+                                            border-image: url(%s);
+                                        }
+                                    ''' % (collapsed, expanded, branch)))
 
-QTreeView::branch:open:has-children:!has-siblings,
-QTreeView::branch:open:has-children:has-siblings  {
-        border-image: none;
-        image: url('''+kabaret.app.resources.get('icons.flow','expanded').replace('\\','/')+''');
-}
-'''
-        )
+        self.setStyleSheet(stylesheet)
 
     def _on_clicked(self, item, col):
         item.clicked(col)

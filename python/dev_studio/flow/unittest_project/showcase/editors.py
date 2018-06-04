@@ -1,3 +1,4 @@
+import time
 
 from kabaret.flow2 import (
     values,
@@ -51,8 +52,8 @@ class EditorsGroup(Object):
         '<br>'
     )
     bool_value = BoolParam(False)  # default editor is 'bool' for BoolValue
-    bool_value_with_text = Param(False).editor(
-        'bool',
+    bool_value_with_text = Param(False).ui(
+        editor='bool',
         true_text='This is True', false_text='This is False'
     )  # you can use the 'bool' editor even if not BoolValue
 
@@ -76,7 +77,7 @@ class EditorsGroup(Object):
         '<H3>'
         'You can still use another editor if you prefer'
     )
-    text_choice_value = Param('WIP', MyChoices).editor('python')
+    text_choice_value = Param('WIP', MyChoices).ui(editor='python')
 
     multichoice_doc = Label(
         '<HR><H2>'
@@ -90,8 +91,8 @@ class EditorsGroup(Object):
         '</ul>'
         '<br>'
     )
-    multichoice = Param(['WIP'], MyMultiChoices).editor(
-        'multichoice', tooltip='Select one or more item in this awesome list !'
+    multichoice = Param(['WIP'], MyMultiChoices).ui(
+        editor='multichoice', tooltip='Select one or more item in this awesome list !'
     )
 
     textarea_doc = Label(
@@ -108,12 +109,16 @@ class EditorsGroup(Object):
         '</ul>'
         '<br>'
     )
-    textarea = Param('This\nIs\nMultiline\nEditable').editor(
-        'textarea',
+    textarea = Param('This\nIs\nMultiline\nEditable').ui(
+        editor='textarea',
         tooltip='This text is editable, hit "Apply" to save.'
     )
-    read_only_textarea = Param('This\nIs\nMultiline\n-NOT Editable !').editor(
-        'textarea',
+    read_only_textarea = Param('This\nIs\nMultiline\n-NOT Editable !').ui(
+        editor='textarea',
         read_only=True,
         tooltip='This text is not editable... (read_only=True)'
     )
+
+    password = Param("").ui(editor="password")
+
+    date = Param(time.time()).ui(editor="datetime")

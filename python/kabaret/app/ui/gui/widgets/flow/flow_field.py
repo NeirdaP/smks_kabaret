@@ -312,10 +312,7 @@ class FlowField(FormField):
         return self._get_icon(first_word.upper(), resource_folder)
 
     def activated(self, col):
-        if (
-            QtWidgets.QApplication.keyboardModifiers() &
-            QtCore.Qt.ControlModifier
-        ):
+        if QtWidgets.QApplication.keyboardModifiers() & QtCore.Qt.ControlModifier:
             self.treeWidget().open(self.oid)
             return True
         return None

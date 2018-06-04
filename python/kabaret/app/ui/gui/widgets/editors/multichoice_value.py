@@ -60,7 +60,6 @@ class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
         self._sorted = False
         self._current_value = []
 
-
     def needs_choices(self):
         '''
         Must be overriden by editor presenting a choice of possible values.

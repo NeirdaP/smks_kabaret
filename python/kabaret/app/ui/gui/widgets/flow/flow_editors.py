@@ -1,6 +1,6 @@
 
 
-raise Execption("OBSOLETE")
+raise Exception("OBSOLETE")
 
 # from ..editors import EditorFactory
 

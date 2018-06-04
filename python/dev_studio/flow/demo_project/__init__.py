@@ -353,7 +353,7 @@ class InitAction(Action):
 class ShotTask(ShotObject):
 
     filename = Computed().ui(group='file')
-    exists = Computed().editor('bool').ui(group='file')
+    exists = Computed().ui(editor='bool').ui(group='file')
     explore = Child(ExploreAction).ui(group='file')
 
     is_versionned = BoolParam().ui(group='cvs')
@@ -540,7 +540,7 @@ class Shots(Map):
 
 class Film(Object):
 
-    shots = Child(Shots).editor(None, default_height=500)
+    shots = Child(Shots).ui(default_height=500)
 
 
 class CreateFilmAction(Action):

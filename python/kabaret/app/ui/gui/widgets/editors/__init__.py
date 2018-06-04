@@ -12,6 +12,8 @@ from .choice_value import ChoiceValueEditor
 from .multichoice_value import MultiChoiceValueEditor
 from .textarea import TextAreaEditor
 from .label import LabelEditor
+from .password_value import PasswordEditor
+from .time_value import TimeValueEditor
 
 
 class EditorFactory(object):
@@ -42,10 +44,12 @@ def editor_factory():
         _FACTORY = EditorFactory()
         # ! be sure to register this one as the first one as it is universal
         _FACTORY.register_editor_type(PythonValueEditor)
+        _FACTORY.register_editor_type(PasswordEditor)
         _FACTORY.register_editor_type(BoolValueEditor)
         _FACTORY.register_editor_type(ChoiceValueEditor)
         _FACTORY.register_editor_type(MultiChoiceValueEditor)
         _FACTORY.register_editor_type(TextAreaEditor)
         _FACTORY.register_editor_type(LabelEditor)
+        _FACTORY.register_editor_type(TimeValueEditor)
 
     return _FACTORY

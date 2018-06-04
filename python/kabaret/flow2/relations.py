@@ -243,14 +243,14 @@ def Separator():
     '''
     Returns a Param relation showing an horizontal line in GUI.
     '''
-    return Param(None).editor('label', label='<hr>').ui(label='')
+    return Param(None).ui(editor='label', label='<hr>').ui(label='')
 
 
 def Label(text, label=''):
     '''
     Returns a Param relation showing a (potentially html) text in GUI.
     '''
-    return Param(None).editor('label', label=text).ui(label=label)
+    return Param(None).ui(editor='label', label=text).ui(label=label)
 
 
 class Computed(Param):

@@ -37,24 +37,16 @@ class PythonValueEditor(QtWidgets.QLineEdit, Editor_Interface):
         Visual cue show also be given to the user.
         '''
         self.setReadOnly(not b)
+        if b:
+            self.textEdited.connect(self._on_edited)
+            self.returnPressed.connect(self.apply)
 
     def apply_options(self, options):
         '''
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        if not options.get('enabled', True):
-            self.set_editable(False)
-
-        if options.get('read_only', False):
-            self.setReadOnly(True)
-        else:
-            self.textEdited.connect(self._on_edited)
-            self.returnPressed.connect(self.apply)
-
-        tooltip = options.get('tooltip')
-        if tooltip:
-            self.setToolTip(tooltip)
+        pass
 
     def update(self):
         '''

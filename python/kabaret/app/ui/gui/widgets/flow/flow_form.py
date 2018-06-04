@@ -684,12 +684,13 @@ class ParamField(FlowField):
             editor_col = 0
 
         w = QtWidgets.QWidget(tree)
+        w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
         resizer = event_filters.MouseResizer(
             w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QHBoxLayout()
-        lo.setContentsMargins(0, 1, 0, 1)
+        lo.setContentsMargins(5, 3, 5, 3)
         w.setLayout(lo)
 
         editor_type = self.ui_config.get('editor_type', None)
@@ -702,19 +703,18 @@ class ParamField(FlowField):
             getter = self._get_value_and_choices
         self._editor.configure(getter, self._set_value, self._get_icon_for)
 
-        if not self.ui_config.get('editable', True):
-            self._editor.set_editable(False)
+        self._editor.set_editable(self.ui_config.get('editable', True))
 
-        tooltip = self.ui_config.get('tooltip')
-        if tooltip:
-            self._editor.setToolTip(tooltip)
+        self._editor.setToolTip(self.ui_config.get('tooltip', None))
 
-        w.layout().addWidget(self._editor, 100)
+        w.layout().addWidget(self._editor, 100, alignement=QtCore.Qt.AlignVCenter)
+        self._editor.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
+
 
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog
         )
-        w.layout().addWidget(actions_menu)
+        w.layout().addWidget(actions_menu, alignement=QtCore.Qt.AlignVCenter)
         actions_menu.load_actions(self.oid)
 
         w.layout().addStretch()
