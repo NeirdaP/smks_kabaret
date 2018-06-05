@@ -1,6 +1,7 @@
 
 from __future__ import print_function
 
+import os
 import six
 from qtpy import QtWidgets, QtCore
 
@@ -16,7 +17,6 @@ from .navigation_control import (
     NavigationHistoryControls
 )
 from .script_line import ScriptLine
-
 
 
 class FlowPage(QtWidgets.QWidget):
@@ -176,7 +176,7 @@ class FlowDialog(QtWidgets.QDialog):
         self.flow_page = FlowPage(self, view, start_oid, root_oid)
         self.flow_page.set_master_page(master_page)
         self.flow_page.form.configure(**master_page.form.config())
-        
+
         self.layout().addWidget(self.flow_page)
 
         sg = QtWidgets.QSizeGrip(self)
@@ -278,7 +278,8 @@ class FlowView(View):
 
         self.dev_menu.addSeparator()
 
-        self.dev_menu.addAction('Reload Projects Definition', self.reload_projects)
+        self.dev_menu.addAction(
+            'Reload Projects Definition', self.reload_projects)
 
         self.toggle_script_line()
 
@@ -291,3 +292,25 @@ class FlowView(View):
         # print('   --- FlowView got event', event, data)
         if event == 'flow_touched':
             self.page.receive_event(event, data)
+
+
+class FlowContextView(FlowView):
+
+    @classmethod
+    def get_context_oid(cls):
+        return os.environ.get('KABARET_CONTEXT_OID')
+
+    @classmethod
+    def view_type_name(cls):
+        return 'Context'
+
+    def __init__(
+        self, session, main_window_manager, parent,
+    ):
+        self._context_oid = self.get_context_oid()
+        super(FlowContextView, self).__init__(
+            session, main_window_manager, parent,
+            self._context_oid, self._context_oid
+        )
+
+        self.set_view_title("Kabaret Context")

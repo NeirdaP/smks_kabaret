@@ -40,6 +40,11 @@ class MayaEditAction(Action):
 
     ICON = 'maya'
 
+    _parent = Parent()
+
+    def get_context_oid(self):
+        return self._parent.get_maya_context_oid()
+
     def needs_dialog(self):
         return False
 
@@ -79,15 +84,18 @@ class MayaEditAction(Action):
             os.path.dirname(os.path.abspath(dev_studio.__file__))
         )
 
-        # In order to start a Kabaret Session for this project, maya code
-        # will need to know the cluster connection arguments.
-        # Most of the time, you'd better get them from a function in your
-        # studio. But for this demo we use command line args so I'll just
-        # use env to pass the info to maya:
-        host, port, cluster_name = self.root().session().cmds.Cluster.get_connection_info()
-        env['KABARET_HOST'] = host
-        env['KABARET_PORT'] = port
-        env['KABARET_CLUSTER_NAME'] = cluster_name
+        # # In order to start a Kabaret Session for this project, maya code
+        # # will need to know the cluster connection arguments.
+        # # Most of the time, you'd better get them from a function in your
+        # # studio. But for this demo we use command line args so I'll just
+        # # use env to pass the info to maya:
+        # host, port, cluster_name = self.root().session().cmds.Cluster.get_connection_info()
+        # env['KABARET_HOST'] = host
+        # env['KABARET_PORT'] = port
+        # env['KABARET_CLUSTER_NAME'] = cluster_name
+
+        # The Context view will load the oid defined in this env var:
+        env['KABARET_CONTEXT_OID'] = str(self.get_context_oid())
 
         # Use PYTHONPATH to make maya exec our userSetup.py at startup:
         from . import maya_startup
@@ -350,6 +358,27 @@ class InitAction(Action):
     pass
 
 
+class DummyMayaAction(Action):
+
+    pass
+
+
+class MayaContextToolsGroup(Object):
+
+    sub_tool01 = Child(DummyMayaAction)
+    sub_tool02 = Child(DummyMayaAction)
+    sub_tool03 = Child(DummyMayaAction)
+
+
+class MayaContextTools(Object):
+
+    group01 = Child(MayaContextToolsGroup)
+    tool01 = Child(DummyMayaAction)
+    tool02 = Child(DummyMayaAction)
+    group02 = Child(MayaContextToolsGroup)
+    tool03 = Child(DummyMayaAction)
+
+
 class ShotTask(ShotObject):
 
     filename = Computed().ui(group='file')
@@ -369,6 +398,7 @@ class ShotTask(ShotObject):
     initialize = Child(InitAction).ui(group='work')
 
     open = Child(MayaEditAction).ui(group='work')
+    _maya_context_tools = Child(MayaContextTools)
 
     @classmethod
     def get_source_display(self, oid):
@@ -386,6 +416,9 @@ class ShotTask(ShotObject):
             self.is_versionned: False,
             self.locked_by: '-?-',
         }[child_value])
+
+    def get_maya_context_oid(self):
+        return self._maya_context_tools.oid()
 
 
 class Anim(ShotObject):

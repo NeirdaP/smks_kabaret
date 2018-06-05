@@ -69,14 +69,6 @@ class MayaEmbeddedSession(KabaretEmbeddedGUISession):
         from qtpy import QtWidgets
 
         main_window_ptr = omui.MQtUtil.mainWindow()
-        main_window = wrapInstance(long(main_window_ptr), QtWidgets.QMainWindow)
+        main_window = wrapInstance(
+            long(main_window_ptr), QtWidgets.QMainWindow)
         return main_window
-
-    def register_view_types(self):
-        '''
-        Subclasses can register view types here.
-        '''
-        #TMP FOR TESTING:
-        from .widgets.flow.flow_view import FlowView
-        type_name = self.main_window_manager.register_view_type(FlowView)
-        self.main_window_manager.add_view(type_name)
