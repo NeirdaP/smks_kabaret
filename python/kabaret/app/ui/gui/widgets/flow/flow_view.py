@@ -314,3 +314,8 @@ class FlowContextView(FlowView):
         )
 
         self.set_view_title("Kabaret Context")
+
+    def create_view(self, oid=None):
+        if oid is None:
+            oid = self.get_context_oid()
+        self.duplicate_view(oid=oid)
