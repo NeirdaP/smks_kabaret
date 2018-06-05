@@ -49,11 +49,11 @@ class KabaretSession(object):
             '-p', '--password', default=None, dest='password', help='Database Password'
         )
 
-        values = parser.parse_args(args)
+        values, remaining_args = parser.parse_known_args(args)
         return (
             values.session_name,
             values.host, values.port, values.cluster_name,
-            values.db, values.password
+            values.db, values.password, remaining_args
         )
 
     def __init__(self, session_name=None):

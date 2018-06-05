@@ -49,7 +49,8 @@ if __name__ == '__main__':
     (
         session_name,
         host, port, cluster_name,
-        db_index, password
+        db_index, password,
+        remaining_args
     ) = MyStudioGUISession.parse_command_line_args(argv)
     session = MyStudioGUISession(session_name=session_name)
     session.cmds.Cluster.connect(host, port, cluster_name, db_index, password)
