@@ -168,6 +168,16 @@ class MainWindowManager(object):
         self._view_types[vtn] = Type
         return vtn
 
+    def _create_dock_widget(self, dock_closed_callback, title, parent, view):
+        dock = DockWidget(dock_closed_callback, title, parent)
+        tb = DockTitleBar(self, dock, view)
+        if tb.installed:
+            0 and dock.setTitleBarWidget(tb)
+        else:
+            tb.deleteLater()
+        dock.setWidget(view)
+        return dock
+
     def add_view(self, type_name, area=None, visible=True, *view_args, **view_kwargs):
         try:
             Type = self._view_types[type_name]
@@ -178,20 +188,13 @@ class MainWindowManager(object):
         view = Type(self.session, self, self.main_window,
                     *view_args, **view_kwargs)
 
-        dock = DockWidget(self.dock_closed,
-                          view.view_title(), self.main_window)
+        dock = self._create_dock_widget(self.dock_closed, view.view_title(), self.main_window, view)
+        dock.setFeatures(QtWidgets.QDockWidget.DockWidgetMovable)
         dock.visibilityChanged.connect(
-            lambda visible, dock=dock, view=view: self.dock_visibility_changed(visible, dock, view))
-        dock.setObjectName('Dock_%s_%i' %
-                           (view.view_title(), len(self._docks),))
+            lambda visible, dock=dock, view=view: self.dock_visibility_changed(visible, dock, view)
+        )
+        dock.setObjectName('Dock_%s_%i' % (view.view_title(), len(self._docks),))
         self._docks.append(dock)
-
-        dock.setWidget(view)
-        tb = DockTitleBar(self, dock, view)
-        if tb.installed:
-            0 and dock.setTitleBarWidget(tb)
-        else:
-            tb.deleteLater()
 
         area = area or QtCore.Qt.LeftDockWidgetArea
         tab_target = self.find_view(type_name, create=False, area=area)
@@ -203,6 +206,13 @@ class MainWindowManager(object):
 
         if not visible:
             dock.hide()
+
+        if len(self._docks) > 1:
+            for d in self._docks:
+                d.titleBarWidget().maximize_butt.setEnabled(True)
+        else:
+            for d in self._docks:
+                d.titleBarWidget().maximize_butt.setEnabled(False)
 
         return view
 

@@ -39,7 +39,6 @@ class ObjectField(FlowField):
         # we may have 0 buttons, so ensure a default minimum size:
         self.setSizeHint(1, QtCore.QSize(32, 32))
 
-        # self.setTextAlignment(0, QtCore.Qt.AlignCenter|QtCore.Qt.AlignRight)
         self.setFlags(
             QtCore.Qt.ItemIsEnabled |
             QtCore.Qt.ItemIsSelectable |
@@ -561,7 +560,6 @@ class ConnectionField(ObjectField):
         # we may have 0 buttons, so ensure a default minimum size:
         self.setSizeHint(1, QtCore.QSize(20, 20))
 
-        # self.setTextAlignment(0, QtCore.Qt.AlignCenter|QtCore.Qt.AlignRight)
         self.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
         tree = self.treeWidget()
 
@@ -578,7 +576,7 @@ class ConnectionField(ObjectField):
         icon = self._get_icon('ref')
         if icon is not None:
             self.b.setIcon(icon)
-        w.layout().addWidget(self.b, 100)
+        w.layout().addWidget(self.b)
 
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog)
@@ -622,11 +620,13 @@ class ActionField(FlowField):
         # self.setIcon(0, self._get_config_icon())
 
         w = QtWidgets.QWidget(tree)
+        w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
         lo = QtWidgets.QHBoxLayout()
         lo.setContentsMargins(2, 2, 2, 2)
         w.setLayout(lo)
 
         b = QtWidgets.QPushButton('[%s]' % (self._label,), w)
+        b.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
         b.clicked.connect(self.show_action_dialog)
         icon = self._get_config_icon()
         if icon is not None:
@@ -670,7 +670,6 @@ class ParamField(FlowField):
         self._editor.configure(self._get_value, None)
 
     def build(self):
-        # self.setTextAlignment(0, QtCore.Qt.AlignCenter|QtCore.Qt.AlignRight)
         self.setFlags(QtCore.Qt.ItemIsEnabled)  # not selectable
 
         tree = self.treeWidget()
@@ -685,8 +684,7 @@ class ParamField(FlowField):
 
         w = QtWidgets.QWidget(tree)
         w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
-        resizer = event_filters.MouseResizer(
-            w, self.update_height, horizontal=False)
+        resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QHBoxLayout()
@@ -697,6 +695,7 @@ class ParamField(FlowField):
         self._editor = editor_factory().create(
             w, editor_type, self.ui_config
         )
+        self._editor.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
 
         getter = self._get_value
         if self._editor.needs_choices():
@@ -707,17 +706,13 @@ class ParamField(FlowField):
 
         self._editor.setToolTip(self.ui_config.get('tooltip', None))
 
-        w.layout().addWidget(self._editor, 100, alignement=QtCore.Qt.AlignVCenter)
-        self._editor.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
-
+        w.layout().addWidget(self._editor, stretch=100)
 
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog
         )
-        w.layout().addWidget(actions_menu, alignement=QtCore.Qt.AlignVCenter)
+        w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
-
-        w.layout().addStretch()
 
         tree.setItemWidget(self, editor_col, w)
         self._editor.update()
