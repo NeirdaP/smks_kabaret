@@ -1,9 +1,11 @@
+import time
+
 from .interface import Editor_Interface
 
 from qtpy import QtWidgets, QtCore
 
 
-class TimeValueEditor(QtWidgets.QDateTimeEdit, Editor_Interface):
+class TimeValueEditor(QtWidgets.QWidget, Editor_Interface):
     '''
     This editor lets you enter any value as its python representation.
 
@@ -11,6 +13,10 @@ class TimeValueEditor(QtWidgets.QDateTimeEdit, Editor_Interface):
         N/A     all value can be represented by this editor.
 
     Options:
+        format: str(dd/MM/yyyy HH:mm:ss) - \
+         Display format see http://doc.qt.io/qt-5/qdatetimeedit.html#displayFormat-prop
+        minimum:    seconds since epoch - minimum valid date
+        maximum:    seconds since epoch - maximum valid date
         read_only:  bool (False) - Prevent editing
         enabled:    gray out the widget (implies read-only)
         tooltip:    the widget tooltip
@@ -27,17 +33,27 @@ class TimeValueEditor(QtWidgets.QDateTimeEdit, Editor_Interface):
 
     def __init__(self, parent, options):
         super(TimeValueEditor, self).__init__(parent)
+        self._layout = QtWidgets.QHBoxLayout()
+        self.setLayout(self._layout)
+        self.time_editor = QtWidgets.QDateTimeEdit(self)
+        self.calendar = QtWidgets.QCalendarWidget()
+        self.calendar.activated.connect(self.calendar_activated)
+        self._open_canlendar_btn = QtWidgets.QPushButton(self)
+        self._open_canlendar_btn.setText("...")
+        self._open_canlendar_btn.clicked.connect(self.calendar.show)
+        self._layout.addWidget(self.time_editor, 90)
+        self._layout.addWidget(self._open_canlendar_btn, 10)
         self.apply_options(options)
-        self.setDisplayFormat("dd/MM/yyyy HH:mm:ss")
 
     def set_editable(self, b):
         '''
         Must be implemented to prevent editing if b is False.
         Visual cue show also be given to the user.
         '''
-        self.setReadOnly(not b)
+        self.time_editor.setReadOnly(not b)
+        self._open_canlendar_btn.setEnabled(b)
         if b:
-            self.dateTimeChanged.connect(self._on_edited)
+            self.time_editor.dateTimeChanged.connect(self._on_edited)
 
     def focusOutEvent(self, *args, **kwargs):
         if self.is_edited():
@@ -49,7 +65,20 @@ class TimeValueEditor(QtWidgets.QDateTimeEdit, Editor_Interface):
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        pass
+        self.time_editor.setDisplayFormat(options.get("format", "dd/MM/yyyy HH:mm:ss"))
+        date = QtCore.QDateTime()
+        date.setMSecsSinceEpoch(int(options.get("minimum", 0)*1000))
+        self.time_editor.setMinimumDate(date.date())
+        self.calendar.setMinimumDate(date.date())
+        date.setMSecsSinceEpoch(int(options.get("maximum",
+                                                time.mktime(time.strptime("31/12/2150", "%d/%m/%Y")))*1000))
+        self.time_editor.setMaximumDate(date.date())
+        self.calendar.setMaximumDate(date.date())
+
+    def calendar_activated(self, date):
+        self.time_editor.setDate(date)
+        self.calendar.close()
+        self.apply()
 
     def update(self):
         '''
@@ -59,7 +88,7 @@ class TimeValueEditor(QtWidgets.QDateTimeEdit, Editor_Interface):
         '''
         date = QtCore.QDateTime()
         date.setMSecsSinceEpoch(int(self.fetch_value()*1000))
-        self.setDateTime(date)
+        self.time_editor.setDateTime(date)
         self._on_updated()
 
     def get_edited_value(self):
@@ -67,7 +96,7 @@ class TimeValueEditor(QtWidgets.QDateTimeEdit, Editor_Interface):
         Must be implemented to return the value currently displayed.
         The value is stored in seconds
         '''
-        value = float(self.dateTime().toMSecsSinceEpoch()) * 0.001
+        value = float(self.time_editor.dateTime().toMSecsSinceEpoch()) * 0.001
         return value
 
     def _show_edited(self):
@@ -75,8 +104,8 @@ class TimeValueEditor(QtWidgets.QDateTimeEdit, Editor_Interface):
         Must be implemented to show that the displayed value
         needs to be applied.
         '''
-        self.setProperty('edited', True)
-        self.setProperty('applying', False)
+        self.time_editor.setProperty('edited', True)
+        self.time_editor.setProperty('applying', False)
         self.style().polish(self)
 
     def _show_applied(self):
@@ -88,21 +117,21 @@ class TimeValueEditor(QtWidgets.QDateTimeEdit, Editor_Interface):
         If you are using the Editor without this kind of round trip,
         you can call update here.
         '''
-        self.setProperty('applying', True)
+        self.time_editor.setProperty('applying', True)
 
     def _show_clean(self):
         '''
         Must be implemented to show that the displayed value is
         up to date.
         '''
-        self.setProperty('edited', False)
-        self.setProperty('applying', False)
+        self.time_editor.setProperty('edited', False)
+        self.time_editor.setProperty('applying', False)
         self.style().polish(self)
 
     def _show_error(self, error_message):
         '''
         Must be implemented to show that the given error occured.
         '''
-        self.setProperty('error', True)
+        self.time_editor.setProperty('error', True)
         self.style().polish(self)
         self.setToolTip('!!!\nERROR: %s' % (error_message,))

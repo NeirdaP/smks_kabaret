@@ -40,6 +40,8 @@ class BoolValueEditor(QtWidgets.QCheckBox, Editor_Interface):
         Visual cue show also be given to the user.
         '''
         self.setEnabled(b)
+        if b:
+            self.stateChanged.connect(self._on_state_changed)
 
     def apply_options(self, options):
         '''
@@ -48,16 +50,6 @@ class BoolValueEditor(QtWidgets.QCheckBox, Editor_Interface):
         '''
         self._true_text = options.get('true_text', '')
         self._false_text = options.get('false_text', '')
-
-        if not options.get('enabled', True):
-            self.set_editable(False)
-
-        if not options.get('read_only'):
-            self.stateChanged.connect(self._on_state_changed)
-
-        tooltip = options.get('tooltip')
-        if tooltip:
-            self.setToolTip(tooltip)
 
     def update(self):
         '''

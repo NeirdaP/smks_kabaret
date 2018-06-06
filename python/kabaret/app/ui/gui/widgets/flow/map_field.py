@@ -1,8 +1,3 @@
-'''
-
-
-
-'''
 from __future__ import print_function
 
 import json
@@ -75,6 +70,44 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         self.setDragEnabled(True)
         self.setDragDropMode(QtWidgets.QAbstractItemView.DragDrop)
         self.setDropIndicatorShown(True)
+        self.setProperty("table", True)
+        self.columns = []
+        self.auto_fit = True
+        self.columns_width = None
+        self.sort_by = -1
+        self.sort_order = _str_to_qt_order('asc')
+
+    def column_id(self, column_text):
+        for i, col in enumerate(self.columns):
+            if col.upper() == column_text.upper():
+                return i
+        return -1
+
+    def set_columns(self, columns):
+        self.columns = columns
+        self.setHeaderLabels(self.columns)
+
+    def set_items(self, items):
+        for oid, row in items:
+            MapFieldTreeItem(self, oid, row)
+
+        self.update_column_width()
+
+        if isinstance(self.sort_by, int):
+            self.sortItems(self.sort_by, self.sort_order)
+        elif isinstance(self.sort_by, str):
+            self.sortItems(self.column_id(self.sort_by), self.sort_order)
+
+    def update_column_width(self):
+        if self.auto_fit:
+            [self.resizeColumnToContents(i) for i, col in enumerate(self.columns)]
+        elif self.columns_width:
+            for i, width in enumerate(self.columns_width):
+                self.setColumnWidth(i, self.width() * width / 100)
+
+    def resizeEvent(self, *args, **kwargs):
+        self.update_column_width()
+        super(MapFieldTree, self).resizeEvent(*args, **kwargs)
 
     def mimeData(self, items):
         # print(items)
@@ -203,13 +236,6 @@ class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
     def __init__(self, parent, map_tree):
         super(MapFieldFilterLineEdit, self).__init__(parent)
         self.map_tree = map_tree
-
-        self.setStyleSheet(
-            "QLineEdit {"
-            "border: 1px solid palette(midlight); "
-            "padding: 1px; border-radius: 6px"
-            "}"
-        )
         self.textEdited.connect(self._on_edit)
 
         self.setToolTip(
@@ -218,20 +244,6 @@ class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
         )
 
     def _on_edit(self, text):
-        if text:
-            self.setStyleSheet(
-                "QLineEdit {"
-                "border: 1px solid palette(highlight); "
-                "padding: 1px; border-radius: 6px"
-                "}"
-            )
-        else:
-            self.setStyleSheet(
-                "QLineEdit {"
-                "border: 1px solid palette(midlight); "
-                "padding: 1px; border-radius: 6px"
-                "}"
-            )
         self.map_tree.apply_filter(text)
 
     def dropEvent(self, e):
@@ -244,19 +256,24 @@ class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
             super(MapFieldFilterLineEdit, self).dropEvent(e)
 
 
+def _str_to_qt_order(string):
+    return QtCore.Qt.AscendingOrder if string.startswith("a") else QtCore.Qt.DescendingOrder
+
+
 class MapField(FlowField):
+
+    def __init__(self, parent, session, oid, ui_config=None):
+        super(MapField, self).__init__(parent, session, oid, ui_config)
+        self._mapped_action_manager = None
+        self._mapped_action_menu = None
+        self._map_tree = None
 
     def build_children(self):
         return
 
     def _inspect_touch_event(self, oid):
-        # print('===================', self.oid)
-        # print('???', oid)
-
         if super(MapField, self)._inspect_touch_event(oid):
             return True
-
-        # print('-->', oid)
 
         item = self._map_tree.get_item(oid)
         if item is not None:
@@ -269,14 +286,8 @@ class MapField(FlowField):
     def update_content(self):
         self._map_tree.clear()
 
-        self._map_tree.columns = self.session.cmds.Flow.get_mapped_columns(
-            self.oid
-        )
-        self._map_tree.setHeaderLabels(self._map_tree.columns)
-
-        mapped_items = self.session.cmds.Flow.get_mapped_rows(self.oid)
-        for oid, row in mapped_items:
-            MapFieldTreeItem(self._map_tree, oid, row)
+        self._map_tree.set_columns(self.session.cmds.Flow.get_mapped_columns(self.oid))
+        self._map_tree.set_items(self.session.cmds.Flow.get_mapped_rows(self.oid))
 
     def build(self):
         # self.setTextAlignment(0, QtCore.Qt.AlignCenter|QtCore.Qt.AlignRight)
@@ -288,31 +299,17 @@ class MapField(FlowField):
         self.setText(0, self._label)
 
         w = QtWidgets.QWidget(tree)
-        resizer = event_filters.MouseResizer(
-            w, self.update_height, horizontal=False)
+        resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QVBoxLayout()
-        lo.setContentsMargins(0, 0, 0, 0)
-        lo.setSpacing(0)
+        lo.setContentsMargins(0, 8, 0, 8)
+        lo.setSpacing(2)
         w.setLayout(lo)
 
         top_lo = QtWidgets.QHBoxLayout()
         top_lo.setContentsMargins(0, 0, 0, 0)
         top_lo.setSpacing(0)
-
-        actions_menu = ObjectActionsMenu(
-            self.session, w, tree.show_action_dialog
-        )
-        top_lo.addWidget(actions_menu)
-        actions_menu.load_actions(self.oid)
-
-        summary = ObjectSummary(self.session, w)
-        summary.load_summary(self.oid)
-        top_lo.addWidget(summary)
-
-        top_lo.addStretch()
-
         w.layout().addLayout(top_lo)
 
         self._mapped_action_manager = ObjectActionMenuManager(
@@ -339,10 +336,28 @@ class MapField(FlowField):
         fle = MapFieldFilterLineEdit(w, self._map_tree)
         top_lo.addWidget(fle)
 
-        editor_options = self.ui_config.get('editor_options', {})
-        default_height = editor_options.get('default_height')
+        top_lo.addStretch()
+
+        actions_menu = ObjectActionsMenu(
+            self.session, w, tree.show_action_dialog
+        )
+        top_lo.addWidget(actions_menu)
+        actions_menu.load_actions(self.oid)
+
+        summary = ObjectSummary(self.session, w)
+        summary.load_summary(self.oid)
+        top_lo.addWidget(summary)
+
+        default_height = self.ui_config.get('default_height')
         if default_height:
             w.setFixedHeight(default_height)
+
+        fle.setVisible(self.ui_config.get('show_filter', False))
+
+        self._map_tree.sort_by = self.ui_config.get('sort_by', -1)
+        self._map_tree.sort_order = _str_to_qt_order(self.ui_config.get('sort_order', 'asc'))
+        self._map_tree.auto_fit = self.ui_config.get('auto_fit', True)
+        self._map_tree.columns_width = self.ui_config.get('columns_width')
 
         tree.setItemWidget(self, 1, w)
         self.update_content()

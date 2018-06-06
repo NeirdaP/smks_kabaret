@@ -14,6 +14,7 @@ from .textarea import TextAreaEditor
 from .label import LabelEditor
 from .password_value import PasswordEditor
 from .time_value import TimeValueEditor
+from .percent_value import PercentValueEditor
 
 
 class EditorFactory(object):
@@ -51,5 +52,6 @@ def editor_factory():
         _FACTORY.register_editor_type(TextAreaEditor)
         _FACTORY.register_editor_type(LabelEditor)
         _FACTORY.register_editor_type(TimeValueEditor)
+        _FACTORY.register_editor_type(PercentValueEditor)
 
     return _FACTORY
