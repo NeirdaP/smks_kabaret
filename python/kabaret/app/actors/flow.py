@@ -902,6 +902,72 @@ class Get_Navigable_Oids(Cmd):
 
         return ret
 
+@FlowCmds.cmd
+class Exec_Script(Cmd):
+
+    def _decode(self, oid, script, globals_dict):
+        self._oid = oid
+        self._script = script
+        self._globals_dict = globals_dict
+
+    def _execute(self):
+        my_object = self.actor().get_object(self._oid)
+        if my_object is None:
+            raise ValueError('Could not find object %r'%(self._oid,))
+
+        globals_dict = self._globals_dict.copy()
+        globals_dict['self'] = my_object
+
+        is_statement = False
+        try:
+            code = compile(self._script, '<string>', 'eval')
+        except SyntaxError:
+            is_statement = True
+            code = compile(self._script, '<string>', 'exec')
+
+        try:
+            if not is_statement:
+                print('-> EVAL:')
+                result = eval(code, globals_dict)
+                print('>>> %r'%(result,))
+                print('---------------------------- Done.')
+
+            else:
+                print('-> EXEC:')
+                exec(code, globals_dict)
+                print('---------------------------- Done.')
+
+        except Exception as e:
+            """Provide context (line number and text) for an error that is caught.
+            Ordinarily, syntax and Indent errors are caught during initial
+            compilation in exec(), and the traceback traces back to this file.
+            So these need to be treated separately.
+            Other errors trace back to the file/script being run.
+            """
+            type_, value_, traceback_ = sys.exc_info()
+            if type_ == SyntaxError:
+                errorMessage = "%s\n%s" % (value_.text.rstrip(), " " * (value_.offset - 1) + "^")
+                # rstrip to remove trailing \n, output needs to be fixed width font for the ^ to align correctly
+                errorText = "Syntax Error on line %s" % value_.lineno
+            elif type_ == IndentationError:
+                # (no offset is provided for an IndentationError
+                errorMessage = value_.text.rstrip()
+                errorText = "Unexpected Indent on line %s" % value_.lineno
+            else:
+                errorText = traceback.format_exception_only(type_, value_)[0]
+                format_string = "In file: {0}\nIn function: {2} at line: {1}. Line with error:\n{3}"
+                tbList = traceback.extract_tb(traceback_)
+                tb = tbList[-1]
+                errorMessage = format_string.format(*tb)
+            m = "\n**********************\n%s\n%s\n**********************" % (errorText, errorMessage)
+            print(m)
+
+        finally:
+            try:
+                globals_dict.pop('self')
+            except KeyError:
+                pass
+            return globals_dict
 
 # -------------------------------- FLOW OBJECTS
 
