@@ -18,10 +18,13 @@ class KabaretStandaloneGUISession(KabaretSession):
 
     def is_gui(self):
         return True
+
+    def create_window_manager(self):
+        return MainWindowManager.create_window(self)
         
     def start(self):
         app = QtWidgets.QApplication(sys.argv)
-        self.main_window_manager = MainWindowManager.create_window(self)
+        self.main_window_manager = self.create_window_manager()
         self.main_window_manager.install()
 
         timer = QtCore.QTimer(self.main_window_manager.main_window)

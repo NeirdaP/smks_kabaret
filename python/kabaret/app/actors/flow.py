@@ -1063,7 +1063,7 @@ class RedisValueStore(flow.AbstractValueStore):
         if mapping:
             # mapping can be a 2d list or a dict:
             if isinstance(mapping, dict):
-                mapping = mappings.items()
+                mapping = mapping.items()
             mapping = [
                 (mk, self._d(v))
                 for mk, v in mapping            ]
@@ -1278,7 +1278,6 @@ class ProjectsMap(flow.Map):
 class Home(flow.SessionObject):
 
     projects = flow.Child(ProjectsMap).ui(auto_fit=False, columns_width=(80, 20))
-
 
 class HomeRoot(flow.Root):
 

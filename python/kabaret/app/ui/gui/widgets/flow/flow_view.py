@@ -14,7 +14,8 @@ from .flow_form import FlowForm
 from .navigator import Navigator
 from .navigation_control import (
     NavigationOIDControls,
-    NavigationHistoryControls
+    NavigationHistoryControls,
+    NavigationBar
 )
 from .script_line import ScriptLine
 
@@ -32,19 +33,16 @@ class FlowPage(QtWidgets.QWidget):
         )
         self._navigator.set_create_view_function(view.create_view)
 
-        self.nav_ctrl = NavigationHistoryControls(self, self._navigator)
-        self.nav_oid = NavigationOIDControls(self, self._navigator)
+        self.nav_bar = NavigationBar(self, self._navigator)
+        self.nav_ctrl = self.nav_bar.nav_ctrl
+        self.nav_oid = self.nav_bar.nav_oid
 
         self.form = FlowForm(self, self)
 
-        top_layout = QtWidgets.QHBoxLayout()
-
-        top_layout.addWidget(self.nav_ctrl)
-        top_layout.addWidget(self.nav_oid, 100)
-
         lo = QtWidgets.QVBoxLayout()
-        lo.addLayout(top_layout)
+        lo.addWidget(self.nav_bar)
         lo.setContentsMargins(0, 0, 0, 0)
+        lo.setSpacing(0)
         self.setLayout(lo)
         lo.addWidget(self.form, 100)
 
@@ -52,6 +50,7 @@ class FlowPage(QtWidgets.QWidget):
 
         self._master_page = None
         self._dialogs = {}  # oid to dialg widget
+        self.nav_bar.setAttribute(QtCore.Qt.WA_StyledBackground, True)
 
     def root_oid(self):
         return self._navigator.root_oid()
@@ -198,17 +197,15 @@ class FlowView(View):
     def view_type_name(cls):
         return 'Flow'
 
-    def __init__(
-        self, session, main_window_manager, parent, oid=None, root_oid=None
-    ):
+    def __init__(self, session, main_window_manager, parent, oid=None, root_oid=None):
         self._start_oid = oid
         self._root_oid = root_oid
+        self.dev_menu = None
+        self.script_line = None
+        self.page = None
         super(FlowView, self).__init__(session, main_window_manager, parent)
 
-    def _build(
-        self,
-        top_parent, top_layout, main_parent, header_parent, header_layout
-    ):
+    def build_top(self, top_parent, top_layout, header_parent, header_layout):
         self.add_header_tool('*', '*', 'Duplicate View', self.create_view)
 
         self.view_menu.setTitle('Options')
@@ -223,13 +220,12 @@ class FlowView(View):
             'Activate DEV Tools',
             self._activate_dev_tools
         )
-        self.dev_menu = None
 
         self.script_line = ScriptLine(top_parent, self)
         self.script_line.hide()
-
         top_layout.addWidget(self.script_line, 100)
 
+    def build_page(self, main_parent):
         self.page = FlowPage(
             main_parent, self, self._start_oid, self._root_oid
         )
@@ -240,8 +236,11 @@ class FlowView(View):
         self.page.show()
 
         main_parent.setLayout(lo)
-
         self.page.refresh()
+
+    def _build(self, top_parent, top_layout, main_parent, header_parent, header_layout):
+        self.build_top(top_parent, top_layout, header_parent, header_layout)
+        self.build_page(main_parent)
 
     def set_show_hidden_relations(self, b):
         self.page.form.configure(show_hidden_relations=b)
@@ -278,8 +277,7 @@ class FlowView(View):
 
         self.dev_menu.addSeparator()
 
-        self.dev_menu.addAction(
-            'Reload Projects Definition', self.reload_projects)
+        self.dev_menu.addAction('Reload Projects Definition', self.reload_projects)
 
         self.toggle_script_line()
 

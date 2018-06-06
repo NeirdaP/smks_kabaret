@@ -137,10 +137,10 @@ class NavigationOIDControls(QtWidgets.QWidget):
 
         self._navigator = navigator
 
-        QtWidgets.QHBoxLayout()
-
         self.bt_font = self.font()
         self.bt_font.setPointSize(self.bt_font.pointSize() * 2)
+
+        self.home_bt = None
 
         self._flow_lo = FlowLayout()
         self.setLayout(self._flow_lo)
@@ -148,10 +148,29 @@ class NavigationOIDControls(QtWidgets.QWidget):
     def update(self):
         self._flow_lo.clear()
 
+        self._flow_lo.addWidget(self._create_home_bt())
         label_to_oid = self._navigator.split_current_oid()
         for label, goto_oid in label_to_oid:
             tb = NavigationButton(label, goto_oid, self)
             self._flow_lo.addWidget(tb)
+
+    def _create_home_bt(self):
+        self.home_bt = QtWidgets.QToolButton(self)
+        self.home_bt.setProperty('no_border', True)
+        self.home_bt.setText('/')
+        self.home_bt.setIcon(resources.get_icon(
+            ('icons.gui', 'home'),
+            disabled_ref=('icons.gui', 'home-outline')
+        ))
+        self.home_bt.clicked.connect(self._goto_home)
+        self.home_bt.setEnabled(self._navigator.current_oid is not None and self._navigator.current_oid() != '/Home')
+        return self.home_bt
+
+    def _goto_home(self):
+        in_new_view = (
+            QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+        )
+        self._navigator.goto_root()
 
     def _goto(self, oid):
         in_new_view = (
@@ -222,3 +241,18 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         self.prev_bt.setEnabled(self._navigator.has_prev())
         self.up_bt.setEnabled(self._navigator.has_parent())
         self.next_bt.setEnabled(self._navigator.has_next())
+
+
+class NavigationBar(QtWidgets.QWidget):
+
+    def __init__(self, parent, navigator):
+        super(NavigationBar, self).__init__(parent)
+        layout = QtWidgets.QHBoxLayout(self)
+        self.nav_ctrl = NavigationHistoryControls(self, navigator)
+        self.nav_oid = NavigationOIDControls(self, navigator)
+        layout.addWidget(self.nav_ctrl)
+        space = QtWidgets.QFrame()
+        space.setMinimumSize(5, 5)
+        layout.addWidget(space)
+        layout.addWidget(self.nav_oid, 100)
+        self.setLayout(layout)
