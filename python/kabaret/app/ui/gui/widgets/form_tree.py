@@ -100,6 +100,38 @@ class FormField(QtWidgets.QTreeWidgetItem):
             self.build_children()
             self._children_built = True
 
+    def wrap(self, w, box_direction=QtWidgets.QBoxLayout.LeftToRight):
+        """
+        :return: a widget with a QBoxLayout containing the widget w and the item name
+        """
+        tree = self.treeWidget()
+        wrapper = QtWidgets.QWidget(tree)
+        layout = QtWidgets.QBoxLayout(box_direction, wrapper)
+        layout.setContentsMargins(0, 4, 4, 6)
+        title = QtWidgets.QWidget(wrapper)
+        title.setContentsMargins(0, 0, 0, 0)
+        hlayout = QtWidgets.QHBoxLayout()
+        icon_lbl = QtWidgets.QLabel()
+        icon_lbl.setPixmap(self._get_config_icon().pixmap(QtCore.QSize(32, 32)))
+        icon_lbl.setAlignment(QtCore.Qt.AlignVCenter)
+        hlayout.addWidget(icon_lbl, 5)
+        title_lbl = QtWidgets.QLabel("<h4>%s</h4>" % self._label)
+        title_lbl.setAlignment(QtCore.Qt.AlignVCenter)
+        title_lbl.setWordWrap(True)
+        hlayout.addWidget(title_lbl, 95)
+        title.setLayout(hlayout)
+        title.setMinimumSize(32, 32)
+        layout.addWidget(title, 30)
+        layout.addWidget(w, 70)
+        wrapper.setLayout(layout)
+        return wrapper
+
+    def setItemWidget(self, w, col=1):
+        tree = self.treeWidget()
+        tree.setItemWidget(self, col, w)
+        if col == 0:
+            tree.setFirstItemColumnSpanned(self, True)
+
 
 class FormTree(QtWidgets.QTreeWidget):
 
@@ -122,6 +154,8 @@ class FormTree(QtWidgets.QTreeWidget):
         h = self.header()
         h.setSectionResizeMode(0, self.header().ResizeToContents)
         h.hide()
+
+        self.setIndentation(30)
 
         stylesheet = \
             '''
@@ -154,6 +188,7 @@ class FormTree(QtWidgets.QTreeWidget):
                                     '''
                                         QTreeView::branch:has-children:!has-siblings:closed,
                                         QTreeView::branch:closed:has-children:has-siblings {
+                                            border-top-width: 2px;
                                             border-image: none;
                                             image: url(%s);
                                         }

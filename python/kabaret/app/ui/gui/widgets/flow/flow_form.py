@@ -674,21 +674,12 @@ class ParamField(FlowField):
 
         tree = self.treeWidget()
 
-        if self._label:
-            self.setText(0, self._label)
-            self.setIcon(0, self._get_config_icon())
-            editor_col = 1
-        else:
-            tree.setFirstItemColumnSpanned(self, True)
-            editor_col = 0
-
         w = QtWidgets.QWidget(tree)
         w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
         resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QHBoxLayout()
-        lo.setContentsMargins(5, 3, 5, 3)
         w.setLayout(lo)
 
         editor_type = self.ui_config.get('editor_type', None)
@@ -702,7 +693,7 @@ class ParamField(FlowField):
             getter = self._get_value_and_choices
         self._editor.configure(getter, self._set_value, self._get_icon_for)
 
-        self._editor.set_editable(self.ui_config.get('editable', True))
+        self._editor.set_editable(self.ui_config.get('editable', True) and not self.ui_config.get('read_only', False))
 
         self._editor.setToolTip(self.ui_config.get('tooltip', None))
 
@@ -714,7 +705,16 @@ class ParamField(FlowField):
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
-        tree.setItemWidget(self, editor_col, w)
+        if self._label:
+            lo.setContentsMargins(2, 8, 2, 8)
+            self.setText(0, self._label)
+            self.setIcon(0, self._get_config_icon())
+            self.setItemWidget(w)
+        else:
+            self.setText(0, '')
+            self.setIcon(0, QtGui.QIcon())
+            self.setItemWidget(w, 0)
+
         self._editor.update()
 
     def update_content(self):

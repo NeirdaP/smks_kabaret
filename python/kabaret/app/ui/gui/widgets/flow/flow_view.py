@@ -42,6 +42,7 @@ class FlowPage(QtWidgets.QWidget):
         lo = QtWidgets.QVBoxLayout()
         lo.addWidget(self.nav_bar)
         lo.setContentsMargins(0, 0, 0, 0)
+        lo.setSpacing(0)
         self.setLayout(lo)
         lo.addWidget(self.form, 100)
 
@@ -49,7 +50,7 @@ class FlowPage(QtWidgets.QWidget):
 
         self._master_page = None
         self._dialogs = {}  # oid to dialg widget
-        self.setAttribute(QtCore.Qt.WA_StyledBackground, True)
+        self.nav_bar.setAttribute(QtCore.Qt.WA_StyledBackground, True)
 
     def root_oid(self):
         return self._navigator.root_oid()
