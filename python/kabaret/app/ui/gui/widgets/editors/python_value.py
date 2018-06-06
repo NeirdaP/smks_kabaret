@@ -46,7 +46,7 @@ class PythonValueEditor(QtWidgets.QLineEdit, Editor_Interface):
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        pass
+        self.setPlaceholderText(options.get("placeholder"))
 
     def update(self):
         '''

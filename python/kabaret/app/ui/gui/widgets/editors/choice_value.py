@@ -60,14 +60,7 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        editable = (
-            not options.get('read_only') and options.get('enabled', True)
-        )
-        self.set_editable(editable)
-
-        tooltip = options.get('tooltip')
-        if tooltip:
-            self.setToolTip(tooltip)
+        pass
 
     def update(self):
         '''
@@ -102,6 +95,10 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
                 action.setIcon(icon)
 
         self._on_updated()
+
+    def mousePressEvent(self, *args, **kwargs):
+        self.menu().setFixedWidth(self.width())
+        super(ChoiceValueEditor, self).mousePressEvent(*args, **kwargs)
 
     def _on_select(self, choice):
         self._current_value = choice

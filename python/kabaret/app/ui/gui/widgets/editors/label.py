@@ -26,16 +26,18 @@ class LabelEditor(QtWidgets.QLabel, Editor_Interface):
         super(LabelEditor, self).__init__(parent)
         self.apply_options(options)
 
+    def minimumSizeHint(self, *args, **kwargs):
+        return super(LabelEditor, self).minimumSizeHint() * 1.1
+
+    def sizeHint(self, *args, **kwargs):
+        return super(LabelEditor, self).sizeHint() * 1.2
+
     def set_editable(self, b):
         pass
 
     def apply_options(self, options):
-        txt = options.get('label', '')
+        txt = options.get('text', '')
         self.setText(txt)
-
-        tooltip = options.get('tooltip')
-        if tooltip:
-            self.setToolTip(tooltip)
 
     def fetch_value(self):
         return None

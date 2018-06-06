@@ -37,19 +37,32 @@ class EditorsGroup(Object):
         'Here are examples of the default available editors.'
     )
 
+    text_doc = Label(
+        '<HR><H2>'
+        'By <u>default</u> it displays a text field'
+        '</H2>'
+        'Options are:'
+        '<ul>'
+        '   <li>placeholder (str)</li>'
+        '   <li>read_only (bool)</li>'
+        '   <li>enabled (bool)</li>'
+        '   <li>tooltip (str)</li>'
+        '</ul>'
+    )
+    text = Param("").ui(placeholder="Enter your value")
+
     bool_doc = Label(
         '<HR><H2>'
         'The <u>bool</u> displays a check box'
         '</H2>'
         'Options are:'
         '<ul>'
-        '   <li>tru_text (str)</li>'
+        '   <li>true_text (str)</li>'
         '   <li>false_text (str)</li>'
         '   <li>read_only (bool)</li>'
         '   <li>enabled (bool)</li>'
         '   <li>tooltip (str)</li>'
         '</ul>'
-        '<br>'
     )
     bool_value = BoolParam(False)  # default editor is 'bool' for BoolValue
     bool_value_with_text = Param(False).ui(
@@ -68,7 +81,6 @@ class EditorsGroup(Object):
         '   <li>enabled (bool)</li>'
         '   <li>tooltip (str)</li>'
         '</ul>'
-        '<br>'
     )
     # defaut editor id 'choice' for ChoiceValue
     choice_value = Param('WIP', MyChoices)
@@ -89,7 +101,6 @@ class EditorsGroup(Object):
         '   <li>enabled (bool)</li>'
         '   <li>tooltip (str)</li>'
         '</ul>'
-        '<br>'
     )
     multichoice = Param(['WIP'], MyMultiChoices).ui(
         editor='multichoice', tooltip='Select one or more item in this awesome list !'
@@ -107,18 +118,61 @@ class EditorsGroup(Object):
         '   <li>enabled (bool)</li>'
         '   <li>tooltip (str)</li>'
         '</ul>'
-        '<br>'
     )
     textarea = Param('This\nIs\nMultiline\nEditable').ui(
         editor='textarea',
         tooltip='This text is editable, hit "Apply" to save.'
     )
-    read_only_textarea = Param('This\nIs\nMultiline\n-NOT Editable !').ui(
+    read_only_textarea = Param('This is a html Multiline<br><font color="red">NOT Editable !</font>').ui(
         editor='textarea',
         read_only=True,
-        tooltip='This text is not editable... (read_only=True)'
+        tooltip='This text is not editable... (read_only=True)',
+        html=True
     )
 
-    password = Param("").ui(editor="password")
+    password_doc = Label(
+        '<HR><H2>'
+        'The <u>password</u> editor shows a text field with password format (hidden characters)<br>'
+        '</H2>'
+        'Options are:'
+        '<ul>'
+        '   <li>placeholder (str)</li>'
+        '   <li>read_only (bool)</li>'
+        '   <li>enabled (bool)</li>'
+        '   <li>tooltip (str)</li>'
+        '</ul>'
+    )
+    password = Param("password").ui(editor="password")
 
+    date_doc = Label(
+        '<HR><H2>'
+        'The <u>datetime</u> editor shows a date with the given format </br>'
+        'You can edit the date with a calendar </br>'
+        'The value stored is in seconds since epoch'
+        '</H2>'
+        'Options are:'
+        '<ul>'
+        '   <li>format (str)</li>'
+        '   <li>minimum (seconds since epoch)</li>'
+        '   <li>maximum (seconds since epoch)</li>'
+        '   <li>read_only (bool)</li>'
+        '   <li>enabled (bool)</li>'
+        '   <li>tooltip (str)</li>'
+        '</ul>'
+    )
     date = Param(time.time()).ui(editor="datetime")
+
+    progress_doc = Label(
+        '<HR><H2>'
+        'The <u>percent</u> editor shows a progress bar<br>'
+        '</H2>'
+        'Options are:'
+        '<ul>'
+        '   <li>minimum (float)</li>'
+        '   <li>maximum (float)</li>'
+        '   <li>read_only (bool)</li>'
+        '   <li>enabled (bool)</li>'
+        '   <li>tooltip (str)</li>'
+        '</ul>'
+    )
+    progress = Param(75).ui(editor="percent")
