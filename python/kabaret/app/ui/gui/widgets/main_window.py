@@ -189,7 +189,6 @@ class MainWindowManager(object):
                     *view_args, **view_kwargs)
 
         dock = self._create_dock_widget(self.dock_closed, view.view_title(), self.main_window, view)
-        dock.setFeatures(QtWidgets.QDockWidget.DockWidgetMovable)
         dock.visibilityChanged.connect(
             lambda visible, dock=dock, view=view: self.dock_visibility_changed(visible, dock, view)
         )
