@@ -8,7 +8,7 @@ from qtpy import QtWidgets, QtGui, QtCore
 from ..event_filters import IgnoreMouseButton
 
 
-class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
+class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
     '''
     This editor lets you choose several items in a choice list.
 
@@ -41,19 +41,8 @@ class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
     def __init__(self, parent, options):
         super(MultiChoiceValueEditor, self).__init__(parent)
 
-        self._list = QtWidgets.QListWidget(self)
-        # UGLY BUT SEE #FUCKLAYOUT
-        parent.setMinimumHeight(32)
-        parent.setMaximumHeight(32)
-
-        lo = QtWidgets.QHBoxLayout()
-        lo.setContentsMargins(0,0,0,0)
-        self.setLayout(lo)
-
-        lo.addWidget(self._list)
-
-        self._list.viewport().installEventFilter(IgnoreMouseButton(self))
-        self._list.installEventFilter(IgnoreMouseButton(self))
+        self.viewport().installEventFilter(IgnoreMouseButton(self))
+        self.installEventFilter(IgnoreMouseButton(self))
         self.apply_options(options)
 
         self._editable = True
@@ -72,6 +61,10 @@ class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
         Visual cue show also be given to the user.
         '''
         self.setEnabled(b)
+        if b:
+            self.setSelectionMode(self.ExtendedSelection)
+            self.itemActivated.connect(self._on_item_activate)
+            self.itemChanged.connect(self._on_item_changed)
 
     def apply_options(self, options):
         '''
@@ -80,31 +73,17 @@ class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
         '''
         self._sorted = options.get('sorted', False)
 
-        self._editable = (
-            not options.get('read_only') and options.get('enabled', True)
-        )
-        self.set_editable(self._editable)
-
-        if self._editable:
-            self._list.setSelectionMode(self._list.ExtendedSelection)
-            self._list.itemActivated.connect(self._on_item_activate)
-            self._list.itemChanged.connect(self._on_item_changed)
-
-        tooltip = options.get('tooltip')
-        if tooltip:
-            self.setToolTip(tooltip)
-
     def update(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.
         '''
-        self._list.blockSignals(True)
+        self.blockSignals(True)
         # this is because needs_choices() returns True
         value, choices = self.fetch_value()
         self._current_value = value     # avoid copy
 
-        self._list.clear()
+        self.clear()
         try:
             remaining = set(self._current_value)
         except TypeError as err:
@@ -116,7 +95,7 @@ class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
                 label = ''
             else:
                 label = str(choice)
-            item = QtWidgets.QListWidgetItem(label, self._list)
+            item = QtWidgets.QListWidgetItem(label, self)
             item._choice = choice
 
             if not self._editable:
@@ -141,7 +120,7 @@ class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
                 label = ''
             else:
                 label = str(choice)
-            item = QtWidgets.QListWidgetItem(label, self._list)
+            item = QtWidgets.QListWidgetItem(label, self)
             item._choice = choice
 
             if not self._editable:
@@ -154,16 +133,22 @@ class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
                 item.setIcon(icon)
 
         if self._sorted:
-            self._list.sortItems()
+            self.sortItems()
 
-        # This is ugly but #FUCKLAYOUT
-        # I spent way to much time trying to fix this correctly. I'll let the user resize with MMB... :/
-        parent = self.parentWidget()
-        hint = self._list.sizeHintForRow(0) * (self._list.count() + 1)
-        parent.setMinimumHeight(hint)
+        self.setMinimumSize(self.minimumSizeHint())
 
-        self._list.blockSignals(False)
+        self.blockSignals(False)
         self._on_updated()
+
+    def minimumSizeHint(self, *args, **kwargs):
+        if self.model().rowCount() == 0:
+            return QtCore.QSize(self.width(), 0)
+        return QtCore.QSize(self.width(), (self.model().rowCount() + 0.3) * self.sizeHintForRow(0))
+
+    def sizeHint(self, *args, **kwargs):
+        if self.model().rowCount() == 0:
+            return QtCore.QSize(self.width(), 0)
+        return QtCore.QSize(self.width(), (self.model().rowCount() + 0.4) * self.sizeHintForRow(0))
 
     def _on_item_activate(self, item):
         checked = item.checkState()
@@ -195,9 +180,9 @@ class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
         needs to be applied.
         '''
         # This will not happend, the changes are directly applied.
-        self._list.setProperty('edited', True)
-        self._list.setProperty('applying', False)
-        self._list.style().polish(self)
+        self.setProperty('edited', True)
+        self.setProperty('applying', False)
+        self.style().polish(self)
 
     def _show_applied(self):
         '''
@@ -208,22 +193,22 @@ class MultiChoiceValueEditor(QtWidgets.QWidget, Editor_Interface):
         If you are using the Editor without this kind of round trip,
         you can call update here.
         '''
-        self._list.setProperty('applying', True)
+        self.setProperty('applying', True)
 
     def _show_clean(self):
         '''
         Must be implemented to show that the displayed value is 
         up to date.
         '''
-        self._list.setProperty('edited', False)
-        self._list.setProperty('applying', False)
-        self._list.style().polish(self)
+        self.setProperty('edited', False)
+        self.setProperty('applying', False)
+        self.style().polish(self)
 
     def _show_error(self, error_message):
         '''
         Must be implemented to show that the given error occured.
         '''
-        self._list.setProperty('error', True)
-        self._list.style().polish(self)
+        self.setProperty('error', True)
+        self.style().polish(self)
         msg = '/!\\ ERROR: ' + error_message
-        self._list.setToolTip(self.toolTip() + '\n' + msg)
+        self.setToolTip(self.toolTip() + '\n' + msg)

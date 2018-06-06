@@ -38,9 +38,9 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         # another way to have the text edit not too big for more time that I should :'(
         parent.setFixedHeight(100)
 
-        self.setLayout(QtWidgets.QHBoxLayout())
-        self.layout().setContentsMargins(0, 0, 0, 0)
-        self.layout().setSpacing(0)
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.layout().setContentsMargins(1, 2, 1, 2)
+        self.layout().setSpacing(1)
 
         self._te = QtWidgets.QTextEdit(self)
         self._te.viewport().installEventFilter(IgnoreMouseButton(self._te))
@@ -51,7 +51,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         self._apply_button.setEnabled(False)
 
         self.layout().addWidget(self._te)
-        self.layout().addWidget(self._apply_button, alignment=QtCore.Qt.AlignTop)
+        self.layout().addWidget(self._apply_button, alignment=QtCore.Qt.AlignRight)
 
         self.apply_options(options)
 
@@ -62,6 +62,8 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         '''
         self._te.setReadOnly(not b)
         self._apply_button.setVisible(b)
+        if b:
+            self._te.textChanged.connect(self._show_edited)
 
     def apply_options(self, options):
         '''
@@ -69,19 +71,6 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         described by the options dict.
         '''
         self._show_html = options.get('html', True)
-
-        if not options.get('enabled', True):
-            self.set_editable(False)
-            self.setEnabled(False)
-
-        if options.get('read_only', False):
-            self.set_editable(False)
-        else:
-            self._te.textChanged.connect(self._show_edited)
-
-        tooltip = options.get('tooltip')
-        if tooltip:
-            self.setToolTip(tooltip)
 
     def _apply_edit(self):
         self.apply()
@@ -95,7 +84,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         if not self._show_html:
             self._te.setPlainText(txt)
         else:
-            self._te.setText(txt)
+            self._te.setHtml(txt)
         self._on_updated()
 
     def get_edited_value(self):
