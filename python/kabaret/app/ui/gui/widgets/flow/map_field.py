@@ -77,6 +77,12 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         self.sort_by = -1
         self.sort_order = _str_to_qt_order('asc')
 
+    def apply_options(self, ui_config):
+        self.sort_by = ui_config.get('sort_by', -1)
+        self.sort_order = _str_to_qt_order(ui_config.get('sort_order', 'asc'))
+        self.auto_fit = ui_config.get('auto_fit', True)
+        self.columns_width = ui_config.get('columns_width')
+
     def column_id(self, column_text):
         for i, col in enumerate(self.columns):
             if col.upper() == column_text.upper():
@@ -263,10 +269,10 @@ def _str_to_qt_order(string):
 class MapField(FlowField):
 
     def __init__(self, parent, session, oid, ui_config=None):
-        super(MapField, self).__init__(parent, session, oid, ui_config)
         self._mapped_action_manager = None
         self._mapped_action_menu = None
         self._map_tree = None
+        super(MapField, self).__init__(parent, session, oid, ui_config)
 
     def build_children(self):
         return
@@ -354,10 +360,7 @@ class MapField(FlowField):
 
         fle.setVisible(self.ui_config.get('show_filter', False))
 
-        self._map_tree.sort_by = self.ui_config.get('sort_by', -1)
-        self._map_tree.sort_order = _str_to_qt_order(self.ui_config.get('sort_order', 'asc'))
-        self._map_tree.auto_fit = self.ui_config.get('auto_fit', True)
-        self._map_tree.columns_width = self.ui_config.get('columns_width')
+        self._map_tree.apply_options(self.ui_config)
 
         tree.setItemWidget(self, 1, w)
         self.update_content()
