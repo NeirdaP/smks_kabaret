@@ -5,6 +5,12 @@ from .interface import Editor_Interface
 from qtpy import QtWidgets, QtCore
 
 
+class NoWheelDateTimeEdit(QtWidgets.QDateTimeEdit):
+
+    def wheelEvent(self, *args, **kwargs):
+        event = args[0]
+        event.ignore()
+
 class DateTimeValueEditor(QtWidgets.QWidget, Editor_Interface):
     '''
     This editor lets you enter any value as its python representation.
@@ -31,7 +37,7 @@ class DateTimeValueEditor(QtWidgets.QWidget, Editor_Interface):
         super(DateTimeValueEditor, self).__init__(parent)
         self._layout = QtWidgets.QHBoxLayout()
         self.setLayout(self._layout)
-        self.time_editor = QtWidgets.QDateTimeEdit(self)
+        self.time_editor = NoWheelDateTimeEdit(self)
         self.calendar = QtWidgets.QCalendarWidget()
         self.calendar.activated.connect(self.calendar_activated)
         self._open_canlendar_btn = QtWidgets.QPushButton(self)
@@ -82,10 +88,14 @@ class DateTimeValueEditor(QtWidgets.QWidget, Editor_Interface):
         Your code should call self._on_updated() at the end.
         The value is stored in seconds
         '''
-        date = QtCore.QDateTime()
-        date.setMSecsSinceEpoch(int(self.fetch_value()*1000))
-        self.time_editor.setDateTime(date)
-        self._on_updated()
+        try:
+            date = QtCore.QDateTime()
+            date.setMSecsSinceEpoch(int(self.fetch_value()*1000))
+            self.time_editor.setDateTime(date)
+        except Exception as e:
+            self.show_exception(e)
+        else:
+            self._on_updated()
 
     def get_edited_value(self):
         '''
