@@ -14,8 +14,6 @@ class LabelEditor(QtWidgets.QLabel, Editor_Interface):
 
     Options:
         label:      the text to display, may be html
-        tooltip:    the widget tooltip
-
     '''
 
     @classmethod

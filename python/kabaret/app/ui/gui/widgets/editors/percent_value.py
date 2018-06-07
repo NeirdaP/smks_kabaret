@@ -15,10 +15,7 @@ class PercentValueEditor(QtWidgets.QProgressBar, Editor_Interface):
     Options:
         minimum: float (0)
         maximum: float (100)
-        display_text: bool (True) - Display value in text or not
-        read_only:  bool (False) - Prevent editing
-        enabled:    gray out the widget (implies read-only)
-        tooltip:    the widget tooltip
+        display_text: bool (True) - Display also value in text or not
     '''
 
     @classmethod

@@ -15,10 +15,6 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
 
     Options:
         sorted:     bool (False) - sorts the choices
-        read_only:  bool (False) - Prevent editing
-        enabled:    <=> not read_only
-        tooltip:    the widget tooltip
-
     '''
     @classmethod
     def can_edit(cls, editor_type_name):

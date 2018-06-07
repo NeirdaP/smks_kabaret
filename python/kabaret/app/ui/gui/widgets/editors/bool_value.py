@@ -16,10 +16,6 @@ class BoolValueEditor(QtWidgets.QCheckBox, Editor_Interface):
     Options:
         true_text:  str ('Yes') - Label when value is True
         false_text:  str ('No') - Label when value is False
-        read_only:  bool (False) - Prevent editing
-        enabled:    gray out the widget (implies read-only)
-        tooltip:    the widget tooltip
-
     '''
 
     @classmethod

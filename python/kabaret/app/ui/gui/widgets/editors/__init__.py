@@ -13,7 +13,7 @@ from .multichoice_value import MultiChoiceValueEditor
 from .textarea import TextAreaEditor
 from .label import LabelEditor
 from .password_value import PasswordEditor
-from .time_value import TimeValueEditor
+from .time_value import DateTimeValueEditor, DateValueEditor
 from .percent_value import PercentValueEditor
 
 
@@ -51,7 +51,8 @@ def editor_factory():
         _FACTORY.register_editor_type(MultiChoiceValueEditor)
         _FACTORY.register_editor_type(TextAreaEditor)
         _FACTORY.register_editor_type(LabelEditor)
-        _FACTORY.register_editor_type(TimeValueEditor)
+        _FACTORY.register_editor_type(DateTimeValueEditor)
+        _FACTORY.register_editor_type(DateValueEditor)
         _FACTORY.register_editor_type(PercentValueEditor)
 
     return _FACTORY

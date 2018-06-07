@@ -13,10 +13,7 @@ class PythonValueEditor(QtWidgets.QLineEdit, Editor_Interface):
         N/A     all value can be represented by this editor.
 
     Options:
-        read_only:  bool (False) - Prevent editing
-        enabled:    gray out the widget (implies read-only)
-        tooltip:    the widget tooltip
-
+        placeholder:  str - string displayed when the editor is empty
     '''
 
     @classmethod

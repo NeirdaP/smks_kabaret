@@ -9,10 +9,6 @@ class PasswordEditor(PythonValueEditor):
 
     Editor Type Names:
         password
-
-    Options:
-        enabled:    gray out the widget (implies read-only)
-        tooltip:    the widget tooltip
     '''
 
     @classmethod

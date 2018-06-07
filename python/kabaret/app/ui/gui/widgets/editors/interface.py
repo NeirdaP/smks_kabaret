@@ -5,6 +5,21 @@
 
 
 class Editor_Interface(object):
+    '''
+    This editor interface which define available behaviors for all kabaret editors
+
+    Function:
+        can_edit:           return True if the editor can handle the editor type
+        needs_choices:      return True if the editor can accept only value among a choices list
+        set_editable:       configure the editor according to the 'editable' property
+        apply_options:      configure the editor according to ui configuration (dict of property)
+        update:             update the editor value according to the getter (using fetch_value)
+        get_edited_value:   return the editor value formatted for the setter
+
+    Options: (needs to be applied by the editor parent)
+        editable:   implies read-only
+        tooltip:    the widget tooltip
+    '''
 
     @classmethod
     def can_edit(cls, editor_type_name):
