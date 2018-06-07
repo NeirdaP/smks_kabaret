@@ -138,7 +138,7 @@ class NavigationOIDControls(QtWidgets.QWidget):
         self._navigator = navigator
 
         self.bt_font = self.font()
-        self.bt_font.setPointSize(self.bt_font.pointSize() * 2)
+        self.bt_font.setPointSize(self.bt_font.pointSize() * 1.5)
 
         self._flow_lo = FlowLayout()
         self.setLayout(self._flow_lo)
