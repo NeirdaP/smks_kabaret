@@ -140,36 +140,18 @@ class NavigationOIDControls(QtWidgets.QWidget):
         self.bt_font = self.font()
         self.bt_font.setPointSize(self.bt_font.pointSize() * 2)
 
-        self.home_bt = None
-
         self._flow_lo = FlowLayout()
         self.setLayout(self._flow_lo)
 
     def update(self):
         self._flow_lo.clear()
 
-        self._flow_lo.addWidget(self._create_home_bt())
         label_to_oid = self._navigator.split_current_oid()
         for label, goto_oid in label_to_oid:
             tb = NavigationButton(label, goto_oid, self)
             self._flow_lo.addWidget(tb)
 
-    def _create_home_bt(self):
-        self.home_bt = QtWidgets.QToolButton(self)
-        self.home_bt.setProperty('no_border', True)
-        self.home_bt.setText('/')
-        self.home_bt.setIcon(resources.get_icon(
-            ('icons.gui', 'home'),
-            disabled_ref=('icons.gui', 'home-outline')
-        ))
-        self.home_bt.clicked.connect(self._goto_home)
-        self.home_bt.setEnabled(self._navigator.current_oid is not None and self._navigator.current_oid() != '/Home')
-        return self.home_bt
-
     def _goto_home(self):
-        in_new_view = (
-            QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
-        )
         self._navigator.goto_root()
 
     def _goto(self, oid):
@@ -216,14 +198,27 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         ))
         self.next_bt.clicked.connect(self._on_next_bt)
 
+        self.home_bt = QtWidgets.QToolButton(self)
+        self.home_bt.setProperty('no_border', True)
+        self.home_bt.setText('/')
+        self.home_bt.setIcon(resources.get_icon(
+            ('icons.gui', 'home'),
+            disabled_ref=('icons.gui', 'home-outline')
+        ))
+        self.home_bt.clicked.connect(self._goto_home)
+
         bt_lo = QtWidgets.QHBoxLayout()
         bt_lo.setContentsMargins(0, 0, 0, 0)
         bt_lo.setSpacing(0)
         bt_lo.addWidget(self.prev_bt)
         bt_lo.addWidget(self.up_bt)
         bt_lo.addWidget(self.next_bt)
+        bt_lo.addWidget(self.home_bt)
 
         self.setLayout(bt_lo)
+
+    def _goto_home(self):
+        self._navigator.goto_root()
 
     def _on_prev_bt(self):
         # TODO: handle optional new view
@@ -241,6 +236,7 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         self.prev_bt.setEnabled(self._navigator.has_prev())
         self.up_bt.setEnabled(self._navigator.has_parent())
         self.next_bt.setEnabled(self._navigator.has_next())
+        self.home_bt.setEnabled(self._navigator.current_oid is not None and self._navigator.current_oid() != '/Home')
 
 
 class NavigationBar(QtWidgets.QWidget):
