@@ -19,13 +19,9 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
 
     Options:
         sorted:     bool (False) - sorts the choices
-        read_only:  bool (False) - Prevent editing
-        enabled:    <=> not read_only
-        tooltip:    the widget tooltip
 
     Deprecated options from previous kabaret versions:
         allow_add:  Use must use child actions to provide this fonctionality
-
     '''
     @classmethod
     def can_edit(cls, editor_type_name):

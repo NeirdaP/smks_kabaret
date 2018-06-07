@@ -15,11 +15,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         textarea
 
     Options:
-        html:       bool (True)  - Automatically show html as rich text 
-        read_only:  bool (False) - Prevent editing
-        enabled:    gray out the widget (implies read-only)
-        tooltip:    the widget tooltip
-
+        html:       bool (True)  - Automatically show html as rich text
     '''
 
     @classmethod

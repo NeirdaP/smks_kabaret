@@ -28,13 +28,22 @@ class EditorsGroup(Object):
         'Every relation can have its GUI representation configured:'
         '</H2>'
         '<pre>\n'
-        '    class MyObject(Object):\n'
-        '        my_child = Child(MyChild).ui(hidden=True, label="The Child", group="Group Name")'
+        '\tclass MyObject(Object):\n'
+        '\t  my_child = Param(MyChild).ui(hidden=True, label="The Child", group="Group Name")'
         '</pre>\n'
-        '<H2>'
+        'Base options are:'
+        '<ul>'
+        '   <li>editable (bool)\t\t- set the editor writable or read-only</li>'
+        '   <li>tooltip (str)\t\t- define the tooltip content</li>'
+        '   <li>label (str)\t\t- define the editor label</li>'
+        '   <li>group (str)\t\t- define the editors group where the editor will be</li>'
+        '   <li>hidden (bool)\t\t- if True, the editor will be hidden unless the "show hidden value" is activated</li>'
+        '</ul>'
+        '<H4>'
         'Additionnaly to the group, label and visibility, you can control<br>'
         'which "Editor" is used when the related Object is a Value.<br>'
         'Here are examples of the default available editors.'
+        '</H4>'
     )
 
     text_doc = Label(
@@ -44,9 +53,6 @@ class EditorsGroup(Object):
         'Options are:'
         '<ul>'
         '   <li>placeholder (str)</li>'
-        '   <li>read_only (bool)</li>'
-        '   <li>enabled (bool)</li>'
-        '   <li>tooltip (str)</li>'
         '</ul>'
     )
     text = Param("").ui(placeholder="Enter your value")
@@ -59,10 +65,11 @@ class EditorsGroup(Object):
         '<ul>'
         '   <li>true_text (str)</li>'
         '   <li>false_text (str)</li>'
-        '   <li>read_only (bool)</li>'
-        '   <li>enabled (bool)</li>'
-        '   <li>tooltip (str)</li>'
         '</ul>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\t  bool_value = Param(False).ui(editor="bool", true_text="This is True", false_text="This is False")'
+        '</pre>\n'
     )
     bool_value = BoolParam(False)  # default editor is 'bool' for BoolValue
     bool_value_with_text = Param(False).ui(
@@ -77,10 +84,15 @@ class EditorsGroup(Object):
         'Options are:'
         '<ul>'
         '   <li>sorted (bool)</li>'
-        '   <li>read_only (bool)</li>'
-        '   <li>enabled (bool)</li>'
-        '   <li>tooltip (str)</li>'
         '</ul>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\tclass MyChoices(values.ChoiceValue):\n'
+        '\t  CHOICES = ["WIP", "RVW", "RTK", "DONE"]\n'
+        '\t(...)\n'
+        '\t  # defaut editor id "choice" for ChoiceValue\n'
+        '\t  choice_value = Param("WIP", MyChoices)'
+        '</pre>\n'
     )
     # defaut editor id 'choice' for ChoiceValue
     choice_value = Param('WIP', MyChoices)
@@ -88,6 +100,11 @@ class EditorsGroup(Object):
     text_choice_doc = Label(
         '<H3>'
         'You can still use another editor if you prefer'
+        '</H3>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\t  text_choice_value = Param("WIP", MyChoices).ui(editor="python")'
+        '</pre>\n'
     )
     text_choice_value = Param('WIP', MyChoices).ui(editor='python')
 
@@ -97,10 +114,16 @@ class EditorsGroup(Object):
         'Options are:'
         '<ul>'
         '   <li>sorted (bool)</li>'
-        '   <li>read_only (bool)</li>'
-        '   <li>enabled (bool)</li>'
-        '   <li>tooltip (str)</li>'
         '</ul>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\tclass MyMultiChoices(values.ChoiceValue):\n'
+        '\t  CHOICES = ["WIP", "RVW", "RTK", "DONE"]\n'
+        '\t  STRICT_CHOICES = False\n'
+        '(...)\n'
+        '\t  multichoice_value = Param(["WIP"], editor="multichoice",'
+        ' tooltip="Select one or more item in this awesome list !")'
+        '</pre>\n'
     )
     multichoice = Param(['WIP'], MyMultiChoices).ui(
         editor='multichoice', tooltip='Select one or more item in this awesome list !'
@@ -114,10 +137,13 @@ class EditorsGroup(Object):
         'Options are:'
         '<ul>'
         '   <li>html (bool)</li>'
-        '   <li>read_only (bool)</li>'
-        '   <li>enabled (bool)</li>'
-        '   <li>tooltip (str)</li>'
         '</ul>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\t  textarea = Param("This is a html Multiline'
+        '&lt;br&gt;&lt;font color="red"&gt;NOT Editable !&lt;/font&gt;", editor="textarea",'
+        '\n\t    tooltip="This text is not editable... (editable=False)"), editable=False, html=True)'
+        '</pre>\n'
     )
     textarea = Param('This\nIs\nMultiline\nEditable').ui(
         editor='textarea',
@@ -125,8 +151,8 @@ class EditorsGroup(Object):
     )
     read_only_textarea = Param('This is a html Multiline<br><font color="red">NOT Editable !</font>').ui(
         editor='textarea',
-        read_only=True,
-        tooltip='This text is not editable... (read_only=True)',
+        editable=False,
+        tooltip='This text is not editable... (editable=False)',
         html=True
     )
 
@@ -137,10 +163,11 @@ class EditorsGroup(Object):
         'Options are:'
         '<ul>'
         '   <li>placeholder (str)</li>'
-        '   <li>read_only (bool)</li>'
-        '   <li>enabled (bool)</li>'
-        '   <li>tooltip (str)</li>'
         '</ul>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\t  password = Param("password").ui(editor="password")'
+        '</pre>\n'
     )
     password = Param("password").ui(editor="password")
 
@@ -155,12 +182,14 @@ class EditorsGroup(Object):
         '   <li>format (str)</li>'
         '   <li>minimum (seconds since epoch)</li>'
         '   <li>maximum (seconds since epoch)</li>'
-        '   <li>read_only (bool)</li>'
-        '   <li>enabled (bool)</li>'
-        '   <li>tooltip (str)</li>'
         '</ul>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\t  datetime = Param(time.time()).ui(editor="datetime", format="MM/yyyy HH:ss")'
+        '</pre>\n'
     )
-    date = Param(time.time()).ui(editor="datetime")
+    datetime = Param(time.time()).ui(editor="datetime", format="MM/yyyy HH:ss")
+    date = Param(time.time()).ui(editor="date")
 
     progress_doc = Label(
         '<HR><H2>'
@@ -170,9 +199,11 @@ class EditorsGroup(Object):
         '<ul>'
         '   <li>minimum (float)</li>'
         '   <li>maximum (float)</li>'
-        '   <li>read_only (bool)</li>'
-        '   <li>enabled (bool)</li>'
-        '   <li>tooltip (str)</li>'
+        '   <li>display_text (bool) - display also progression in text or not'
         '</ul>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\t  progress = Param(75).ui(editor="percent")'
+        '</pre>\n'
     )
     progress = Param(75).ui(editor="percent")
