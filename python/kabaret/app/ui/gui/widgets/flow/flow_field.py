@@ -56,7 +56,7 @@ class ObjectActionMenuManager(object):
 
         actions = []
         for index, group, path, data in actions_info:
-            enabled = data.get('ui', {}).get('enabled', True)
+            enabled = data.get('ui', {}).get('editable', True)
             icon_name = data.get('action_icon') or 'action'
             if isinstance(icon_name, six.string_types):
                 icon_ref = ('icons.flow', icon_name)
@@ -104,7 +104,7 @@ class ObjectActionMenuManager(object):
 
         actions = []
         for index, group, path, data in actions_info:
-            enabled = data.get('ui', {}).get('enabled', True)
+            enabled = data.get('ui', {}).get('editable', True)
             icon_name = data.get('action_icon') or 'action'
             if isinstance(icon_name, six.string_types):
                 icon_ref = ('icons.flow', icon_name)

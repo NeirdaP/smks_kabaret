@@ -126,11 +126,12 @@ class FormField(QtWidgets.QTreeWidgetItem):
         wrapper.setLayout(layout)
         return wrapper
 
-    def setItemWidget(self, w, col=1):
+    def setItemWidget(self, w, col=1, alignment=QtCore.Qt.AlignLeft):
         tree = self.treeWidget()
         tree.setItemWidget(self, col, w)
         if col == 0:
             tree.setFirstItemColumnSpanned(self, True)
+        self.setTextAlignment(col, alignment)
 
 
 class FormTree(QtWidgets.QTreeWidget):

@@ -675,7 +675,6 @@ class ParamField(FlowField):
         tree = self.treeWidget()
 
         w = QtWidgets.QWidget(tree)
-        w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
         resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
@@ -686,14 +685,14 @@ class ParamField(FlowField):
         self._editor = editor_factory().create(
             w, editor_type, self.ui_config
         )
-        self._editor.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
+        # self._editor.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
 
         getter = self._get_value
         if self._editor.needs_choices():
             getter = self._get_value_and_choices
         self._editor.configure(getter, self._set_value, self._get_icon_for)
 
-        self._editor.set_editable(self.ui_config.get('editable', True) and not self.ui_config.get('read_only', False))
+        self._editor.set_editable(self.ui_config.get('editable', True))
 
         self._editor.setToolTip(self.ui_config.get('tooltip', None))
 
@@ -703,6 +702,7 @@ class ParamField(FlowField):
             self.session, w, tree.show_action_dialog
         )
         w.layout().addWidget(actions_menu)
+        w.layout().addStretch()
         actions_menu.load_actions(self.oid)
 
         if self._label:
