@@ -344,15 +344,15 @@ class MapField(FlowField):
 
         top_lo.addStretch()
 
+        summary = ObjectSummary(self.session, w)
+        summary.load_summary(self.oid)
+        top_lo.addWidget(summary)
+
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog
         )
         top_lo.addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
-
-        summary = ObjectSummary(self.session, w)
-        summary.load_summary(self.oid)
-        top_lo.addWidget(summary)
 
         default_height = self.ui_config.get('default_height')
         if default_height:
