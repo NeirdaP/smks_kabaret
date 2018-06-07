@@ -396,6 +396,91 @@ class Get_Parent_Oid(Cmd):
                 
         return self.actor().home_root().Home.oid()
 
+@FlowCmds.cmd
+class Get_Navigable_Oids(Cmd):
+    '''
+    Drop all the Flow projects so they can (should :p) be
+    garbage collected.
+    Next attemp to access a project will reload its sources
+    before instanciatin it.
+    '''
+
+    def _decode(self, from_oid, full_oid):
+        self._from_oid = from_oid
+        self._full_oid = full_oid
+
+    def _execute(self):
+        # FIXME: this code from old kabarer should be cleaned.
+        from_oid = self._from_oid
+        full_oid = self._full_oid
+
+        object = self.actor().get_object(from_oid)
+        if object is None:
+            return [from_oid]
+
+        def allow_relation(r):
+            return (
+                # not r.name == object.name()
+                not r.name.startswith('_')
+                and r.related_type
+                and not r.is_hidden()
+                and not issubclass(r.related_type, flow.Action)
+                and not issubclass(r.related_type, flow.values.Value)
+            )
+
+        # FIXME: this should be handled by the relations!
+        def get_related_oid(p, n):
+            return p + '/' + n
+
+        # full oids with siblings:
+
+        names = from_oid.split('/')
+        full_names = full_oid.split('/')
+        subs = '/'.join(full_names[len(names):])
+        if subs:
+            subs = '/' + subs
+
+        parent = object._mng.parent
+
+        parent_oid = parent.oid()
+        if isinstance(parent, flow.MAP_TYPES):
+            ret = [
+                (
+                    ''.join((n, subs)),
+                    get_related_oid(parent_oid, n) + subs
+                )
+                for n in parent.mapped_names()
+            ]
+        else:
+            relations = parent._relations
+            ret = [
+                (
+                    ''.join((r.name, subs)),
+                    get_related_oid(parent_oid, r.name) + subs
+                )
+                for r in relations
+                if allow_relation(r)
+            ]
+
+        # children oids:
+        ret.append(None)  # <--- interpreted by ui as a separator
+
+        object_name = object.name()
+        oid = object.oid()
+        if isinstance(object, flow.MAP_TYPES):
+            ret.extend(
+                [(object_name + '/' + n, get_related_oid(oid, n))
+                 for n in object.mapped_names()]
+            )
+        else:
+            relations = object._relations
+            ret.extend(
+                (object_name + '/' + r.name, get_related_oid(oid, r.name))
+                for r in relations
+                if allow_relation(r)
+            )
+
+        return ret
 
 @FlowCmds.cmd
 class Get_Object_Actions(Cmd):
@@ -766,7 +851,8 @@ class Get_Connection(Cmd):
 @FlowCmds.cmd
 class Call(Cmd):
     '''
-    THIS IS A TEMPORARY COMMAND USED UNTIL WE HAVE A WORKING JOB DISPATCHER.
+    Calls a method or lists methods of an Object.
+    (Use '?' as method_name to receive the list or method names)
     '''
 
     def _decode(self, oid, method_name, args, kwargs):
@@ -817,92 +903,6 @@ class Flush_Projects(Cmd):
 
 
 @FlowCmds.cmd
-class Get_Navigable_Oids(Cmd):
-    '''
-    Drop all the Flow projects so they can (should :p) be
-    garbage collected.
-    Next attemp to access a project will reload its sources
-    before instanciatin it.
-    '''
-
-    def _decode(self, from_oid, full_oid):
-        self._from_oid = from_oid
-        self._full_oid = full_oid
-
-    def _execute(self):
-        # FIXME: this code from old kabarer should be cleaned.
-        from_oid = self._from_oid
-        full_oid = self._full_oid
-
-        object = self.actor().get_object(from_oid)
-        if object is None:
-            return [from_oid]
-
-        def allow_relation(r):
-            return (
-                # not r.name == object.name()
-                not r.name.startswith('_')
-                and r.related_type
-                and not r.is_hidden()
-                and not issubclass(r.related_type, flow.Action)
-                and not issubclass(r.related_type, flow.values.Value)
-            )
-
-        # FIXME: this should be handled by the relations!
-        def get_related_oid(p, n):
-            return p + '/' + n
-
-        # full oids with siblings:
-
-        names = from_oid.split('/')
-        full_names = full_oid.split('/')
-        subs = '/'.join(full_names[len(names):])
-        if subs:
-            subs = '/' + subs
-
-        parent = object._mng.parent
-
-        parent_oid = parent.oid()
-        if isinstance(parent, flow.MAP_TYPES):
-            ret = [
-                (
-                    ''.join((n, subs)),
-                    get_related_oid(parent_oid, n) + subs
-                )
-                for n in parent.mapped_names()
-            ]
-        else:
-            relations = parent._relations
-            ret = [
-                (
-                    ''.join((r.name, subs)),
-                    get_related_oid(parent_oid, r.name) + subs
-                )
-                for r in relations
-                if allow_relation(r)
-            ]
-
-        # children oids:
-        ret.append(None)  # <--- interpreted by ui as a separator
-
-        object_name = object.name()
-        oid = object.oid()
-        if isinstance(object, flow.MAP_TYPES):
-            ret.extend(
-                [(object_name + '/' + n, get_related_oid(oid, n))
-                 for n in object.mapped_names()]
-            )
-        else:
-            relations = object._relations
-            ret.extend(
-                (object_name + '/' + r.name, get_related_oid(oid, r.name))
-                for r in relations
-                if allow_relation(r)
-            )
-
-        return ret
-
-@FlowCmds.cmd
 class Exec_Script(Cmd):
 
     def _decode(self, oid, script, globals_dict):
@@ -929,13 +929,10 @@ class Exec_Script(Cmd):
             if not is_statement:
                 print('-> EVAL:')
                 result = eval(code, globals_dict)
-                print('>>> %r'%(result,))
-                print('---------------------------- Done.')
 
             else:
                 print('-> EXEC:')
                 exec(code, globals_dict)
-                print('---------------------------- Done.')
 
         except Exception as e:
             """Provide context (line number and text) for an error that is caught.
@@ -961,6 +958,10 @@ class Exec_Script(Cmd):
                 errorMessage = format_string.format(*tb)
             m = "\n**********************\n%s\n%s\n**********************" % (errorText, errorMessage)
             print(m)
+
+        else:
+            if not is_statement:
+                print('>>> %r'%(result,))
 
         finally:
             try:
