@@ -129,3 +129,4 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         self._apply_button.setEnabled(False)
         self.setProperty('error', True)
         self.style().polish(self)
+        self.setToolTip('!!!\nERROR: %s' % (error_message,))

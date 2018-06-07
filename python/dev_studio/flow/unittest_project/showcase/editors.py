@@ -24,9 +24,9 @@ class MyMultiChoices(values.ChoiceValue):
 class EditorsGroup(Object):
 
     doc = Label(
-        '<HR><H2>'
+        '<HR><H4>'
         'Every relation can have its GUI representation configured:'
-        '</H2>'
+        '</H4>'
         '<pre>\n'
         '\tclass MyObject(Object):\n'
         '\t  my_child = Param(MyChild).ui(hidden=True, label="The Child", group="Group Name")'
@@ -47,9 +47,9 @@ class EditorsGroup(Object):
     )
 
     text_doc = Label(
-        '<HR><H2>'
+        '<HR><H4>'
         'By <u>default</u> it displays a text field'
-        '</H2>'
+        '</H4>'
         'Options are:'
         '<ul>'
         '   <li>placeholder (str)</li>'
@@ -58,9 +58,9 @@ class EditorsGroup(Object):
     text = Param("").ui(placeholder="Enter your value")
 
     bool_doc = Label(
-        '<HR><H2>'
+        '<HR><H4>'
         'The <u>bool</u> displays a check box'
-        '</H2>'
+        '</H4>'
         'Options are:'
         '<ul>'
         '   <li>true_text (str)</li>'
@@ -78,9 +78,9 @@ class EditorsGroup(Object):
     )  # you can use the 'bool' editor even if not BoolValue
 
     choice_doc = Label(
-        '<HR><H2>'
+        '<HR><H4>'
         'The <u>choice</u> displays a choice menu'
-        '</H2>'
+        '</H4>'
         'Options are:'
         '<ul>'
         '   <li>sorted (bool)</li>'
@@ -109,8 +109,8 @@ class EditorsGroup(Object):
     text_choice_value = Param('WIP', MyChoices).ui(editor='python')
 
     multichoice_doc = Label(
-        '<HR><H2>'
-        'The <u>multichoice</u> editor let you select more than one choice</h2>'
+        '<HR><H4>'
+        'The <u>multichoice</u> editor let you select more than one choice</H4>'
         'Options are:'
         '<ul>'
         '   <li>sorted (bool)</li>'
@@ -130,10 +130,10 @@ class EditorsGroup(Object):
     )
 
     textarea_doc = Label(
-        '<HR><H2>'
+        '<HR><H4>'
         'The <u>textarea</u> editor shows multiple lines of text, and can be resized<br>'
         'with the middle button.<br>'
-        '</H2>'
+        '</H4>'
         'Options are:'
         '<ul>'
         '   <li>html (bool)</li>'
@@ -157,9 +157,9 @@ class EditorsGroup(Object):
     )
 
     password_doc = Label(
-        '<HR><H2>'
+        '<HR><H4>'
         'The <u>password</u> editor shows a text field with password format (hidden characters)<br>'
-        '</H2>'
+        '</H4>'
         'Options are:'
         '<ul>'
         '   <li>placeholder (str)</li>'
@@ -172,11 +172,11 @@ class EditorsGroup(Object):
     password = Param("password").ui(editor="password")
 
     date_doc = Label(
-        '<HR><H2>'
+        '<HR><H4>'
         'The <u>datetime</u> editor shows a date with the given format </br>'
         'You can edit the date with a calendar </br>'
         'The value stored is in seconds since epoch'
-        '</H2>'
+        '</H4>'
         'Options are:'
         '<ul>'
         '   <li>format (str)</li>'
@@ -192,9 +192,9 @@ class EditorsGroup(Object):
     date = Param(time.time()).ui(editor="date")
 
     progress_doc = Label(
-        '<HR><H2>'
+        '<HR><H4>'
         'The <u>percent</u> editor shows a progress bar<br>'
-        '</H2>'
+        '</H4>'
         'Options are:'
         '<ul>'
         '   <li>minimum (float)</li>'
@@ -207,3 +207,14 @@ class EditorsGroup(Object):
         '</pre>\n'
     )
     progress = Param(75).ui(editor="percent")
+
+    error_doc = Label(
+        '<HR><H4>'
+        'Error are handled mostly with the tooltip and the property error="true" which can be handled in stylesheet'
+        '</H4>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\t  date_error = Param(object()).ui(editor="datetime")'
+        '</pre>\n'
+    )
+    date_error = Param(object()).ui(editor="datetime")
