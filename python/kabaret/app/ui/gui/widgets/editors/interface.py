@@ -93,9 +93,7 @@ class Editor_Interface(object):
         try:
             return self._getter()
         except Exception as err:
-            import traceback
-            err_msg = traceback.format_exc()
-            self._show_error(err_msg)
+            self.show_exception(err)
 
     def update(self):
         '''
@@ -117,8 +115,12 @@ class Editor_Interface(object):
         '''
         if self._setter is None:
             raise Exception('Value cannot be edited. (no setter configured)')
-        self._setter(self.get_edited_value())
-        self._show_applied()
+        try:
+            self._setter(self.get_edited_value())
+        except Exception as err:
+            self.show_exception(err)
+        else:
+            self._show_applied()
 
     def _on_edited(self):
         '''
@@ -161,3 +163,8 @@ class Editor_Interface(object):
         Must be implemented to show that the given error occured.
         '''
         raise NotImplementedError()
+
+    def show_exception(self, exception):
+        import traceback
+        err_msg = traceback.format_exc()
+        self._show_error(err_msg)
