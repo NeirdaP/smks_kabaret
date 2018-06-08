@@ -173,6 +173,7 @@ class FormTree(QtWidgets.QTreeWidget):
             }
             QTreeView[form_tree="true"]::item:hover {
                 border: none;
+                color: palette(highlight);
             }
             '''
 

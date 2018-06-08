@@ -359,6 +359,7 @@ class MapField(FlowField):
             w.setFixedHeight(default_height)
 
         fle.setVisible(self.ui_config.get('show_filter', False))
+        fle.setPlaceholderText("Filter...")
 
         self._map_tree.apply_options(self.ui_config)
 

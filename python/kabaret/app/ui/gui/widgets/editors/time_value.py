@@ -67,7 +67,7 @@ class DateTimeValueEditor(QtWidgets.QWidget, Editor_Interface):
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        self.time_editor.setDisplayFormat(options.get("format", "MM/dd/yy HH:mm:ss"))
+        self.time_editor.setDisplayFormat(options.get("format", "yyyy/MM/dd/ HH:mm:ss"))
         date = QtCore.QDateTime()
         date.setMSecsSinceEpoch(int(options.get("minimum", 0)*1000))
         self.time_editor.setMinimumDate(date.date())
@@ -155,5 +155,5 @@ class DateValueEditor(DateTimeValueEditor):
 
     def apply_options(self, options):
         super(DateValueEditor, self).apply_options(options)
-        format = options.get("format", "MM/dd/yy").replace('m','').replace('s','').replace('H','')
+        format = options.get("format", "yyyy/MM/dd/").replace('m','').replace('s','').replace('H','')
         self.time_editor.setDisplayFormat(format)

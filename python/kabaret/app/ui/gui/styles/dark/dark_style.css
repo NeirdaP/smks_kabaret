@@ -254,6 +254,12 @@ QDateEdit {
 QDateTimeEdit {
 	border: 2px solid palette(dark);
 }
+View MapFieldFilterLineEdit {
+    padding: 4px;
+    height: 22px;
+    font-size: 11pt;
+    border-color: palette(light);
+}
 
 /*
 ###############################
@@ -355,6 +361,7 @@ QMenuBar::item:pressed {
     background-color: palette(highlight);
     color: palette(highlightedtext);
 }
+
 
 /*
 ###############################
