@@ -93,7 +93,7 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
         self._on_updated()
 
     def mousePressEvent(self, *args, **kwargs):
-        self.menu().setFixedWidth(self.width())
+        self.menu().setFixedWidth(self.width() + 50)
         super(ChoiceValueEditor, self).mousePressEvent(*args, **kwargs)
 
     def _on_select(self, choice):

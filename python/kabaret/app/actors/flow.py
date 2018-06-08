@@ -1058,7 +1058,7 @@ class RedisValueStore(flow.AbstractValueStore):
     def oss_len(self, key):
         return self._db.zcard(self._key(key))
 
-    def oss_get_score(self, member):
+    def oss_get_score(self, key, member):
         return self._db.zscore(self._key(key))
 
     def oss_set_score(self, key, member, score):

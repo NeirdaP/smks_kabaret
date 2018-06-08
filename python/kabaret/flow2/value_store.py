@@ -10,6 +10,7 @@
 '''
 from __future__ import print_function
 
+import six
 import pprint
 from collections import OrderedDict
 
@@ -60,10 +61,10 @@ class AbstractValueStore(object):
     def oss_len(self, key):
         raise NotImplementedError()
 
-    def oss_get_score(self, member):
+    def oss_get_score(self, key, member):
         raise NotImplementedError()
 
-    def oss_set_score(self, member, score):
+    def oss_set_score(self, key, member, score):
         raise NotImplementedError()
 
     #--- Hash
@@ -169,7 +170,7 @@ class MemoryValueStore(AbstractValueStore):
         except KeyError:
             return []
         return [
-            m 
+            s
             for s, m in sorted(six.iteritems(d))
         ]
 
@@ -183,7 +184,7 @@ class MemoryValueStore(AbstractValueStore):
             return False
 
     def oss_add(self, key, member, score):
-        self.oss_set_score(member, score)
+        self.oss_set_score(key, member, score)
 
     def oss_remove(self, key, member):
         try:
@@ -199,14 +200,14 @@ class MemoryValueStore(AbstractValueStore):
         except KeyError:
             return 0
 
-    def oss_get_score(self, member):
+    def oss_get_score(self, key, member):
         try:
             d = self.store[key]
         except KeyError:
             return None
         return d[member]
 
-    def oss_set_score(self, member, score):
+    def oss_set_score(self, key, member, score):
         try:
             d = self.store[key]
         except KeyError:
