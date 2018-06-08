@@ -76,6 +76,8 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         self.columns_width = None
         self.sort_by = -1
         self.sort_order = _str_to_qt_order('asc')
+        
+        self.installEventFilter(self)
 
     def apply_options(self, ui_config):
         self.sort_by = ui_config.get('sort_by', -1)
@@ -203,6 +205,14 @@ class MapFieldTree(QtWidgets.QTreeWidget):
     def mouseReleaseEvent(self, e):
         self.setDragEnabled(False)
         super(MapFieldTree, self).mouseReleaseEvent(e)
+        
+    def eventFilter(self, *args, **kwargs):
+        event = args[1]
+        if event.type() == QtCore.QEvent.Wheel:
+            super(MapFieldTree, self).eventFilter(*args, **kwargs)
+            event.accept()
+            return True
+        return super(MapFieldTree, self).eventFilter(*args, **kwargs)
 
     def get_item(self, oid):
         # TODO: see if this is worth optimizing this with a id->item map
@@ -342,15 +352,16 @@ class MapField(FlowField):
         fle = MapFieldFilterLineEdit(w, self._map_tree)
         top_lo.addWidget(fle)
 
-        top_lo.addStretch()
+        actions_menu = ObjectActionsMenu(
+            self.session, w, tree.show_action_dialog
+        )
 
         summary = ObjectSummary(self.session, w)
         summary.load_summary(self.oid)
         top_lo.addWidget(summary)
 
-        actions_menu = ObjectActionsMenu(
-            self.session, w, tree.show_action_dialog
-        )
+        top_lo.addStretch()
+
         top_lo.addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
