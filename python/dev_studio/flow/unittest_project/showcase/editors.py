@@ -218,3 +218,14 @@ class EditorsGroup(Object):
         '</pre>\n'
     )
     date_error = Param(object()).ui(editor="datetime")
+
+    thumbnail_doc = Label(
+        '<HR><H4>'
+        'The <u>thumbnail</u> editor shows an image which can be modified by a snapshot<br>'
+        '</H4>'
+        '<H3>Example:</H3>'
+        '<pre>\n'
+        '\t  thumbnail = Param().ui(editor="thumbnail")'
+        '</pre>\n'
+    )
+    thumbnail = Param().ui(editor="thumbnail")

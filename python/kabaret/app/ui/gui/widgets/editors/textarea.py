@@ -1,5 +1,3 @@
-
-
 from .interface import Editor_Interface
 
 from qtpy import QtWidgets, QtCore
@@ -110,7 +108,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         you can call update here.
         '''
         self._apply_button.setEnabled(False)
-        self.setProperty('applying', True)
+        self._te.setProperty('applying', True)
 
     def _show_clean(self):
         '''
@@ -118,15 +116,15 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         up to date.
         '''
         self._apply_button.setEnabled(False)
-        self.setProperty('edited', False)
-        self.setProperty('applying', False)
-        self.style().polish(self)
+        self._te.setProperty('edited', False)
+        self._te.setProperty('applying', False)
+        self._te.style().polish(self)
 
     def _show_error(self, error_message):
         '''
         Must be implemented to show that the given error occured.
         '''
         self._apply_button.setEnabled(False)
-        self.setProperty('error', True)
-        self.style().polish(self)
+        self._te.setProperty('error', True)
+        self._te.style().polish(self)
         self.setToolTip('!!!\nERROR: %s' % (error_message,))

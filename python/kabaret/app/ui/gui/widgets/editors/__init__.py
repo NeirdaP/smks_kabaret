@@ -1,10 +1,6 @@
 '''
-
     Value Editor Factory
-
 '''
-
-_FACTORY = None
 
 from .python_value import PythonValueEditor
 from .bool_value import BoolValueEditor
@@ -15,6 +11,14 @@ from .label import LabelEditor
 from .password_value import PasswordEditor
 from .time_value import DateTimeValueEditor, DateValueEditor
 from .percent_value import PercentValueEditor
+from .thumbnail import ThumbnailEditor
+import kabaret.app.resources
+
+
+kabaret.app.resources.add_folder('kabaret.editors', __file__)
+
+
+_FACTORY = None
 
 
 class EditorFactory(object):
@@ -54,5 +58,6 @@ def editor_factory():
         _FACTORY.register_editor_type(DateTimeValueEditor)
         _FACTORY.register_editor_type(DateValueEditor)
         _FACTORY.register_editor_type(PercentValueEditor)
+        _FACTORY.register_editor_type(ThumbnailEditor)
 
     return _FACTORY
