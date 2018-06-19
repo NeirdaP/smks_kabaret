@@ -928,3 +928,16 @@ class FlowForm(FormTree):
     def run_action(self, action_oid, button):
         self.apply_all_edits()
         self.page.run_action(action_oid, button)
+
+    def fitSize(self):
+        height = 0
+        width = 0
+        for i in range(self.columnCount()):
+            self.resizeColumnToContents(i)
+            width = width + self.columnWidth(i) * 1.15
+        for i in range(self.invisibleRootItem().childCount()):
+            child = self.invisibleRootItem().child(i)
+            for j in range(child.childCount()):
+                height = height + self.visualItemRect(child.child(j)).height()
+            height = height + self.visualItemRect(child).height() * 1.15
+        self.setMinimumSize(width, height)

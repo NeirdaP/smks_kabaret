@@ -93,7 +93,6 @@ class FlowPage(QtWidgets.QWidget):
         dialog = FlowDialog(self, self, self.view, action_oid, action_oid)
 
         def on_dialog_close(result, page=self, oid=action_oid):
-            #print('......> CLOSING ACTION DIALOG', action_oid)
             dialog = page._dialogs.pop(oid)
             dialog.deleteLater()
         dialog.finished.connect(on_dialog_close)
@@ -126,7 +125,16 @@ class FlowPage(QtWidgets.QWidget):
             self.goto(goto_oid)
 
         next_oid = result.get('next_action')
+        # TODO: do not manage dialog identification with oid
         if next_oid is not None:
+            # dirty patch
+            self._dialogs[next_oid] = dialog
+
+            def on_dialog_close(result, page=self, oid=next_oid):
+                page._dialogs.pop(oid)
+
+            dialog.finished.connect(on_dialog_close)
+            # end dirty patch
             page.goto(next_oid)
             return
 
@@ -168,6 +176,7 @@ class FlowDialog(QtWidgets.QDialog):
         super(FlowDialog, self).__init__(parent)
 
         self.setWindowTitle(root_oid)
+        self.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
 
         self.setLayout(QtWidgets.QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
@@ -175,6 +184,7 @@ class FlowDialog(QtWidgets.QDialog):
         self.flow_page = FlowPage(self, view, start_oid, root_oid)
         self.flow_page.set_master_page(master_page)
         self.flow_page.form.configure(**master_page.form.config())
+        self.flow_page.form.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
         self.layout().addWidget(self.flow_page)
 
@@ -186,8 +196,16 @@ class FlowDialog(QtWidgets.QDialog):
             event_filters.MouseResizer(self)
         )
 
+        self.setProperty("dialog", True)
+
+    def fitSize(self):
+        self.flow_page.form.fitSize()
+        self.flow_page.adjustSize()
+        self.adjustSize()
+
     def show(self):
         super(FlowDialog, self).show()
+        self.fitSize()
         self.flow_page.refresh()
 
 
