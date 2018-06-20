@@ -22,6 +22,7 @@ class LabelEditor(QtWidgets.QLabel, Editor_Interface):
 
     def __init__(self, parent, options):
         super(LabelEditor, self).__init__(parent)
+        self.forced_text = None
         self.apply_options(options)
 
     def minimumSizeHint(self, *args, **kwargs):
@@ -34,20 +35,18 @@ class LabelEditor(QtWidgets.QLabel, Editor_Interface):
         pass
 
     def apply_options(self, options):
-        txt = options.get('text', '')
-        self.setText(txt)
-
-    def fetch_value(self):
-        return None
+        self.setWordWrap(options.get("wrap", True))
+        self.forced_text = options.get('text', None)
 
     def apply(self):
         pass
 
-    def _show_edited(self):
-        '''
-        Must be implemented to show that the displayed value
-        needs to be applied.
-        '''
-        self.setProperty('edited', True)
-        self.setProperty('applying', False)
-        self.style().polish(self)
+    def update(self, *args, **kwargs):
+        if self.forced_text is not None:
+            self.setText(self.forced_text)
+        else:
+            self.setText(self.fetch_value())
+        self._on_updated()
+
+    def _show_clean(self):
+        pass
