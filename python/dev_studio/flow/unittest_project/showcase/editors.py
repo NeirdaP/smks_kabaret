@@ -222,10 +222,11 @@ class EditorsGroup(Object):
     thumbnail_doc = Label(
         '<HR><H4>'
         'The <u>thumbnail</u> editor shows an image which can be modified by a snapshot<br>'
+        'The editor will not work if no path is set'
         '</H4>'
         '<H3>Example:</H3>'
         '<pre>\n'
-        '\t  thumbnail = Param().ui(editor="thumbnail")'
+        '\t  thumbnail = Param(<path_to_image>).ui(editor="thumbnail")'
         '</pre>\n'
     )
-    thumbnail = Param().ui(editor="thumbnail")
+    thumbnail = Param(None).ui(editor="thumbnail")
