@@ -14,9 +14,8 @@ from .. import event_filters
 from ..form_tree import FormTree
 from ..editors import editor_factory
 
-from .flow_field import FlowField, ObjectSummary, ObjectActionsMenu
+from .flow_field import FlowField, ObjectSummary, ObjectActionsMenu, ReferencesField
 from .map_field import MapField
-
 
 class ObjectField(FlowField):
 
@@ -799,7 +798,6 @@ class GroupField(FlowField):
                 return True
         return False
 
-
 class FlowForm(FormTree):
 
     def __init__(self, page, parent):
@@ -808,6 +806,7 @@ class FlowForm(FormTree):
         self._config = dict(
             show_hidden_relations=False,
             show_protected_relations=False,
+            show_reference_relations=False,
             group_relations=True,
         )
 
@@ -816,7 +815,7 @@ class FlowForm(FormTree):
     def configure(
         self,
         show_hidden_relations=None, show_protected_relations=None,
-        group_relations=None,
+        show_references_relation=None, group_relations=None, **kwargs
     ):
         if show_hidden_relations is not None:
             self._config['show_hidden_relations'] = show_hidden_relations
@@ -824,6 +823,9 @@ class FlowForm(FormTree):
             self._config['show_protected_relations'] = show_protected_relations
         if group_relations is not None:
             self._config['group_relations'] = group_relations
+        if show_references_relation is not None:
+            self._config['show_reference_relations'] = show_references_relation
+        self._config.update(kwargs)
         self.page.refresh()
 
     def config(self):
@@ -916,11 +918,17 @@ class FlowForm(FormTree):
             for mapped_oid in mapped_oids:
                 ObjectPreviewFied(parent_item, session, mapped_oid, {})
 
+        if self._config['show_reference_relations']:
+            ReferencesField(parent_item, session.cmds.Flow.refs(oid), self.goto_connected, self.goto)
+
     def open(self, oid):
         self.page.open(oid)
 
     def goto(self, oid):
         self.page.goto(oid)
+
+    def goto_connected(self, oid):
+        self.page.goto_connected(oid)
 
     def show_action_dialog(self, action_oid):
         self.page.show_action_dialog(action_oid)

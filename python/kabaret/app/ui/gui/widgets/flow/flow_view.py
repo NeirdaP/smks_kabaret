@@ -75,6 +75,12 @@ class FlowPage(QtWidgets.QWidget):
         )
         self._navigator.goto(oid, in_new_view)
 
+    def goto_connected(self, oid):
+        in_new_view = (
+            QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+        )
+        self._navigator.goto_parent_of(oid, in_new_view)
+
     def show_action_dialog(self, action_oid):
         if not self.session.cmds.Flow.action_needs_dialog(action_oid):
             self.run_action(action_oid, None, from_dialog=False)
@@ -232,6 +238,11 @@ class FlowView(View):
         a.setChecked(False)
         a.toggled.connect(self.set_show_hidden_relations)
 
+        a = self.view_menu.addAction('Show References')
+        a.setCheckable(True)
+        a.setChecked(False)
+        a.toggled.connect(self.set_show_references_relations)
+
         self.view_menu.addAction('Create New View')
         self.view_menu.addSeparator()
         self.view_menu.addAction(
@@ -259,6 +270,9 @@ class FlowView(View):
     def _build(self, top_parent, top_layout, main_parent, header_parent, header_layout):
         self.build_top(top_parent, top_layout, header_parent, header_layout)
         self.build_page(main_parent)
+
+    def set_show_references_relations(self, b):
+        self.page.form.configure(show_references_relation=b)
 
     def set_show_hidden_relations(self, b):
         self.page.form.configure(show_hidden_relations=b)

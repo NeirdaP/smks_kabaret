@@ -12,6 +12,7 @@ from qtpy import QtWidgets, QtCore
 from kabaret.app import resources
 
 from ..form_tree import FormField
+from .ref_by import RefByWidget
 
 
 class ObjectActionMenuManager(object):
@@ -351,3 +352,47 @@ class FlowField(FormField):
 
     def update_content(self):
         raise NotImplementedError(self.__class__.__name__)
+
+
+class ReferencesField(FormField):
+
+    _DEFAULT_EXPANDED_STATE = True
+
+    def __init__(self, parent, oids, leaf_callback, group_callback):
+        self.ref_by_widget = None
+        self.oids = oids
+        self._leaf_callback = leaf_callback
+        self._group_callback = group_callback
+        super(ReferencesField, self).__init__(parent)
+
+    def activated(self, col):
+        if not self.isExpanded():
+            self.setExpanded(True)
+        else:
+            self.setExpanded(False)
+
+    def build_children(self):
+        return
+
+    def build(self):
+        tree = self.treeWidget()
+
+        self.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+
+        label = QtWidgets.QLabel(tree)
+        label.setText("References")
+        tree.setItemWidget(self, 0, label)
+        self.setTextAlignment(0, QtCore.Qt.AlignTop)
+        self.ref_by_widget = RefByWidget(tree, self.oids,
+                                         self._leaf_callback, self._group_callback,
+                                         self.on_tree_hide)
+        tree.setItemWidget(self, 1, self.ref_by_widget)
+        self.setTextAlignment(1, QtCore.Qt.AlignTop)
+
+    def on_tree_hide(self, hidden):
+        if self.ref_by_widget:
+            self.setSizeHint(1, self.ref_by_widget.sizeHint())
+
+    def on_touch_event(self, oid):
+        self.ref_by_widget.refresh()
+        return True

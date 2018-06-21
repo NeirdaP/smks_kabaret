@@ -157,6 +157,19 @@ class Is_Map(Cmd):
         o = self.actor().get_object(self.oid)
         return isinstance(o, flow.MAP_TYPES)
 
+@FlowCmds.cmd
+class Refs(Cmd):
+    '''
+    Returns True if the given oid is a Map
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        return o._mng.refs()
+
 
 @FlowCmds.cmd
 class Get_Mapped_Oids(Cmd):
