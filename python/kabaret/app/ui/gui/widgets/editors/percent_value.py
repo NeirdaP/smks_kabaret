@@ -27,7 +27,8 @@ class PercentValueEditor(QtWidgets.QProgressBar, Editor_Interface):
         return editor_type_name in ('percent', 'progress', )
 
     def __init__(self, parent, options):
-        super(PercentValueEditor, self).__init__(parent)
+        QtWidgets.QProgressBar.__init__(self, parent)
+        Editor_Interface.__init__(self, parent)
         self.apply_options(options)
 
     def set_editable(self, b):

@@ -27,7 +27,8 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
         return editor_type_name in ('choice', 'choices')  # Flow1 used choices... :/
 
     def __init__(self, parent, options):
-        super(ChoiceValueEditor, self).__init__(parent)
+        QtWidgets.QToolButton.__init__(self, parent)
+        Editor_Interface.__init__(self, parent)
         self.apply_options(options)
 
         self.setPopupMode(self.InstantPopup)

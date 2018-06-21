@@ -21,7 +21,8 @@ class LabelEditor(QtWidgets.QLabel, Editor_Interface):
         return editor_type_name == 'label'
 
     def __init__(self, parent, options):
-        super(LabelEditor, self).__init__(parent)
+        QtWidgets.QLabel.__init__(self, parent)
+        Editor_Interface.__init__(self, parent)
         self.forced_text = None
         self.apply_options(options)
 

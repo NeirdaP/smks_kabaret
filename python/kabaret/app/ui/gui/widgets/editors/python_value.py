@@ -25,7 +25,8 @@ class PythonValueEditor(QtWidgets.QLineEdit, Editor_Interface):
         return True     # This editor is the universal fallback
 
     def __init__(self, parent, options):
-        super(PythonValueEditor, self).__init__(parent)
+        QtWidgets.QLineEdit.__init__(self, parent)
+        Editor_Interface.__init__(self, parent)
         self.apply_options(options)
 
     def set_editable(self, b):

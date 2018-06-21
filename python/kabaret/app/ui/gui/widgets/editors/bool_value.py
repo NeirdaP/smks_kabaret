@@ -27,7 +27,8 @@ class BoolValueEditor(QtWidgets.QCheckBox, Editor_Interface):
         return editor_type_name in ('bool', )
 
     def __init__(self, parent, options):
-        super(BoolValueEditor, self).__init__(parent)
+        QtWidgets.QCheckBox.__init__(self, parent)
+        Editor_Interface.__init__(self, parent)
         self.apply_options(options)
 
     def set_editable(self, b):

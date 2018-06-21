@@ -244,7 +244,8 @@ class ThumbnailEditor(QtWidgets.QWidget, Editor_Interface):
         return editor_type_name in ('thumbnail',)
 
     def __init__(self, parent, options):
-        super(ThumbnailEditor, self).__init__(parent)
+        QtWidgets.QWidget.__init__(self, parent)
+        Editor_Interface.__init__(self, parent)
         self._build()
         self.apply_options(options)
 

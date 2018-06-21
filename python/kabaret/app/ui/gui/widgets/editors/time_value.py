@@ -34,7 +34,8 @@ class DateTimeValueEditor(QtWidgets.QWidget, Editor_Interface):
         return editor_type_name in ('timestamp', 'datetime', )
 
     def __init__(self, parent, options):
-        super(DateTimeValueEditor, self).__init__(parent)
+        QtWidgets.QWidget.__init__(self, parent)
+        Editor_Interface.__init__(self, parent)
         self._layout = QtWidgets.QHBoxLayout()
         self.setLayout(self._layout)
         self.time_editor = NoWheelDateTimeEdit(self)

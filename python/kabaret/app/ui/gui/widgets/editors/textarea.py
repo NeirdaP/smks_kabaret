@@ -25,7 +25,8 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         return editor_type_name in ('textarea',)
 
     def __init__(self, parent, options):
-        super(TextAreaEditor, self).__init__(parent)
+        QtWidgets.QWidget.__init__(self, parent)
+        Editor_Interface.__init__(self, parent)
         self._show_html = True
 
         # :'( we should not assume parent has this, but I've been looking for
@@ -64,7 +65,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        self._show_html = options.get('html', True)
+        self._show_html = options.get('html', False)
 
     def _apply_edit(self):
         self.apply()
@@ -96,7 +97,8 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         self._apply_button.setEnabled(True)
         self._te.setProperty('edited', True)
         self._te.setProperty('applying', False)
-        self._te.style().polish(self)
+        self.style().unpolish(self._te)
+        self.style().polish(self._te)
 
     def _show_applied(self):
         '''
@@ -108,7 +110,10 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         you can call update here.
         '''
         self._apply_button.setEnabled(False)
+        self._te.setProperty('edited', False)
         self._te.setProperty('applying', True)
+        self.style().unpolish(self._te)
+        self.style().polish(self._te)
 
     def _show_clean(self):
         '''
@@ -118,7 +123,8 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         self._apply_button.setEnabled(False)
         self._te.setProperty('edited', False)
         self._te.setProperty('applying', False)
-        self._te.style().polish(self)
+        self.style().unpolish(self._te)
+        self.style().polish(self._te)
 
     def _show_error(self, error_message):
         '''
@@ -126,5 +132,6 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         '''
         self._apply_button.setEnabled(False)
         self._te.setProperty('error', True)
-        self._te.style().polish(self)
+        self.style().unpolish(self._te)
+        self.style().polish(self._te)
         self.setToolTip('!!!\nERROR: %s' % (error_message,))

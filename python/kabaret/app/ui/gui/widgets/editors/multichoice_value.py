@@ -35,8 +35,8 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         return editor_type_name in ('multichoice', 'multichoices', 'multi_choices')
 
     def __init__(self, parent, options):
-        super(MultiChoiceValueEditor, self).__init__(parent)
-
+        QtWidgets.QListWidget.__init__(self, parent)
+        Editor_Interface.__init__(self, parent)
         self.viewport().installEventFilter(IgnoreMouseButton(self))
         self.installEventFilter(IgnoreMouseButton(self))
         self.apply_options(options)
