@@ -76,14 +76,28 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         self.columns_width = None
         self.sort_by = -1
         self.sort_order = _str_to_qt_order('asc')
-        
+
         self.installEventFilter(self)
 
     def apply_options(self, ui_config):
-        self.sort_by = ui_config.get('sort_by', -1)
+        self.sort_by = ui_config.get('sort_by', self.sort_by)
         self.sort_order = _str_to_qt_order(ui_config.get('sort_order', 'asc'))
-        self.auto_fit = ui_config.get('auto_fit', True)
-        self.columns_width = ui_config.get('columns_width')
+        self.auto_fit = ui_config.get('auto_fit', self.auto_fit)
+        self.columns_width = ui_config.get('columns_width', self.columns_width)
+        style = ui_config.get('style', {})
+        stylesheet = ""
+        if 'header_color' in style:
+            stylesheet += \
+                'QHeaderView::section {'\
+                '   background-color: rgb(%d,%d,%d);'\
+                '}' % style.get('header_color')
+        if 'background_color' in style:
+            stylesheet += \
+                'QTreeView[table = "true"] {'\
+                '   background-color: rgb(%d,%d,%d);'\
+                '}' % style.get('background_color')
+        if stylesheet:
+            self.setStyleSheet(stylesheet)
 
     def column_id(self, column_text):
         for i, col in enumerate(self.columns):
