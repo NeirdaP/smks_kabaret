@@ -138,10 +138,11 @@ class NavigationOIDControls(QtWidgets.QWidget):
         self._navigator = navigator
 
         self.bt_font = self.font()
-        self.bt_font.setPointSize(self.bt_font.pointSize() * 1.5)
+        self.bt_font.setPointSize(self.bt_font.pointSize() * 1.3)
 
         self._flow_lo = FlowLayout()
         self.setLayout(self._flow_lo)
+        self._flow_lo.setContentsMargins(2, 2, 2, 2)
 
     def update(self):
         self._flow_lo.clear()
@@ -246,9 +247,9 @@ class NavigationBar(QtWidgets.QWidget):
         layout = QtWidgets.QHBoxLayout(self)
         self.nav_ctrl = NavigationHistoryControls(self, navigator)
         self.nav_oid = NavigationOIDControls(self, navigator)
-        layout.addWidget(self.nav_ctrl)
+        layout.addWidget(self.nav_ctrl, 10)
         space = QtWidgets.QFrame()
         space.setMinimumSize(5, 5)
         layout.addWidget(space)
-        layout.addWidget(self.nav_oid, 100)
+        layout.addWidget(self.nav_oid, 90)
         self.setLayout(layout)
