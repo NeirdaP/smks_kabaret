@@ -12,10 +12,6 @@ from .password_value import PasswordEditor
 from .time_value import DateTimeValueEditor, DateValueEditor
 from .percent_value import PercentValueEditor
 from .thumbnail import ThumbnailEditor
-import kabaret.app.resources
-
-
-kabaret.app.resources.add_folder('kabaret.editors', __file__)
 
 
 _FACTORY = None

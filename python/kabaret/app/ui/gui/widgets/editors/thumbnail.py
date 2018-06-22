@@ -7,6 +7,7 @@ from qtpy import QtWidgets, QtCore, QtGui
 from .interface import Editor_Interface
 import kabaret.app.resources
 
+from .default_thumbnail import DEFAULT_THUMBNAIL
 
 class WindowMover(QtCore.QObject):
     def __init__(self, widget):
@@ -123,7 +124,6 @@ class ThumbnailWidget(QtWidgets.QToolButton):
 
         self.path = None
         self.pix = QtGui.QPixmap()
-        self.clear_pix_path = kabaret.app.resources.get('kabaret.editors', 'undefined')
         self._load()
 
         self.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)
@@ -151,7 +151,10 @@ class ThumbnailWidget(QtWidgets.QToolButton):
         self._load()
             
     def _load(self):
-        self.pix.load(self.path if self.path else self.clear_pix_path)
+        if self.path:
+            self.pix.load(self.path)
+        else:
+            self.pix = QtGui.QPixmap(DEFAULT_THUMBNAIL)
         pix = self._get_scaled_pix()
         self.setIcon(QtGui.QIcon(pix))
         self.setIconSize(pix.size())
