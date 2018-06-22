@@ -146,7 +146,7 @@ class ObjectActionsMenu(QtWidgets.QWidget):
         self.layout().setSpacing(0)
 
         tb = QtWidgets.QToolButton(self)
-        tb.setText('+')
+        tb.setSizePolicy(QtWidgets.QSizePolicy.Preferred, QtWidgets.QSizePolicy.Preferred)
         tb.setArrowType(QtCore.Qt.NoArrow)
         tb.setProperty('hide_arrow', True)
         tb.setProperty('no_border', True)

@@ -108,29 +108,38 @@ class FormField(QtWidgets.QTreeWidgetItem):
             self.build_children()
             self._children_built = True
 
-    def wrap(self, w, box_direction=QtWidgets.QBoxLayout.LeftToRight):
+    def wrap(self, w, box_direction=QtWidgets.QBoxLayout.LeftToRight, additionnal_widget=None):
         """
         :return: a widget with a QBoxLayout containing the widget w and the item name
         """
         tree = self.treeWidget()
         wrapper = QtWidgets.QWidget(tree)
         layout = QtWidgets.QBoxLayout(box_direction, wrapper)
-        layout.setContentsMargins(0, 4, 4, 6)
+        layout.setContentsMargins(0, 4, 0, 6)
+        layout.setSpacing(0)
+        hlayout = QtWidgets.QHBoxLayout()
+        hlayout.setContentsMargins(2, 0, 0, 0)
+        hlayout.setSpacing(10)
+
         title = QtWidgets.QWidget(wrapper)
         title.setContentsMargins(0, 0, 0, 0)
-        hlayout = QtWidgets.QHBoxLayout()
         icon_lbl = QtWidgets.QLabel()
         icon_lbl.setPixmap(self._get_config_icon().pixmap(QtCore.QSize(32, 32)))
         icon_lbl.setAlignment(QtCore.Qt.AlignVCenter)
-        hlayout.addWidget(icon_lbl, 5)
-        title_lbl = QtWidgets.QLabel("<h4>%s</h4>" % self._label)
+        hlayout.addWidget(icon_lbl)
+        title_lbl = QtWidgets.QLabel(self._label)
         title_lbl.setAlignment(QtCore.Qt.AlignVCenter)
         title_lbl.setWordWrap(True)
-        hlayout.addWidget(title_lbl, 95)
+        hlayout.addWidget(title_lbl)
+        if additionnal_widget:
+            hlayout.addWidget(additionnal_widget)
+        hlayout.addStretch()
         title.setLayout(hlayout)
         title.setMinimumSize(32, 32)
-        layout.addWidget(title, 30)
-        layout.addWidget(w, 70)
+
+        w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
+        layout.addWidget(title)
+        layout.addWidget(w)
         wrapper.setLayout(layout)
         return wrapper
 
