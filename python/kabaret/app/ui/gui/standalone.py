@@ -24,6 +24,8 @@ class KabaretStandaloneGUISession(KabaretSession):
         
     def start(self):
         app = QtWidgets.QApplication(sys.argv)
+        QtWidgets.QApplication.setOrganizationName("Supamonks")
+        QtWidgets.QApplication.setApplicationName("Kabaret")
         self.main_window_manager = self.create_window_manager()
         self.main_window_manager.install()
 
