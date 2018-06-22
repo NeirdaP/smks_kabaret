@@ -11,8 +11,6 @@ class FormField(QtWidgets.QTreeWidgetItem):
         self._preload_child = None
         self._children_built = False
         # self.setFlags(QtCore.Qt.NoItemFlags)
-        self.build()
-        self.auto_expand()
 
         if self.level():
             if self.level() % 2 == 0:
@@ -21,6 +19,9 @@ class FormField(QtWidgets.QTreeWidgetItem):
                 self.setBackground(0, self.parent().background(0).color().darker(92))
         else:
             self.setBackground(0, self.treeWidget().palette().color(QtGui.QPalette.Window))
+
+        self.build()
+        self.auto_expand()
 
     def _pref_id(self):
         """ Returns an id used to manage preferences """
