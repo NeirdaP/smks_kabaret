@@ -17,6 +17,7 @@ from ..editors import editor_factory
 from .flow_field import FlowField, ObjectSummary, ObjectActionsMenu, ReferencesField
 from .map_field import MapField
 
+
 class ObjectField(FlowField):
 
     def activated(self, col):
@@ -498,9 +499,15 @@ class ConnectionButton(QtWidgets.QPushButton):
         super(ConnectionButton, self).__init__('???', parent)
         self.session = session
         self.oid = oid
+        self._editable = True
         self.setAcceptDrops(True)
 
+    def set_editable(self, b):
+        self._editable = b
+
     def dragEnterEvent(self, event):
+        if not self._editable:
+            return 
         if self.session.cmds.Flow.can_handle_mime_formats(
             event.mimeData().formats()
         ):
@@ -509,6 +516,8 @@ class ConnectionButton(QtWidgets.QPushButton):
             return super(ConnectionButton, self).dragEnterEvent(event)
 
     def dragMoveEvent(self, event):
+        if not self._editable:
+            return 
         if self.session.cmds.Flow.can_handle_mime_formats(
             event.mimeData().formats()
         ):
@@ -517,6 +526,8 @@ class ConnectionButton(QtWidgets.QPushButton):
             return super(ConnectionButton, self).dragMoveEvent(event)
 
     def dropEvent(self, event):
+        if not self._editable:
+            return 
         mime_data = event.mimeData()
         md = {}
         for format in mime_data.formats():
@@ -571,6 +582,7 @@ class ConnectionField(ObjectField):
 
         #b = QtWidgets.QPushButton(source_display, w)
         self.b = ConnectionButton(self.session, self.oid, w)
+        self.b.set_editable(self.ui_config.get('editable', True))
         self.b.clicked.connect(self.goto_ref)
         icon = self._get_icon('ref')
         if icon is not None:
@@ -619,13 +631,15 @@ class ActionField(FlowField):
         # self.setIcon(0, self._get_config_icon())
 
         w = QtWidgets.QWidget(tree)
-        w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
+        w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding,
+                        QtWidgets.QSizePolicy.MinimumExpanding)
         lo = QtWidgets.QHBoxLayout()
         lo.setContentsMargins(2, 2, 2, 2)
         w.setLayout(lo)
 
         b = QtWidgets.QPushButton('%s' % (self._label,), w)
-        b.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
+        b.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding,
+                        QtWidgets.QSizePolicy.MinimumExpanding)
         b.clicked.connect(self.show_action_dialog)
         icon = self._get_config_icon()
         if icon is not None:
@@ -674,7 +688,8 @@ class ParamField(FlowField):
         tree = self.treeWidget()
 
         w = QtWidgets.QWidget(tree)
-        resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
+        resizer = event_filters.MouseResizer(
+            w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QHBoxLayout()
@@ -798,6 +813,7 @@ class GroupField(FlowField):
                 return True
         return False
 
+
 class FlowForm(FormTree):
 
     def __init__(self, page, parent):
@@ -919,7 +935,8 @@ class FlowForm(FormTree):
                 ObjectPreviewFied(parent_item, session, mapped_oid, {})
 
         if self._config['show_reference_relations']:
-            ReferencesField(parent_item, session.cmds.Flow.refs(oid), self.goto_connected, self.goto)
+            ReferencesField(parent_item, session.cmds.Flow.refs(
+                oid), self.goto_connected, self.goto)
 
     def open(self, oid):
         self.page.open(oid)
