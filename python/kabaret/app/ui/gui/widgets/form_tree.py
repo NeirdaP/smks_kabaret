@@ -1,4 +1,4 @@
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtCore, QtGui
 import kabaret.app.resources
 
 
@@ -13,6 +13,14 @@ class FormField(QtWidgets.QTreeWidgetItem):
         # self.setFlags(QtCore.Qt.NoItemFlags)
         self.build()
         self.auto_expand()
+
+        if self.level():
+            if self.level() % 2 == 0:
+                self.setBackground(0, self.parent().background(0).color().darker(105))
+            else:
+                self.setBackground(0, self.parent().background(0).color().darker(92))
+        else:
+            self.setBackground(0, self.treeWidget().palette().color(QtGui.QPalette.Window))
 
     def _pref_id(self):
         """ Returns an id used to manage preferences """
@@ -126,12 +134,24 @@ class FormField(QtWidgets.QTreeWidgetItem):
         wrapper.setLayout(layout)
         return wrapper
 
-    def setItemWidget(self, w, col=1, alignment=QtCore.Qt.AlignLeft):
+    def setItemWidget(self, col, w, alignment=QtCore.Qt.AlignLeft):
         tree = self.treeWidget()
         tree.setItemWidget(self, col, w)
         if col == 0:
             tree.setFirstItemColumnSpanned(self, True)
+        elif self.parent():
+            x_margin = self.level() * tree.indentation() * 0.75
+            y_margin = 0
+            w.setContentsMargins(x_margin, y_margin, x_margin, y_margin)
         self.setTextAlignment(col, alignment)
+
+    def level(self):
+        depth = 0
+        item = self.parent()
+        while item is not None:
+            depth = depth + 1
+            item = item.parent()
+        return depth
 
 
 class FormTree(QtWidgets.QTreeWidget):
@@ -234,3 +254,21 @@ class FormTree(QtWidgets.QTreeWidget):
         for i in range(root.childCount()):
             item = root.child(i)
             item.apply_all_edits()
+
+    def drawRow(self, *args, **kwargs):
+        painter = args[0]
+        option = args[1]
+        index = args[2]
+        item = self.itemFromIndex(index)
+
+        margin_rect = QtCore.QRect(option.rect)
+        margin_rect.setX((item.level() - 1.5) * self.indentation())
+        margin_rect.setWidth(self.indentation())
+        item_rect = QtCore.QRect(option.rect)
+        item_rect.setX(margin_rect.right())
+
+        if item.parent():
+            painter.fillRect(item_rect, item.background(0))
+            painter.fillRect(margin_rect, item.parent().background(0))
+
+        super(FormTree, self).drawRow(*args, **kwargs)

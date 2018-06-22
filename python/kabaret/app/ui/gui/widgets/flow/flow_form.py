@@ -66,7 +66,7 @@ class ObjectField(FlowField):
 
         w.layout().addStretch(100)
 
-        tree.setItemWidget(self, 1, w)
+        self.setItemWidget(1, w)
 
         self.show_may_have_children()
 
@@ -379,7 +379,7 @@ class ObjectPreviewFied(FlowField):
 
         w.layout().addStretch()
 
-        tree.setItemWidget(self, 1, w)
+        self.setItemWidget(1, w)
 
         self.update_content()
 
@@ -489,7 +489,7 @@ class ParentField(FlowField):
 
         w.layout().addStretch(100)
 
-        tree.setItemWidget(self, 1, w)
+        self.setItemWidget(1, w)
 
 
 class ConnectionButton(QtWidgets.QPushButton):
@@ -588,7 +588,7 @@ class ConnectionField(ObjectField):
 
         w.layout().addStretch(100)
 
-        tree.setItemWidget(self, 1, w)
+        self.setItemWidget(1, w)
 
         self.update_content()
 
@@ -624,7 +624,7 @@ class ActionField(FlowField):
         lo.setContentsMargins(2, 2, 2, 2)
         w.setLayout(lo)
 
-        b = QtWidgets.QPushButton('[%s]' % (self._label,), w)
+        b = QtWidgets.QPushButton('%s' % (self._label,), w)
         b.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
         b.clicked.connect(self.show_action_dialog)
         icon = self._get_config_icon()
@@ -643,7 +643,7 @@ class ActionField(FlowField):
 
         w.layout().addStretch(100)
 
-        tree.setItemWidget(self, 1, w)
+        self.setItemWidget(1, w)
 
     def build_children(self):
         # no child browsing on actions.
@@ -708,11 +708,11 @@ class ParamField(FlowField):
             lo.setContentsMargins(2, 8, 2, 8)
             self.setText(0, self._label)
             self.setIcon(0, self._get_config_icon())
-            self.setItemWidget(w)
+            self.setItemWidget(1, w)
         else:
             self.setText(0, '')
             self.setIcon(0, QtGui.QIcon())
-            self.setItemWidget(w, 0)
+            self.setItemWidget(0, w)
 
         self._editor.update()
 
@@ -750,7 +750,7 @@ class ActionButtonsField(FlowField):
 
         # lo.addStretch(100)
 
-        tree.setItemWidget(self, 1, w)
+        self.setItemWidget(1, w)
 
     def _on_button(self, button):
         self.treeWidget().run_action(self.oid, button)
@@ -788,7 +788,7 @@ class GroupField(FlowField):
         label = QtWidgets.QLabel(tree)
         label.setText(self._label)
         label.setStyleSheet('border: 1px solid palette(mid); padding: 5px; ')
-        tree.setItemWidget(self, 0, label)
+        self.setItemWidget(0, label)
 
     def _dispatch_touch_event(self, oid):
         for i in range(self.childCount()):

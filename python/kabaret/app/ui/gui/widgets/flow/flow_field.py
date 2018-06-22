@@ -379,19 +379,16 @@ class ReferencesField(FormField):
 
         self.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
 
-        label = QtWidgets.QLabel(tree)
-        label.setText("References")
-        tree.setItemWidget(self, 0, label)
-        self.setTextAlignment(0, QtCore.Qt.AlignTop)
+        self.setIcon(0, resources.get_icon(('icons.flow', 'ref')))
+        self.setText(0, "References")
         self.ref_by_widget = RefByWidget(tree, self.oids,
                                          self._leaf_callback, self._group_callback,
                                          self.on_tree_hide)
-        tree.setItemWidget(self, 1, self.ref_by_widget)
-        self.setTextAlignment(1, QtCore.Qt.AlignTop)
+        self.setItemWidget(1, self.ref_by_widget)
 
     def on_tree_hide(self, hidden):
         if self.ref_by_widget:
-            self.setSizeHint(1, self.ref_by_widget.sizeHint())
+            self.update_height(self.ref_by_widget)
 
     def on_touch_event(self, oid):
         self.ref_by_widget.refresh()

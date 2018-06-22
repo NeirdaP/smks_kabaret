@@ -388,7 +388,7 @@ class MapField(FlowField):
 
         self._map_tree.apply_options(self.ui_config)
 
-        tree.setItemWidget(self, 1, w)
+        self.setItemWidget(1, w)
         self.update_content()
 
     def _on_mapped_double_clicked(self, item, col):

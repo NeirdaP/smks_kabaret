@@ -32,8 +32,7 @@ class RefByWidget(QtWidgets.QWidget):
         self._open_bt.setText('Show References')
         self._open_bt.clicked.connect(self.toggle_open)
 
-        self._is_compact = True
-        self._is_reverse = True
+        self._is_compact = False
 
         self._compact_cb = QtWidgets.QCheckBox(self)
         self._compact_cb.setText('Compact')
