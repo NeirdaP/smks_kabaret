@@ -38,6 +38,10 @@ class DateTimeValueEditor(QtWidgets.QWidget, Editor_Interface):
         Editor_Interface.__init__(self, parent)
         self._layout = QtWidgets.QHBoxLayout()
         self.setLayout(self._layout)
+
+        self._layout.setContentsMargins(0, 0, 0, 0)
+        self._layout.setSpacing(2)
+
         self.time_editor = NoWheelDateTimeEdit(self)
         self.calendar = QtWidgets.QCalendarWidget()
         self.calendar.activated.connect(self.calendar_activated)
