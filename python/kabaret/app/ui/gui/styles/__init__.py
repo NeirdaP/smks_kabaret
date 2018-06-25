@@ -1,8 +1,10 @@
-
 from __future__ import print_function
+
+import re
 
 from qtpy import QtWidgets
 
+import kabaret.app.resources as resources
 
 class Style(object):
 
@@ -12,6 +14,25 @@ class Style(object):
 
     def apply(self, widget=None):
         raise NotImplementedError()
+
+    def apply_css(self, widget, css):
+        """
+        Set the css of the widget and load resources if referenced
+        You can call a resource from the css with bracket and registered path of the resource
+        Example:
+        image: url({icons.gui.check});
+        """
+        regex = r'\{([\w\.\-_]+)\}'
+        pattern = re.compile(regex)
+        for match in pattern.finditer(css):
+            path = match.group(1).split('.')
+            try:
+                css = css.replace(match.group(0), resources.get('.'.join(path[:-1]), path[-1])).replace('\\','/')
+            except (resources.ResourcesError, resources.NotFoundError) as e:
+                print("WARNING: Can't load tree view icons: %s", e.message)
+                css = css.replace(match.group(0), 'none')
+        widget.setStyleSheet(css)
+
 
 
 class StylesManager(object):

@@ -210,35 +210,6 @@ class FormTree(QtWidgets.QTreeWidget):
             }
             '''
 
-        try:
-            collapsed = kabaret.app.resources.get('icons.flow', 'collapsed').replace('\\', '/')
-            expanded = kabaret.app.resources.get('icons.flow', 'expanded').replace('\\', '/')
-            branch = kabaret.app.resources.get('icons.flow', 'branch').replace('\\', '/')
-            # branch_more = kabaret.app.resources.get('icons.flow', 'branch-more').replace('\\', '/')
-            # branch_end = kabaret.app.resources.get('icons.flow', 'branch-end').replace('\\', '/')
-        except (kabaret.app.resources.ResourcesError, kabaret.app.resources.NotFoundError) as e:
-            print ("WARNING: Can't load tree view icons: %s", e.message)
-        else:
-            stylesheet = '\n'.join((stylesheet,
-                                    '''
-                                        QTreeView::branch:has-children:!has-siblings:closed,
-                                        QTreeView::branch:closed:has-children:has-siblings {
-                                            border-top-width: 2px;
-                                            border-image: none;
-                                            image: url(%s);
-                                        }
-                                        
-                                        QTreeView::branch:open:has-children:!has-siblings,
-                                        QTreeView::branch:open:has-children:has-siblings  {
-                                            border-image: none;
-                                            image: url(%s);
-                                        }
-                                        
-                                        QTreeView::branch:has-siblings:!adjoins-item {
-                                            border-image: url(%s);
-                                        }
-                                    ''' % (collapsed, expanded, branch)))
-
         self.setStyleSheet(stylesheet)
 
     def _on_clicked(self, item, col):
