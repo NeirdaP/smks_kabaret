@@ -2,6 +2,14 @@ from qtpy import QtWidgets, QtCore, QtGui
 import kabaret.app.resources
 
 
+def level(item):
+    depth = 0
+    item = item.parent()
+    while item is not None:
+        depth = depth + 1
+        item = item.parent()
+    return depth
+
 class FormField(QtWidgets.QTreeWidgetItem):
     _LAST_EXPANDED_STATES = {}
     _DEFAULT_EXPANDED_STATE = False
@@ -14,9 +22,9 @@ class FormField(QtWidgets.QTreeWidgetItem):
 
         if self.level():
             if self.level() % 2 == 0:
-                self.setBackground(0, self.parent().background(0).color().darker(105))
+                self.setBackground(0, self.parent().background(0).color().darker(106))
             else:
-                self.setBackground(0, self.parent().background(0).color().darker(92))
+                self.setBackground(0, self.parent().background(0).color().darker(97))
         else:
             self.setBackground(0, self.treeWidget().palette().color(QtGui.QPalette.Window))
 
@@ -156,12 +164,7 @@ class FormField(QtWidgets.QTreeWidgetItem):
         self.setTextAlignment(col, alignment)
 
     def level(self):
-        depth = 0
-        item = self.parent()
-        while item is not None:
-            depth = depth + 1
-            item = item.parent()
-        return depth
+        return level(self)
 
 
 class FormTree(QtWidgets.QTreeWidget):
@@ -272,7 +275,7 @@ class FormTree(QtWidgets.QTreeWidget):
         item = self.itemFromIndex(index)
 
         margin_rect = QtCore.QRect(option.rect)
-        margin_rect.setX((item.level() - 1.5) * self.indentation())
+        margin_rect.setX((level(item) - 1.5) * self.indentation())
         margin_rect.setWidth(self.indentation())
         item_rect = QtCore.QRect(option.rect)
         item_rect.setX(margin_rect.right())

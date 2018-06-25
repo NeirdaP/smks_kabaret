@@ -8,7 +8,20 @@ from qtpy import QtWidgets, QtGui, QtCore
 from kabaret.app import resources
 
 from .. import event_filters
-from .flow_field import FlowField, ObjectSummary, ObjectActionMenuManager, ObjectActionsMenu
+from .flow_field import FlowField, FormField, ObjectSummary, ObjectActionMenuManager, ObjectActionsMenu
+
+
+class _MapField(FormField):
+
+    def __init__(self, parent, map_widget):
+        self.map_widget = map_widget
+        super(_MapField, self).__init__(parent)
+
+    def build(self):
+        self.setItemWidget(0, self.map_widget)
+
+    def on_touch_event(self, oid):
+        pass
 
 
 class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
@@ -325,15 +338,12 @@ class MapField(FlowField):
 
         tree = self.treeWidget()
 
-        # self.setIcon(0, self._get_config_icon())
-        # self.setText(0, self._label)
-
         w = QtWidgets.QWidget(tree)
         resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QVBoxLayout()
-        lo.setContentsMargins(0, 0, 0, 2)
+        lo.setContentsMargins(tree.indentation(), 2, 10, 10)
         lo.setSpacing(1)
         w.setLayout(lo)
 
@@ -342,7 +352,7 @@ class MapField(FlowField):
         )
         self._mapped_action_menu = QtWidgets.QMenu(tree)
 
-        self._map_tree = MapFieldTree(self, w)
+        self._map_tree = MapFieldTree(self, None)
         self._map_tree.itemDoubleClicked.connect(
             self._on_mapped_double_clicked
         )
@@ -363,22 +373,22 @@ class MapField(FlowField):
             fle.setPlaceholderText("Filter...")
             w.layout().addWidget(fle)
 
-        top_w = QtWidgets.QWidget()
+        top_w = QtWidgets.QWidget(tree)
         top_lo = QtWidgets.QHBoxLayout()
-        top_lo.setContentsMargins(0, 0, 0, 0)
-        top_lo.setSpacing(0)
+        top_lo.setContentsMargins(2, 2, 2, 2)
         top_w.setLayout(top_lo)
 
         actions_menu = ObjectActionsMenu(
-            self.session, w, tree.show_action_dialog
+            self.session, top_w, tree.show_action_dialog
         )
         top_lo.addWidget(actions_menu)
 
         lo.addWidget(self._map_tree)
 
-        summary = ObjectSummary(self.session, w)
+        summary = ObjectSummary(self.session, top_w)
         summary.load_summary(self.oid)
         top_lo.addWidget(summary)
+        top_lo.addStretch()
 
         default_height = self.ui_config.get('default_height')
         if default_height:
@@ -387,7 +397,9 @@ class MapField(FlowField):
         self._map_tree.apply_options(self.ui_config)
 
         actions_menu.load_actions(self.oid)
-        self.setItemWidget(0, self.wrap(w, QtWidgets.QBoxLayout.TopToBottom, top_w))
+        self.setText(0, self._label)
+        self.setItemWidget(1, top_w)
+        self.addChild(_MapField(tree, w))
         self.update_content()
 
     def _on_mapped_double_clicked(self, item, col):
