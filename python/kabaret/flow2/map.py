@@ -184,9 +184,9 @@ class DynamicMap(Object):
         '''
         This can be used by subclass to modify mapped items right
         after their instanciation (by _create_child())
-        
+
         Default is to do nothing.
-        ''' 
+        '''
         pass
 
     def __getitem__(self, name):
@@ -333,6 +333,53 @@ class Map(DynamicMap):
             )
             object_type = mapped_type
         return object_type
+
+
+class RefsMap(DynamicMap):
+    '''
+    The RefsMaps lists all the references pointing to a given object
+    (default is the RefMap's parent)
+
+    '''
+
+    def ref_of(self):
+        '''
+        Subclasses may override this to return the object this
+        RefsMap lists references to.
+        (default is to return this RefsMap's parent)
+        '''
+        return self._mng.parent
+
+    def ref_source(self, ref):
+        '''
+        Subclasses may override this to return the object of interest 
+        given the ref pointing to self.ref_of()
+        (default is to return ref's parent)
+        '''
+        return ref._mng.parent
+
+    def mapped_names(self, page_num=0, page_size=None):
+        '''
+        This will use the ref oids as mapped item name.
+        Subclasses can override this and call base implementation
+        to do a quick and cheap filtering based on ref oids.
+        '''
+        oids = self.ref_of()._mng.refs()
+        return oids
+
+    def get_mapped(self, name):
+        '''
+        '''
+        if not self.has_mapped_name(name):
+            raise MappedNameError(self.oid(), name)
+
+        try:
+            ref = self._mng.get_object(name)
+        except ValueError:
+            raise
+
+        return self.ref_source(ref)
+
 
 class OLD_HASH_Map(Object):
 
