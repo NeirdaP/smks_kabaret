@@ -229,14 +229,6 @@ class MapFieldTree(QtWidgets.QTreeWidget):
     def mouseReleaseEvent(self, e):
         self.setDragEnabled(False)
         super(MapFieldTree, self).mouseReleaseEvent(e)
-        
-    def eventFilter(self, *args, **kwargs):
-        event = args[1]
-        if event.type() == QtCore.QEvent.Wheel:
-            super(MapFieldTree, self).eventFilter(*args, **kwargs)
-            event.accept()
-            return True
-        return super(MapFieldTree, self).eventFilter(*args, **kwargs)
 
     def get_item(self, oid):
         # TODO: see if this is worth optimizing this with a id->item map
@@ -269,6 +261,14 @@ class MapFieldTree(QtWidgets.QTreeWidget):
                     break
             item.setHidden(not matched)
             it += 1
+
+    def eventFilter(self, *args, **kwargs):
+        event = args[1]
+        if event.type() == QtCore.QEvent.Wheel:
+            event.accept()
+            super(MapFieldTree, self).eventFilter(*args, **kwargs)
+            return False
+        return super(MapFieldTree, self).eventFilter(*args, **kwargs)
 
 
 class MapFieldFilterLineEdit(QtWidgets.QLineEdit):

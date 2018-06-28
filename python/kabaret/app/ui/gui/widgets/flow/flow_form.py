@@ -874,6 +874,7 @@ class FlowForm(FormTree):
         last_group = None
         group_items = {None: parent_item}
         create_groups = self._config.get('group_relations', False)
+        maps = []
         for (
             relation_name, relation_type,
             is_action, is_map, ui_config,
@@ -894,9 +895,7 @@ class FlowForm(FormTree):
                 ActionField(parent_item, session, related_oid, ui_config)
 
             elif is_map:
-                map_field = MapField(parent_item, session, related_oid, ui_config)
-                if len(relations) < 6:
-                    map_field.setExpanded(True)
+                maps.append(MapField(parent_item, session, related_oid, ui_config))
 
             elif relation_type in ('Param', 'Computed'):
                 field = ParamField(parent_item, session,
@@ -934,6 +933,9 @@ class FlowForm(FormTree):
         if self._config['show_reference_relations']:
             ReferencesField(parent_item, session.cmds.Flow.refs(
                 oid), self.goto_connected, self.goto)
+
+        if len(maps) == 1:
+            maps[0].setExpanded(True)
 
     def open(self, oid):
         self.page.open(oid)
