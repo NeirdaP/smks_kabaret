@@ -57,9 +57,8 @@ def add_folder(name, path):
     _PATHS[name].insert(0, path)
 
     # Remove cache for this folder name:
-    for key in _CACHE.keys():
-        if key[0] == name:
-            del _CACHE[key]
+    if name in _CACHE:
+        _CACHE.pop(name)
 
 def get_folder_names():
     '''
