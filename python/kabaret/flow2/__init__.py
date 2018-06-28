@@ -81,5 +81,5 @@ from .action import (
     Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,
 )
-from .map import DynamicMap, Map
+from .map import DynamicMap, Map, RefsMap
 MAP_TYPES = (DynamicMap, Map)
