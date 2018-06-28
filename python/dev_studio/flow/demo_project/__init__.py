@@ -1,5 +1,5 @@
-
 import os
+import logging
 import subprocess
 from collections import OrderedDict
 
@@ -274,7 +274,7 @@ class TestMultipleConnectActions(ConnectAction):
         return "This does nothing"
 
     def run(self, objects, urls):
-        print('Doing nothing with %r and %r' % (objects, urls))
+        logging.getLogger('kabaret.demo').info('Doing nothing with %r and %r' % (objects, urls))
 
 
 class CastingAssetConnectAction(ConnectAction):
@@ -282,7 +282,7 @@ class CastingAssetConnectAction(ConnectAction):
     casting = Parent()
 
     def accept_label(self, objects, urls):
-        print("DROP!")
+        logging.getLogger('kabaret.demo').info("DROP!")
         if urls:
             return None
         for o in objects:
@@ -444,7 +444,7 @@ class SomeAction(Action):
         return False
 
     def run(self, button):
-        print('ACTION', self.oid())
+        logging.getLogger('kabaret.demo').info('ACTION: ' + self.oid())
 
 
 class DemoShotThumbnail(ThumbnailInfo):

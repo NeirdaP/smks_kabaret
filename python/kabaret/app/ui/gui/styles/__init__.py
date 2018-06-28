@@ -1,6 +1,5 @@
-from __future__ import print_function
-
 import re
+import logging
 
 from qtpy import QtWidgets
 
@@ -28,8 +27,8 @@ class Style(object):
             path = match.group(1).split('.')
             try:
                 css = css.replace(match.group(0), resources.get('.'.join(path[:-1]), path[-1])).replace('\\','/')
-            except (resources.ResourcesError, resources.NotFoundError) as e:
-                print("WARNING: Can't load tree view icons: %s", e.message)
+            except (resources.ResourcesError, resources.NotFoundError):
+                logging.getLogger('kabaret.style').warning('Resource %r not found' % match.group(1))
                 css = css.replace(match.group(0), 'none')
         widget.setStyleSheet(css)
 
@@ -66,7 +65,7 @@ class StylesManager(object):
 
     def apply_style(self, style_name, widget=None):
         style = self.get_style(style_name)
-        print(style)
+        logging.getLogger('kabaret.style').debug(str(style))
         style.apply(
             widget or QtWidgets.QApplication.instance()
         )

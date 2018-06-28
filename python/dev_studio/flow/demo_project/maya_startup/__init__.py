@@ -1,7 +1,6 @@
-
-
 import os
 import sys
+import logging
 
 from kabaret.app.ui.gui.embedded import MayaEmbeddedSession
 
@@ -21,7 +20,7 @@ class MyStudioMayaSession(MayaEmbeddedSession):
 
 
 def install_kabaret():
-    print('ACTUAL INSTALL')
+    logging.getLogger('kabaret.demo').info('ACTUAL INSTALL')
 
     session = MyStudioMayaSession(session_name="MyStudioMaya")
     session.cmds.Cluster.connect_from_env()

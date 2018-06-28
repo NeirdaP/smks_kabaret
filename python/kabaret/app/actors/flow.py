@@ -1,8 +1,6 @@
-
-from __future__ import print_function
-
 import sys
 import traceback
+import logging
 import json
 from collections import defaultdict
 
@@ -940,11 +938,11 @@ class Exec_Script(Cmd):
 
         try:
             if not is_statement:
-                print('-> EVAL:')
+                self.actor().log('-> EVAL:')
                 result = eval(code, globals_dict)
 
             else:
-                print('-> EXEC:')
+                self.actor().log('-> EXEC:')
                 exec(code, globals_dict)
 
         except Exception as e:
@@ -970,11 +968,11 @@ class Exec_Script(Cmd):
                 tb = tbList[-1]
                 errorMessage = format_string.format(*tb)
             m = "\n**********************\n%s\n%s\n**********************" % (errorText, errorMessage)
-            print(m)
+            self.actor().log(m)
 
         else:
             if not is_statement:
-                print('>>> %r'%(result,))
+                self.actor().log('>>> %r'%(result,))
 
         finally:
             try:
@@ -1389,10 +1387,10 @@ def import_object(
     if reload_modules:
         module_name = object_qualified_name.split('.', 1)[0]
         if 'KABARET' in module_name.upper():
-            print(
+            logging.getLogger('kabaret.flow').info('\n'.join((
                 '[WARNING] CANNOT IMPORT PROJECT TYPE FROM KABARET'
                 ' WITH reload_modules OPTION!'
-            )
+            )))
         else:
             # print('#-----# reload modules', reload_modules, '->', module_name)
             for k in sorted(sys.modules.keys()):
@@ -1551,16 +1549,18 @@ class Flow(Actor):
         try:
             ProjectType = import_object(project_type_name)
         except Exception as err:
-            print('---------------------')
-            traceback.print_exc()
-            print('---------------------')
-            raise Exception(
-                'Could not create project %r: '
+            message = 'Could not create project %r: ' \
                 'unable to load the project class %r: %s' % (
                     project_name,
                     project_type_name,
                     err
                 )
+            self._session.log_error(traceback.format_exc())
+            self._session.log_error(
+                message
+            )
+            raise Exception(
+                message
             )
 
         value_store = self.create_project_value_store(project_name)

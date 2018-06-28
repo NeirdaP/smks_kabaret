@@ -42,6 +42,7 @@
                     See kabaret.flow2.values.Ref()
 
 '''
+import logging
 from .exceptions import WIPException
 
 from .object import _Relation
@@ -86,8 +87,8 @@ class Child(_Relation):
         try:
             related = self.related_type(parent, self.name)
         except:
-            print(
-                '/!\\ ERROR Creating related object: %s(%r, %r)' % (
+            logging.getLogger('kabaret.flow').error(
+                'Creating related object: %s(%r, %r)' % (
                     self.related_type.__name__, parent.oid(), self.name
                 )
             )

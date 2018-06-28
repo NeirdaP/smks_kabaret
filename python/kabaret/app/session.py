@@ -1,6 +1,5 @@
-from __future__ import print_function
-
-import os
+import sys, os
+import logging
 import platform
 import getpass
 import traceback
@@ -48,24 +47,71 @@ class KabaretSession(object):
         parser.add_argument(
             '-p', '--password', default=None, dest='password', help='Database Password'
         )
+        parser.add_argument(
+            '-d', '--debug', default=False, action='store_const', const=True, dest='debug', help='Debug Mode'
+        )
 
         values, remaining_args = parser.parse_known_args(args)
         return (
             values.session_name,
             values.host, values.port, values.cluster_name,
-            values.db, values.password, remaining_args
+            values.db, values.password, values.debug, remaining_args
         )
 
-    def __init__(self, session_name=None):
+    def __init__(self, session_name=None, debug=False):
         super(KabaretSession, self).__init__()
         self._session_name = session_name or self.__class__.__name__
 
         self._ticked = []
         self._actors = {}
         self.cmds = SessionCmds()
+        self.debug_mode = debug
+
+        self.log_formatter = logging.Formatter("%(name)s -- %(asctime)s -- %(levelname)s: %(message)s")
+        self.stream_formatter = logging.Formatter("%(name)s - %(levelname)s: %(message)s")
+        self.logger = logging.getLogger('kabaret')
+        if debug:
+            self.logger.setLevel(logging.DEBUG)
+        else:
+            self.logger.setLevel(logging.INFO)
+
+        self.default_log_handler = logging.StreamHandler(sys.stdout)
+        self.default_log_handler.setFormatter(self.stream_formatter)
+        self.logger.addHandler(self.default_log_handler)
 
         self._cluster_actor = Cluster(self)     # this one is mandatory.
         self._create_actors()
+
+    def add_log_file(self, filename, level=logging.INFO, mode="a", format=None, encoding="utf-8"):
+        """
+        Add a log file which will store all logging message with the given level
+        :param filename
+        :param level
+        :param mode: "a" for appending or "w" for cleaning file before writing
+        :param encoding
+        :param format of the recording message, if None the default formatter is used
+        :return: the created handler
+        """
+        handler = logging.FileHandler(filename, mode, encoding)
+        if format:
+            formatter = logging.Formatter(format)
+        else:
+            formatter = self.log_formatter
+        handler.setFormatter(formatter)
+        handler.setLevel(level)
+        self.logger.addHandler(handler)
+        return handler
+
+    def add_log_stream(self, level=logging.INFO, stream=None):
+        handler = logging.StreamHandler(stream)
+        if format:
+            formatter = logging.Formatter(format)
+        else:
+            formatter = self.log_formatter
+        handler.setFormatter(formatter)
+        handler.setLevel(level)
+        self.logger.addHandler(handler)
+        return handler
 
     def is_gui(self):
         return False
@@ -85,13 +131,15 @@ class KabaretSession(object):
             try:
                 ticked()
             except Exception as err:
-                print("------------------ TRACE BEGIN ----------------")
-                traceback.print_exc()
-                print("------------------ TRACE END ------------------")
-                self.log(
+                message = '\n'.join((
+                    "------------------ TRACE BEGIN ----------------",
+                    traceback.format_exc(),
+                    "------------------ TRACE END ------------------"
+                ))
+                self.log_error(
                     self._session_name,
                     'Error while ticking:',
-                    err
+                    message
                 )
 
     def _create_actors(self):
@@ -130,7 +178,29 @@ class KabaretSession(object):
         return self._actors[actor_name]
 
     def log(self, context, *words):
-        print('[%s] ' % (context,) + ' '.join([str(i) for i in words]))
+        self._log(logging.INFO, ' '.join([str(i) for i in words]), extra={'context': context})
+
+    def log_info(self, message, *args, **kwargs):
+        self._log(logging.INFO, message, *args, **kwargs)
+
+    def log_debug(self, message, *args, **kwargs):
+        self._log(logging.DEBUG, message, *args, **kwargs)
+
+    def log_error(self, message, *args, **kwargs):
+        self._log(logging.ERROR, message, *args, **kwargs)
+
+    def log_warning(self, message, *args, **kwargs):
+        self._log(logging.WARNING, message, *args, **kwargs)
+
+    def log_critical(self, message, *args, **kwargs):
+        self._log(logging.CRITICAL, message, *args, **kwargs)
+
+    def _log(self, level, message, *args, **kwargs):
+        extra = {'user': self.session_uid().split(':')[0]}
+        if 'extra' in kwargs:
+            extra.update(kwargs['extra'])
+            kwargs.pop('extra')
+        self.logger.log(level, message, *args, extra=extra, **kwargs)
 
     def close(self):
         for actor in self._actors.values():

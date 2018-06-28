@@ -1,5 +1,3 @@
-from __future__ import print_function
-
 import six
 import redis
 import os
@@ -108,7 +106,7 @@ class Disconnect(Cmd):
         pass
 
     def _execute(self):
-        print('Disconnecting')
+        self.actor().log('Disconnecting')
 
 
 @ClusterCmds.cmd

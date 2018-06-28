@@ -36,8 +36,6 @@
 
         Ref:            References an Ojbect.
 '''
-from __future__ import print_function
-
 from .exceptions import WIPException
 from .exceptions import MissingChildError, MissingRelationError, RefSourceError, RefSourceTypeError
 from .object import Object

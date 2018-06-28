@@ -8,10 +8,9 @@
     A ValueStore is needed by Value instances to store and restore their state.
 
 '''
-from __future__ import print_function
-
-import six
+import logging
 import pprint
+import six
 from collections import OrderedDict
 
 
@@ -20,8 +19,8 @@ class AbstractValueStore(object):
     def __init__(self):
         super(AbstractValueStore, self).__init__()
 
-    def pprint(self):
-        return pprint.pprint(self)
+    def log(self):
+        logging.getLogger('kabaret.flow').info(pprint.pformat(self))
 
     def get(self, key):
         '''
@@ -118,17 +117,17 @@ class MemoryValueStore(AbstractValueStore):
     def save_to(self, filename):
         with open(filename, 'w') as fh:
             fh.write('DATA = ' + pprint.pformat(self.store))
-        print('MemoryValueStore saved to', filename)
+        logging.getLogger('kabaret.flow').info('MemoryValueStore saved to ' + filename)
 
     def load(self, filename):
         namespace = {}
         execfile(filename, namespace, namespace)
         data = namespace['DATA']
         self.store = data
-        print('MemoryValueStore Loaded', filename)
+        logging.getLogger('kabaret.flow').info('MemoryValueStore Loaded ' + filename)
 
-    def pprint(self):
-        return pprint.pprint(self.store)
+    def log(self):
+        logging.getLogger('kabaret.flow').info(pprint.pformat(self))
 
     def get(self, key):
         return self.store[key]

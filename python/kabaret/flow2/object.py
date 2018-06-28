@@ -6,7 +6,7 @@
     the Root class used to hold a flow graph.
 
 '''
-from __future__ import print_function
+import logging
 
 import six
 
@@ -61,7 +61,7 @@ class _Manager(object):
         return '%s/%s' % (self.parent._mng.oid(), self.name)
 
     def destroy(self):
-        print('----> DESTROYING', self.oid(), '. Should we notify refs ?')
+        logging.getLogger('kabaret.flow').debug('----> DESTROYING ' + self.oid() + '. Should we notify refs ?')
         self.destroyed = True
         self.parent = None
 
@@ -255,7 +255,7 @@ class _Manager(object):
             refs.remove(object.oid())
         except KeyError:
             # This should not happen.
-            print('WARNING: Removing ref %r from %r: ref not in list!')
+            logging.getLogger('kabaret.flow').warning('Removing ref %r from %r: ref not in list!')
             return
         refs = sorted(refs)
         self.value_store.set(self.oid() + '.refs', refs)
@@ -720,12 +720,11 @@ class Object(six.with_metaclass(ObjectType, object)):
             'missing compute_child_value(child_value) in %s (child name: %r)' % (self.oid(), child_value.name()))
 
 #---OLD #FIXME: replace this by a _summary child or a Summary relation...
-# (anything with a touch() mechanism)
     def summary(self):
         return None
 
-    def pprint(self):
-        print(self._mng.pformat())
+    def log(self):
+        logging.getLogger('kabaret.flow').info(self._mng.pformat())
 
 
 class SessionObject(Object):

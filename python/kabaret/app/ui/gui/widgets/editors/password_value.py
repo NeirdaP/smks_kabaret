@@ -1,6 +1,6 @@
 from qtpy import QtWidgets, QtCore
 
-from python_value import PythonValueEditor
+from .python_value import PythonValueEditor
 
 
 class PasswordEditor(PythonValueEditor):

@@ -1,8 +1,3 @@
-'''
-
-
-
-'''
 from __future__ import print_function
 
 from qtpy import QtWidgets, QtGui, QtCore
@@ -31,10 +26,8 @@ class ScriptLine(QtWidgets.QWidget):
 
     def _on_help_bt(self):
         callables = self.execute_object_call('?')
-        print('>>>',callables)
         m = QtWidgets.QMenu()
         for name, specs in callables:
-            print('  >', name, ':', specs)
             a = m.addAction(name)
             a.triggered.connect(lambda checked=None, n=name, s=specs: self._use(n, s))
         m.exec_(QtGui.QCursor.pos())
@@ -85,11 +78,9 @@ class ScriptLine(QtWidgets.QWidget):
             if not cmd:
                 continue
             if cmd == '?':
-                print('>>> Listing methods in', oid)
                 result = session.cmds.Flow.call(oid, '?', (), {})
                 for name, argspecs in result:
                     (args, varargs, kw, defaults) = argspecs
-                    print('   %s(%s)' % (name, ', '.join(args[1:])))
                 return result
 
             else:
@@ -97,8 +88,6 @@ class ScriptLine(QtWidgets.QWidget):
                 eval(cmd, context, context)
                 if context.calls:
                     call = context.calls[0]
-                    print('>>>', call)
                     result = session.cmds.Flow.call(
                         oid, call.name, call.args, call.kwargs)
-                    print('->', repr(result))
                     return result

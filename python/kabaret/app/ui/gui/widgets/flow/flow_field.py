@@ -1,11 +1,3 @@
-'''
-
-
-
-
-'''
-from __future__ import print_function
-
 import six
 from qtpy import QtWidgets, QtCore
 
@@ -38,7 +30,7 @@ class ObjectActionMenuManager(object):
                 try:
                     icon = resources.get_icon(icon_ref, self)
                 except resources.NotFoundError as err:
-                    print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
+                    self.session.log_debug("WARNING: RESOURCE NOT FOUND: %r" % (err,))
                 else:
                     action.setIcon(icon)
 
@@ -154,7 +146,7 @@ class ObjectActionsMenu(QtWidgets.QWidget):
         try:
             icon = resources.get_icon(('icons.gui', 'submenu'), self)
         except resources.NotFoundError as err:
-            print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
+            self.session.log_debug("WARNING: RESOURCE NOT FOUND: %r" % (err,))
         else:
             tb.setIcon(icon)
 
@@ -296,7 +288,7 @@ class FlowField(FormField):
         try:
             icon = resources.get_icon(icon_ref, self.treeWidget())
         except resources.NotFoundError as err:
-            print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
+            self.session.log_debug("WARNING: RESOURCE NOT FOUND: %r" % (err,))
             return None
         return icon
 

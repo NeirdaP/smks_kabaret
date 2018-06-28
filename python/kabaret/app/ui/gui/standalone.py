@@ -11,8 +11,8 @@ from .widgets.flow.flow_view import FlowView
 
 class KabaretStandaloneGUISession(KabaretSession):
 
-    def __init__(self, session_name='Standalone', tick_every_ms=10):
-        super(KabaretStandaloneGUISession, self).__init__(session_name)
+    def __init__(self, session_name='Standalone', tick_every_ms=10, debug=False):
+        super(KabaretStandaloneGUISession, self).__init__(session_name, debug)
         self.main_window_manager = None
         self.tick_every_ms = tick_every_ms
 

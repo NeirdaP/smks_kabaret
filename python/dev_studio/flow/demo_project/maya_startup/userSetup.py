@@ -11,41 +11,40 @@
         YOU MUST CATCH AND REPORT EXCEPTIONS YOURSELF!
 
 '''
-from __future__ import print_function
-
 import os, sys, traceback
+import logging
 
 try:
     kabaret_home = os.environ['KABARET_INSTALL']
 except KeyError:
-    print('WARNING: Could not find KABARET_HOME in env :(')
+    logging.getLogger('kabaret.demo').warning('Could not find KABARET_HOME in env :(')
 else:
     try:
         dev_studio_home = os.environ['DEV_STUDIO_INSTALL']
     except KeyError:
-        print('WARNING: Could not find DEV_STUDIO_HOME in env :(')
+        logging.getLogger('kabaret.demo').warning('Could not find DEV_STUDIO_HOME in env :(')
     else:
-        print('Installing Kabaret from', kabaret_home)
+        logging.getLogger('kabaret.demo').info('Installing Kabaret from ' + kabaret_home)
         if kabaret_home not in sys.path:
             sys.path.append(kabaret_home)
         try:
             import kabaret
         except ImportError:
             traceback.print_exc()
-            print('=========> !!! Could not import kabaret package !!!')
+            logging.getLogger('kabaret.demo').info('=========> !!! Could not import kabaret package !!!')
         else:
-            print('   Ok.')
+            logging.getLogger('kabaret.demo').info('   Ok.')
 
-        print('Installing Dev Studio from', dev_studio_home)
+        logging.getLogger('kabaret.demo').info('Installing Dev Studio from ' + dev_studio_home)
         if dev_studio_home not in sys.path:
             sys.path.append(dev_studio_home)
         try:
             import dev_studio
         except ImportError:
             traceback.print_exc()
-            print('=========> !!! Could not import dev_studio package !!!')
+            logging.getLogger('kabaret.demo').info('=========> !!! Could not import dev_studio package !!!')
         else:
-            print('   Ok.')
+            logging.getLogger('kabaret.demo').info('   Ok.')
 
 # From now on, print will fall into the Script Editor:
 import maya.utils

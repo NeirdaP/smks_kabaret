@@ -9,17 +9,13 @@
 
 
 '''
-from __future__ import print_function
-
-from collections import OrderedDict
+import logging
 
 from .exceptions import WIPException
 
 from .exceptions import MissingChildError, MappedNameError
 from .object import Object
-from .relations import OrderedStringSetParam, HashParam, Parent, Child, Computed
-from .action import Action
-from .value_store import MemoryValueStore
+from .relations import OrderedStringSetParam, HashParam
 
 
 class DynamicMap(Object):
@@ -326,7 +322,7 @@ class Map(DynamicMap):
             )
         except ImportError:
             mapped_type = self.mapped_type()
-            print(
+            logging.getLogger('kabaret.ui').debug(
                 'WARNING: unable to access type %r. Downgrading to map default type %r' % (
                     object_qualified_type_name, mapped_type
                 )
@@ -612,7 +608,7 @@ class OLD_HASH_Map(Object):
             )
         except ImportError:
             mapped_type = self.mapped_type()
-            print(
+            logging.getLogger('kabaret.flow').debug(
                 'WARNING: unable to access type %r. Downgrading to map default type %r' % (
                     object_qualified_type_name, mapped_type
                 )

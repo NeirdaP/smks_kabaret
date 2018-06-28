@@ -1,5 +1,5 @@
 
-import warnings
+import logging
 import os
 import glob
 
@@ -121,7 +121,10 @@ def get(folder_name, file_name):
 
     cache_key = (folder_name, file_name)
     if cache_key in _CACHE:
-        return _CACHE[cache_key]
+        if _CACHE[cache_key]:
+            return _CACHE[cache_key]
+        else:
+            raise NotFoundError("Resource not found: " + repr(cache_key))
 
     try:
         path_list = _PATHS[folder_name]
@@ -131,6 +134,7 @@ def get(folder_name, file_name):
             repr(folder_name) + ". (Did you install it first?)"
         )
 
+    files = None
     for path in path_list:
         files = glob.glob(
             os.path.join(
@@ -141,9 +145,10 @@ def get(folder_name, file_name):
         if files:
             break
     if not files:
+        _CACHE[cache_key] = None
         raise NotFoundError("Resource not found: " + repr(cache_key))
     if len(files) > 1:
-        warnings.warn("Several resources found for: " + repr(cache_key))
+        logging.getLogger('kabaret.resources').warn("Several resources found for: " + repr(cache_key))
 
     _CACHE[cache_key] = files[0]
     return files[0]
