@@ -1,6 +1,3 @@
-
-from __future__ import print_function
-
 import os
 import six
 from qtpy import QtWidgets, QtCore
@@ -127,7 +124,7 @@ class FlowPage(QtWidgets.QWidget):
 
         goto_oid = result.get('goto')
         if goto_oid is not None:
-            print('_->', goto_oid)
+            self.session.log_debug('_->' + goto_oid)
             self.goto(goto_oid)
 
         next_oid = result.get('next_action')
@@ -182,7 +179,6 @@ class FlowDialog(QtWidgets.QDialog):
         super(FlowDialog, self).__init__(parent)
 
         self.setWindowTitle(root_oid)
-        self.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
 
         self.setLayout(QtWidgets.QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
@@ -190,11 +186,11 @@ class FlowDialog(QtWidgets.QDialog):
         self.flow_page = FlowPage(self, view, start_oid, root_oid)
         self.flow_page.set_master_page(master_page)
         self.flow_page.form.configure(**master_page.form.config())
-        self.flow_page.form.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Expanding)
 
         self.layout().addWidget(self.flow_page)
 
         sg = QtWidgets.QSizeGrip(self)
+        sg.setMinimumSize(5,5)
         self.layout().addWidget(sg, 0, QtCore.Qt.AlignRight)
 
         self.installEventFilter(event_filters.EatEnterKeys())
@@ -211,9 +207,8 @@ class FlowDialog(QtWidgets.QDialog):
 
     def show(self):
         super(FlowDialog, self).show()
-        self.fitSize()
         self.flow_page.refresh()
-
+        self.fitSize()
 
 class FlowView(View):
 

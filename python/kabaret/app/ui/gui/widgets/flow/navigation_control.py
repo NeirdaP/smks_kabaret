@@ -1,12 +1,3 @@
-'''
-
-
-
-'''
-from __future__ import print_function
-
-import json
-
 import six
 from qtpy import QtWidgets, QtGui, QtCore
 import qtpy
@@ -121,13 +112,6 @@ class NavigationButton(QtWidgets.QToolButton):
         # start the drag operation
         # exec_ will return the accepted action from dropEvent
         drag_result = drag.exec_(QtCore.Qt.CopyAction)
-        if 0:
-            if not drag_result:
-                print('no drop')
-            elif drag_result == QtCore.Qt.MoveAction:
-                print('moved')
-            else:
-                print('copied')
 
 
 class NavigationOIDControls(QtWidgets.QWidget):
@@ -142,7 +126,8 @@ class NavigationOIDControls(QtWidgets.QWidget):
 
         self._flow_lo = FlowLayout()
         self.setLayout(self._flow_lo)
-        self._flow_lo.setContentsMargins(2, 2, 2, 2)
+        self._flow_lo.setContentsMargins(2, 0, 2, 0)
+        self._flow_lo.setSpacing(0)
 
     def update(self):
         self._flow_lo.clear()
@@ -150,6 +135,7 @@ class NavigationOIDControls(QtWidgets.QWidget):
         label_to_oid = self._navigator.split_current_oid()
         for label, goto_oid in label_to_oid:
             tb = NavigationButton(label, goto_oid, self)
+            tb.adjustSize()
             self._flow_lo.addWidget(tb)
 
     def _goto_home(self):
@@ -209,7 +195,7 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         self.home_bt.clicked.connect(self._goto_home)
 
         bt_lo = QtWidgets.QHBoxLayout()
-        bt_lo.setContentsMargins(0, 0, 0, 0)
+        bt_lo.setContentsMargins(12, 0, 12, 0)
         bt_lo.setSpacing(0)
         bt_lo.addWidget(self.prev_bt)
         bt_lo.addWidget(self.up_bt)
@@ -247,9 +233,6 @@ class NavigationBar(QtWidgets.QWidget):
         layout = QtWidgets.QHBoxLayout(self)
         self.nav_ctrl = NavigationHistoryControls(self, navigator)
         self.nav_oid = NavigationOIDControls(self, navigator)
-        layout.addWidget(self.nav_ctrl, 10)
-        space = QtWidgets.QFrame()
-        space.setMinimumSize(5, 5)
-        layout.addWidget(space)
-        layout.addWidget(self.nav_oid, 90)
+        layout.addWidget(self.nav_ctrl, 10, alignment=QtCore.Qt.AlignVCenter)
+        layout.addWidget(self.nav_oid, 90, alignment=QtCore.Qt.AlignVCenter)
         self.setLayout(layout)

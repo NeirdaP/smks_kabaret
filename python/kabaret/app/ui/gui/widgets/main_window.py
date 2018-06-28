@@ -1,9 +1,6 @@
-
-from __future__ import print_function
-
 import traceback
 
-from qtpy import QtWidgets, QtGui, QtCore
+from qtpy import QtWidgets, QtCore
 
 from ..styles import StylesManager
 
@@ -14,7 +11,7 @@ from kabaret.app import resources
 
 class DockTitleBar(QtWidgets.QWidget):
     def __init__(self, main_window_manager, dock, view):
-        super(DockTitleBar, self).__init__(dock)
+        super(DockTitleBar, self).__init__()
         self.mwm = main_window_manager
         self.dock = dock
         self.dock.topLevelChanged.connect(self.on_floating)
@@ -26,15 +23,15 @@ class DockTitleBar(QtWidgets.QWidget):
 
         try:
             self.view.set_on_view_title_change(self.on_view_title_change)
-        except:
-            traceback.print_exc()
+        except Exception as err:
             self.installed = False
+            raise err
         else:
             try:
                 self.install_tools()
             except Exception as err:
-                print('COULD NOT INSTALL DockTitleBar:', err)
                 self.installed = False
+                raise err
             else:
                 self.installed = True
 
@@ -208,11 +205,11 @@ class MainWindowManager(object):
 
         if len(self._docks) > 1:
             for d in self._docks:
-                if d.titleBarWidget():
+                if d.titleBarWidget() and d.titleBarWidget().maximize_butt:
                     d.titleBarWidget().maximize_butt.setEnabled(True)
         else:
             for d in self._docks:
-                if d.titleBarWidget():
+                if d.titleBarWidget() and d.titleBarWidget().maximize_butt:
                     d.titleBarWidget().maximize_butt.setEnabled(False)
 
         return view

@@ -631,15 +631,11 @@ class ActionField(FlowField):
         # self.setIcon(0, self._get_config_icon())
 
         w = QtWidgets.QWidget(tree)
-        w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding,
-                        QtWidgets.QSizePolicy.MinimumExpanding)
         lo = QtWidgets.QHBoxLayout()
         lo.setContentsMargins(2, 2, 2, 2)
         w.setLayout(lo)
 
         b = QtWidgets.QPushButton('%s' % (self._label,), w)
-        b.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding,
-                        QtWidgets.QSizePolicy.MinimumExpanding)
         b.clicked.connect(self.show_action_dialog)
         icon = self._get_config_icon()
         if icon is not None:
@@ -699,7 +695,6 @@ class ParamField(FlowField):
         self._editor = editor_factory().create(
             w, editor_type, self.ui_config
         )
-        # self._editor.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
 
         getter = self._get_value
         if self._editor.needs_choices():
@@ -899,7 +894,9 @@ class FlowForm(FormTree):
                 ActionField(parent_item, session, related_oid, ui_config)
 
             elif is_map:
-                MapField(parent_item, session, related_oid, ui_config)
+                map_field = MapField(parent_item, session, related_oid, ui_config)
+                if len(relations) < 6:
+                    map_field.setExpanded(True)
 
             elif relation_type in ('Param', 'Computed'):
                 field = ParamField(parent_item, session,
@@ -962,7 +959,10 @@ class FlowForm(FormTree):
             width = width + self.columnWidth(i) * 1.15
         for i in range(self.invisibleRootItem().childCount()):
             child = self.invisibleRootItem().child(i)
-            for j in range(child.childCount()):
-                height = height + self.visualItemRect(child.child(j)).height()
-            height = height + self.visualItemRect(child).height() * 1.15
+            if self.itemWidget(child, 0):
+                self.itemWidget(child, 0).update()
+                for j in range(child.childCount()):
+                    height = height + self.visualItemRect(child.child(j)).height() * 1.1
+                height = height + self.itemWidget(child, 0).sizeHint().height() * 1.1
+                width = max(width, self.itemWidget(child, 0).sizeHint().width())
         self.setMinimumSize(width, height)

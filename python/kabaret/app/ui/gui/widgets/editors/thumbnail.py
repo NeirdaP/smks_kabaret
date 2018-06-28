@@ -158,6 +158,7 @@ class ThumbnailWidget(QtWidgets.QToolButton):
         pix = self._get_scaled_pix()
         self.setIcon(QtGui.QIcon(pix))
         self.setIconSize(pix.size())
+        self.setMinimumSize(pix.size())
     
     def _move_to_backup(self):
         bak_base = self.path+'.bak_'+str(time.time())

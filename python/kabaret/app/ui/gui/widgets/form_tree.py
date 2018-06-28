@@ -22,9 +22,9 @@ class FormField(QtWidgets.QTreeWidgetItem):
 
         if self.level():
             if self.level() % 2 == 0:
-                self.setBackground(0, self.parent().background(0).color().darker(106))
+                self.setBackground(0, self.parent().background(0).color().darker(110))
             else:
-                self.setBackground(0, self.parent().background(0).color().darker(97))
+                self.setBackground(0, self.parent().background(0).color().darker(92))
         else:
             self.setBackground(0, self.treeWidget().palette().color(QtGui.QPalette.Window))
 
@@ -146,7 +146,6 @@ class FormField(QtWidgets.QTreeWidgetItem):
         title.setLayout(hlayout)
         title.setMinimumSize(32, 32)
 
-        w.setSizePolicy(QtWidgets.QSizePolicy.MinimumExpanding, QtWidgets.QSizePolicy.MinimumExpanding)
         layout.addWidget(title)
         layout.addWidget(w)
         wrapper.setLayout(layout)
