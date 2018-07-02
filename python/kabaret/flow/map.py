@@ -1,6 +1,6 @@
 '''
 
-    kabaret.flow2.map
+    kabaret.flow.map
 
     Defines the Map Object which has a parametrable ordered list of children.
 
@@ -705,7 +705,7 @@ class OLD_HASH_Map(Object):
             # so:
             raise ValueError('No %r mapped item declared under %s' %
                              (name, self.oid()))
-            # BN: Shouldn't this raise an Exception from flow2.exceptions instead of ValueError ???
+            # BN: Shouldn't this raise an Exception from flow.exceptions instead of ValueError ???
 
         is_hidden, object_qualified_type_name = self._get_mapped_info(name)
         return self._create_mapped(name, object_qualified_type_name)

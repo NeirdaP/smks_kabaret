@@ -8,7 +8,7 @@ import six
 
 from .._actor import Actor, Cmd, Cmds
 
-from ... import flow2 as flow  # noqa
+from ... import flow as flow  # noqa
 
 
 # -------------------------------- CMDS

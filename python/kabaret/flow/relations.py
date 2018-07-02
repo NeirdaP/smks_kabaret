@@ -1,6 +1,6 @@
 '''
 
-    kabaret.flow2.relations
+    kabaret.flow.relations
 
     Defines the relations classes used to bind objects together:
         Parent:     Returns the parent of the object.
@@ -17,7 +17,7 @@
         Param:      Declares a Child Value in the Object.
                     The default_value and value_type arguments control the initial data
                     returned by the child Value and the type of the child Value.
-                    (a subclass of kabaret.flow2.values.Value())
+                    (a subclass of kabaret.flow.values.Value())
         
         SessionParam: Declare a Child SessionValue in the Object.
                     This value will be reset to its default at each session and
@@ -34,12 +34,12 @@
                     A pre-configured Param acting as a separator in GUI
 
         Computed:   Declares a Child ComputedValue in the Object. 
-                    See kabaret.flow2.values.ComputedValue().
+                    See kabaret.flow.values.ComputedValue().
 
         Connection: Declares a Child Ref in the Object.
                     The ref being a Value returning another Object, this relations
                     is used to define dependencies between Objects.
-                    See kabaret.flow2.values.Ref()
+                    See kabaret.flow.values.Ref()
 
 '''
 import logging
@@ -260,7 +260,7 @@ class Computed(Param):
 
     The value computation is delegated to the parent's compute_child_value() method.
     The 'cached' and 'store_value' constuctor arguments will configure the ComputedValue.
-    (See kabaret.flow2.values.ComputedValue)
+    (See kabaret.flow.values.ComputedValue)
 
     You can use a subclass of ComputedValue by specifying computed_value_type in the constructor
     '''

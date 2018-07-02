@@ -1,6 +1,6 @@
 '''
 
-    kabaret.flow2.values
+    kabaret.flow.values
 
     Defines the basic value types:
         Value:          Stores a python object. Provides set() and get() methods
