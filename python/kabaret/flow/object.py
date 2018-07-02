@@ -1,6 +1,6 @@
 '''
 
-    kabaret.flow2.object
+    kabaret.flow.object
 
     Defines the Object class, the base for all object in a flow, and
     the Root class used to hold a flow graph.

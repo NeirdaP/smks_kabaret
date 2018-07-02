@@ -1,6 +1,6 @@
 '''
 
-    kabaret.flow2.action
+    kabaret.flow.action
 
     Defines the Action class, an object on which UI commands can call
     the run() method to execute some code.

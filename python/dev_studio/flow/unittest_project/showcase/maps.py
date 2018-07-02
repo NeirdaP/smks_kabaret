@@ -1,7 +1,7 @@
 
 import random
 
-from kabaret.flow2 import (
+from kabaret.flow import (
     values,
     Object, Map, DynamicMap, Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,
