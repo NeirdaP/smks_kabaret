@@ -29,14 +29,14 @@ class KabaretSession(object):
         )
 
         parser.add_argument(
-            '-S', '--session', default=None, dest='session_name', help='Session Name'
+            '-S', '--session', default='kabaret', dest='session_name', help='Session Name'
         )
 
         parser.add_argument(
             '-H', '--host', default='localhost', help='Cluster Host address'
         )
         parser.add_argument(
-            '-P', '--port', default=6379, help='Cluster Port number'
+            '-P', '--port', default='6379', help='Cluster Port number'
         )
         parser.add_argument(
             '-C', '--cluster', default='DEFAULT_CLUSTER', dest='cluster_name', help='Cluster Name'
