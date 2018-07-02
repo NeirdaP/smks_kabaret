@@ -267,7 +267,7 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         if event.type() == QtCore.QEvent.Wheel:
             event.accept()
             super(MapFieldTree, self).eventFilter(*args, **kwargs)
-            return False
+            return True
         return super(MapFieldTree, self).eventFilter(*args, **kwargs)
 
 
