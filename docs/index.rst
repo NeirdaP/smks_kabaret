@@ -14,7 +14,7 @@ Main Features
 -------------
 
 * Fast and Easy Project modeling.
-* No desision made for you, your pipe = your rules !
+* No decision made for you, your pipe = your rules !
 * Based on 20+ years of `experience <credits.html>`_ in the field.
 * Generative end-user GUI: zero code *needed*.
 * Modular and Extendable pure-python architecture.
@@ -32,7 +32,7 @@ We were wrong :p
 
 Being bug-free and optimally tweaked did not shadow the fact that the original specs were containing features
 that had never been used during those two years.
-So we decided to refactor in order to drop the non-vital parts that were adding unessessary complexity (namely: the station/client architecture, the filesystem database, some Flow features, most Actors...).
+So we decided to refactor in order to drop the non-vital parts that were adding unnecessary complexity (namely: the station/client architecture, the filesystem database, some Flow features, most Actors...).
 
 This refactoring is done, but we lost compatibility with previous projects and unittests. 
 One could say we also lost the confidence gained with the two years in productions.

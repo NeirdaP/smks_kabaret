@@ -19,16 +19,16 @@ FAQ & Fun Facts
 	Also, we like the French Touch it gives.
 	
 * **Where does the Kabaret logo come from?**
-	The logo draws a strikethrough 'K' symbol.
+	The logo draws a strike-through 'K' symbol.
 	
-	It's based on a phonetical pun in French.
+	It's based on a phonetic pun in French.
 	
 	In French "a kabaret" is "un cabaret". It is phonetically the same as "un K barré" which in
-	English means "a striken out 'K'".
+	English means "a strikethrough 'K'".
 	
 	It so happens that a striken out 'K' is the symbol of the Laos money, the 
 	`Loa Kip <http://en.wikipedia.org/wiki/Lao_kip>`_.
-	The Laos is a communalist society where the concept of possession is unknown 
+	The Laos is a community society where the concept of possession is unknown
 	and the word for "mine" is the same as the word for "yours".
 	This is a great match with our open source spirit.
 	

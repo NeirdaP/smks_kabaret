@@ -22,7 +22,7 @@ installation, and if you plan on using kabaret as a standard python application.
 Chances are that you will need more than that though:
 
 - Installing kabaret at work for personal use may raise access privileges issues.
-- Using kabaret embedded in Blender, Maya or any other extended python interpretor raises even more questions.
+- Using kabaret embedded in Blender, Maya or any other extended python interpreter raises even more questions.
   (Do they even support pip ?)
 - Keeping installation up to date on every station is not a fun task.
 
@@ -54,7 +54,7 @@ Or manage your sys.path before importing kabaret in python
 	import sys
 	sys.path.append(path_to_kabaret_install)
 
-If you use kabaret with several python interpretors (Nuke, Maya, Houdini...), you should 
+If you use kabaret with several python interpreters (Nuke, Maya, Houdini...), you should
 create a separate shared installation for each one to avoid issues regarding compiled bytecode.
 
 Dev

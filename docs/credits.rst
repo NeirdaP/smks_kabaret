@@ -14,7 +14,7 @@ First versions of Kabaret were conceived and implemented between 2012 and 2015 a
 The primary authors are (and/or have been):
 
 	* Damien 'Dee' Coureau
-	* Sebastion 'Zwib' Ho
+	* Sebastien 'Zwib' Ho
 	* Valerian Prevost
 	* Ivans Saponenko
 
