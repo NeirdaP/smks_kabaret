@@ -662,6 +662,10 @@ class ActionField(FlowField):
 
 class ParamField(FlowField):
 
+    def __init__(self, parent, session, oid, ui_config=None):
+        self._editor = None
+        super(ParamField, self).__init__(parent, session, oid, ui_config)
+
     def _get_value_and_choices(self):
         value = self._get_value()
         choices = self.session.cmds.Flow.get_value_choices(self.oid)
@@ -674,6 +678,7 @@ class ParamField(FlowField):
         self.session.cmds.Flow.set_value(
             self.oid, new_value
         )
+        self.update_height(self._editor)
 
     def set_read_only(self):
         self._editor.configure(self._get_value, None)
@@ -728,6 +733,8 @@ class ParamField(FlowField):
 
     def update_content(self):
         self._editor.update()
+        self._editor.adjustSize()
+        self.setSizeHint(0, self._editor.sizeHint() * 1.1)
 
     def apply_edit(self):
         if self._editor.is_edited():
@@ -958,13 +965,13 @@ class FlowForm(FormTree):
         width = 0
         for i in range(self.columnCount()):
             self.resizeColumnToContents(i)
-            width = width + self.columnWidth(i) * 1.15
+            width = width + self.columnWidth(i)
         for i in range(self.invisibleRootItem().childCount()):
             child = self.invisibleRootItem().child(i)
             if self.itemWidget(child, 0):
                 self.itemWidget(child, 0).update()
                 for j in range(child.childCount()):
-                    height = height + self.visualItemRect(child.child(j)).height() * 1.1
-                height = height + self.itemWidget(child, 0).sizeHint().height() * 1.1
+                    height = height + self.visualItemRect(child.child(j)).height() * 1.05
+                height = height + self.itemWidget(child, 0).sizeHint().height() * 1.05
                 width = max(width, self.itemWidget(child, 0).sizeHint().width())
-        self.setMinimumSize(width, height)
+        self.setMinimumSize(width * 1.2, height)

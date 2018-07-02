@@ -21,10 +21,13 @@ class FormField(QtWidgets.QTreeWidgetItem):
         # self.setFlags(QtCore.Qt.NoItemFlags)
 
         if self.level():
+            color = self.parent().background(0).color()
             if self.level() % 2 == 0:
-                self.setBackground(0, self.parent().background(0).color().darker(110))
+                color = QtGui.QColor.fromHsl(color.hue(), color.saturation(), max(0, color.lightness()-5))
+                self.setBackground(0, color)
             else:
-                self.setBackground(0, self.parent().background(0).color().darker(92))
+                color = QtGui.QColor.fromHsl(color.hue(), color.saturation(), min(255, color.lightness()+10))
+                self.setBackground(0, color)
         else:
             self.setBackground(0, self.treeWidget().palette().color(QtGui.QPalette.Window))
 
@@ -250,8 +253,12 @@ class FormTree(QtWidgets.QTreeWidget):
         item_rect = QtCore.QRect(option.rect)
         item_rect.setX(margin_rect.right())
 
-        if item.parent():
+        parent = item.parent()
+        if parent:
             painter.fillRect(item_rect, item.background(0))
-            painter.fillRect(margin_rect, item.parent().background(0))
+            while parent:
+                painter.fillRect(margin_rect, parent.background(0))
+                margin_rect.moveLeft((level(parent) - 1.5) * self.indentation())
+                parent = parent.parent()
 
         super(FormTree, self).drawRow(*args, **kwargs)
