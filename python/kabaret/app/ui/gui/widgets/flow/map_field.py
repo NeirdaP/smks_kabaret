@@ -1,5 +1,6 @@
 import six
 import logging
+import re
 from qtpy import QtWidgets, QtGui, QtCore
 
 from kabaret.app import resources
@@ -68,7 +69,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
 
 class MapFieldTree(QtWidgets.QTreeWidget):
 
-    def __init__(self, field, parent):
+    def __init__(self, field, parent, parentItem):
         super(MapFieldTree, self).__init__(parent)
         self.field = field
         self.session = field.session
@@ -86,6 +87,9 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         self.columns_width = None
         self.sort_by = -1
         self.sort_order = _str_to_qt_order('asc')
+        self.relative_height = 0
+
+        self.parentItem = parentItem
 
         self.installEventFilter(self)
 
@@ -108,6 +112,10 @@ class MapFieldTree(QtWidgets.QTreeWidget):
                 '}' % style.get('background_color')
         if stylesheet:
             self.setStyleSheet(stylesheet)
+
+    def resizeEvent(self, event):
+        super(MapFieldTree, self).resizeEvent(event)
+        self.update_column_width()
 
     def column_id(self, column_text):
         for i, col in enumerate(self.columns):
@@ -136,10 +144,6 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         elif self.columns_width:
             for i, width in enumerate(self.columns_width):
                 self.setColumnWidth(i, self.width() * width / 100)
-
-    def resizeEvent(self, *args, **kwargs):
-        self.update_column_width()
-        super(MapFieldTree, self).resizeEvent(*args, **kwargs)
 
     def mimeData(self, items):
         # print(items)
@@ -270,6 +274,40 @@ class MapFieldTree(QtWidgets.QTreeWidget):
             return True
         return super(MapFieldTree, self).eventFilter(*args, **kwargs)
 
+    def sizeHint(self):
+        width, height = 300, 300
+        if self.relative_height:
+            height = self.parentWidget().parentWidget().height() * self.relative_height / 100
+        return QtCore.QSize(width, height)
+
+
+class AutoResizedWidget(QtWidgets.QWidget):
+
+    def __init__(self, parent, parentItem=None):
+        super(AutoResizedWidget, self).__init__(parent)
+        self.parentItem = parentItem
+        self.relative_height = 0
+
+    def apply_options(self, ui_config):
+        default_height = ui_config.get('default_height')
+        if default_height:
+            if isinstance(default_height, str):
+                height = int(re.match('\d+', default_height).group())
+                if default_height.endswith('%'):
+                    self.relative_height = height
+                else:
+                    self.setFixedHeight(height)
+            else:
+                self.setFixedHeight(default_height)
+
+
+    def resizeEvent(self, event):
+        super(AutoResizedWidget, self).resizeEvent(event)
+        if self.parentItem and self.relative_height:
+            height = self.parentWidget().height() * self.relative_height / 100
+            if height != event.size().height():
+                self.parentItem.setSizeHint(0, QtCore.QSize(0, height))
+
 
 class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
 
@@ -299,7 +337,6 @@ class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
 def _str_to_qt_order(string):
     return QtCore.Qt.AscendingOrder if string.startswith("a") else QtCore.Qt.DescendingOrder
 
-
 class MapField(FlowField):
 
     def __init__(self, parent, session, oid, ui_config=None):
@@ -315,16 +352,16 @@ class MapField(FlowField):
     def build_children(self):
         tree = self.treeWidget()
 
-        w = QtWidgets.QWidget(tree)
+        w = AutoResizedWidget(tree, None)
         resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QVBoxLayout()
-        lo.setContentsMargins(tree.indentation(), 2, 10, 10)
+        lo.setContentsMargins(tree.indentation(), 10, 10, 10)
         lo.setSpacing(1)
         w.setLayout(lo)
 
-        self._map_tree = MapFieldTree(self, None)
+        self._map_tree = MapFieldTree(self, tree, None)
         self._map_tree.itemDoubleClicked.connect(
             self._on_mapped_double_clicked
         )
@@ -338,6 +375,7 @@ class MapField(FlowField):
             event_filters.IgnoreMouseButton(self._map_tree)
         )
 
+        w.apply_options(self.ui_config)
         self._map_tree.apply_options(self.ui_config)
 
         if self.ui_config.get('show_filter', False):
@@ -348,11 +386,9 @@ class MapField(FlowField):
 
         lo.addWidget(self._map_tree)
 
-        default_height = self.ui_config.get('default_height')
-        if default_height:
-            w.setFixedHeight(default_height)
-
-        self.addChild(_MapField(self, w))
+        map_item = _MapField(self, w)
+        w.parentItem = map_item
+        self.addChild(map_item)
         self.update_content()
 
     def activated(self, col):
