@@ -11,7 +11,7 @@ from kabaret.app import resources
 
 class DockTitleBar(QtWidgets.QWidget):
     def __init__(self, main_window_manager, dock, view):
-        super(DockTitleBar, self).__init__()
+        super(DockTitleBar, self).__init__(dock)
         self.mwm = main_window_manager
         self.dock = dock
         self.dock.topLevelChanged.connect(self.on_floating)
