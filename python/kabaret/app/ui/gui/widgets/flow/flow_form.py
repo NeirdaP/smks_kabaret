@@ -734,7 +734,7 @@ class ParamField(FlowField):
     def update_content(self):
         self._editor.update()
         if self._label:
-            self.setSizeHint(1, self._editor.size() * 1.1)
+            self.setSizeHint(1, self._editor.sizeHint() * 1.1)
 
     def apply_edit(self):
         if self._editor.is_edited():

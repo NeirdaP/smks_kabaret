@@ -31,7 +31,8 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
 
         # :'( we should not assume parent has this, but I've been looking for
         # another way to have the text edit not too big for more time that I should :'(
-        parent.setFixedHeight(100)
+        # parent.setFixedHeight(100)
+        self.default_height = 100
 
         self.setLayout(QtWidgets.QVBoxLayout())
         self.layout().setContentsMargins(1, 2, 1, 2)
@@ -49,6 +50,9 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         self.layout().addWidget(self._apply_button, alignment=QtCore.Qt.AlignRight)
 
         self.apply_options(options)
+
+    def sizeHint(self):
+        return QtCore.QSize(self.default_height,100)
 
     def set_editable(self, b):
         '''
