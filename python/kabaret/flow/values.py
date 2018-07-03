@@ -396,6 +396,9 @@ class MultiChoiceValue(ChoiceValue):
     '''
     DEFAULT_EDITOR = 'multichoice'
 
+    def add(self, extra_choice):
+        self.set(self.get()+[extra_choice])
+
     def set(self, value):
         if self.STRICT_CHOICES:
             if not isinstance(value, list):
