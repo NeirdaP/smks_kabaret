@@ -1,6 +1,6 @@
 
 from kabaret.flow import (
-    values,
+    values, group,
     Object, Map, Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,
     Child, Parent, Computed, Connection,
@@ -112,3 +112,21 @@ class RelationsGroup(Object):
         'You can also add simple separators like this one:'
     )
     sep = Separator()
+
+    group_doc = Label(
+        '<HR><H3>'
+        'You group your relations with the group context by using "with kabaret.flow.group(<name>):".<br>'
+        'Childs are grouped under the same node'
+    )
+    with group('foo'):
+
+        bar = Child(MyChild)
+        baz = Child(MyChild)
+
+        with group('yolo'):
+            wip = Label(
+                '<HR><H3>'
+                'Nested groups feature in progress...'
+            )
+
+    sep2 = Separator()
