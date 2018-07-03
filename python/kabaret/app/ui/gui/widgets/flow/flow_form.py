@@ -942,6 +942,7 @@ class FlowForm(FormTree):
                 oid), self.goto_connected, self.goto)
 
         if len(maps) == 1:
+            # Find a better way to implement the default expand in the map
             maps[0].setExpanded(True)
 
     def open(self, oid):

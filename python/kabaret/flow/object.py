@@ -421,6 +421,8 @@ class _Relation(object):
 
     _next_relation_index = 0
 
+    _GROUP_CONTEXT = []
+
     @classmethod
     def _generate_relation_index(cls):
         # tricky stuff to order relations in declaration order [part 1]
@@ -442,6 +444,12 @@ class _Relation(object):
         '''
         return cls._RELATION_TYPE_NAME
 
+    @classmethod
+    def get_default_group(cls):
+        if not cls._GROUP_CONTEXT:
+            return None
+        return '.'.join(cls._GROUP_CONTEXT)
+
     def __init__(self, related_type):
         super(_Relation, self).__init__()
         self.index = self.__class__._generate_relation_index()
@@ -457,7 +465,7 @@ class _Relation(object):
             'editor_type': None,
             'editable': False,
             'label': None,
-            'group': None,
+            'group': self.__class__.get_default_group(),
             'hiddent': False,
             'tooltip': None,
         }
@@ -533,6 +541,23 @@ class _Relation(object):
         if o is None:
             return self
         return self.get_related(o)
+
+
+class _Group:
+
+    def __init__(self, name):
+        self.name = name
+
+    def __enter__(self):
+        _Relation._GROUP_CONTEXT.append(self.name)
+        return self
+
+    def __exit__(self, type, value, tb):
+        _Relation._GROUP_CONTEXT.pop()
+
+
+def group(name):
+    return _Group(name)
 
 
 class ObjectType(type):
