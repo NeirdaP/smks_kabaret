@@ -543,7 +543,7 @@ class _Relation(object):
         return self.get_related(o)
 
 
-class _Group:
+class _RelationGroupContext:
 
     def __init__(self, name):
         self.name = name
@@ -557,7 +557,7 @@ class _Group:
 
 
 def group(name):
-    return _Group(name)
+    return _RelationGroupContext(name)
 
 
 class ObjectType(type):

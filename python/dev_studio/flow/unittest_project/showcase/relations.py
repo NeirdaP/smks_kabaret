@@ -115,8 +115,8 @@ class RelationsGroup(Object):
 
     group_doc = Label(
         '<HR><H3>'
-        'You group your relations with the group context by using "with kabaret.flow.group(<name>):".<br>'
-        'Childs are grouped under the same node'
+        'You can group your relations with the group context by using "with kabaret.flow.group(&lt;name&gt;):".<br>'
+        'Children are grouped together'
     )
     with group('foo'):
 
