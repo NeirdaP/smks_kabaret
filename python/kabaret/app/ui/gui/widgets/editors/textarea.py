@@ -27,7 +27,6 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
     def __init__(self, parent, options):
         QtWidgets.QWidget.__init__(self, parent)
         Editor_Interface.__init__(self, parent)
-        self._show_html = True
 
         # :'( we should not assume parent has this, but I've been looking for
         # another way to have the text edit not too big for more time that I should :'(
@@ -65,7 +64,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        self._show_html = options.get('html', False)
+        self._te.setAcceptRichText(options.get('html', False))
 
     def _apply_edit(self):
         self.apply()
@@ -76,7 +75,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         Your code should call self._on_updated() at the end.
         '''
         txt = str(self.fetch_value() or '')
-        if not self._show_html:
+        if not self._te.acceptRichText():
             self._te.setPlainText(txt)
         else:
             self._te.setHtml(txt)
