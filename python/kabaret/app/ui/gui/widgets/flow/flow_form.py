@@ -720,7 +720,7 @@ class ParamField(FlowField):
         actions_menu.load_actions(self.oid)
 
         if self._label:
-            lo.setContentsMargins(2, 8, 2, 8)
+            lo.setContentsMargins(2, 4, 2, 4)
             self.setText(0, self._label)
             self.setIcon(0, self._get_config_icon())
             self.setItemWidget(1, w)
@@ -733,9 +733,9 @@ class ParamField(FlowField):
 
     def update_content(self):
         self._editor.update()
-        self._editor.adjustSize()
         if self._label:
             self.setSizeHint(1, self._editor.sizeHint() * 1.1)
+            self.update_height(self._editor)
 
     def apply_edit(self):
         if self._editor.is_edited():
@@ -969,10 +969,11 @@ class FlowForm(FormTree):
             width = width + self.columnWidth(i)
         for i in range(self.invisibleRootItem().childCount()):
             child = self.invisibleRootItem().child(i)
-            if self.itemWidget(child, 0):
-                self.itemWidget(child, 0).update()
+            widget = self.itemWidget(child, 0) or self.itemWidget(child, 1)
+            if widget:
+                widget.update()
                 for j in range(child.childCount()):
-                    height = height + self.visualItemRect(child.child(j)).height() * 1.05
-                height = height + self.itemWidget(child, 0).sizeHint().height() * 1.05
-                width = max(width, self.itemWidget(child, 0).sizeHint().width())
-        self.setMinimumSize(width * 1.2, height)
+                    height = height + self.visualItemRect(child.child(j)).height()
+                height = height + widget.frameGeometry().height()
+                width = max(width, widget.sizeHint().width())
+        self.setMinimumSize(width * 1.1, height * 1.1)
