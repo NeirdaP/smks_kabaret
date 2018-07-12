@@ -118,6 +118,7 @@ class MapFieldTree(QtWidgets.QTreeWidget):
     def set_columns(self, columns):
         self.columns = columns
         self.setHeaderLabels(self.columns)
+        self.setColumnCount(len(self.columns))
 
     def set_items(self, items):
         for oid, row in items:
