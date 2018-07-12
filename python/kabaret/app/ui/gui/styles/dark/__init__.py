@@ -15,6 +15,10 @@ class DarkStyle(Style):
     def apply(self, widget):
         app = QtWidgets.QApplication.instance()
 
+        # --- Stuff we could not deal with only using css:
+
+        self.set_property('alternate_child_color', False)
+
         # --- Change palette only for app wide apply:
     
         if widget is app:
