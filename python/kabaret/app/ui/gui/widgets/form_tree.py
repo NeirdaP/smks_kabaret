@@ -1,6 +1,6 @@
 from qtpy import QtWidgets, QtCore, QtGui
 import kabaret.app.resources
-
+import kabaret.app.ui.gui.styles
 
 def level(item):
     depth = 0
@@ -211,8 +211,10 @@ class FormTree(QtWidgets.QTreeWidget):
                 color: palette(highlight);
             }
             '''
-
         self.setStyleSheet(stylesheet)
+
+        if kabaret.app.ui.gui.styles.StylesManager.get().get_default_style().get_property('alternate_child_color', False):
+            self.drawRow = self.drawRow_alternate_child_color
 
     def _on_clicked(self, item, col):
         item.clicked(col)
@@ -241,7 +243,10 @@ class FormTree(QtWidgets.QTreeWidget):
             item = root.child(i)
             item.apply_all_edits()
 
-    def drawRow(self, *args, **kwargs):
+    def drawRow_alternate_child_color(self, *args, **kwargs):
+        '''
+        This is needed because Qt4 has a bug when overriding drawRow
+        '''
         painter = args[0]
         option = args[1]
         index = args[2]
