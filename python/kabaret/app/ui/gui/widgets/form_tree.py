@@ -20,16 +20,17 @@ class FormField(QtWidgets.QTreeWidgetItem):
         self._children_built = False
         # self.setFlags(QtCore.Qt.NoItemFlags)
 
-        if self.level():
-            color = self.parent().background(0).color()
-            if self.level() % 2 == 0:
-                color = QtGui.QColor.fromHsl(color.hue(), color.saturation(), max(0, color.lightness()-5))
-                self.setBackground(0, color)
+        if kabaret.app.ui.gui.styles.StylesManager.get().get_default_style().get_property('alternate_child_color', False):
+            if self.level():
+                color = self.parent().background(0).color()
+                if self.level() % 2 == 0:
+                    color = QtGui.QColor.fromHsl(color.hue(), color.saturation(), max(0, color.lightness()-5))
+                    self.setBackground(0, color)
+                else:
+                    color = QtGui.QColor.fromHsl(color.hue(), color.saturation(), min(255, color.lightness()+10))
+                    self.setBackground(0, color)
             else:
-                color = QtGui.QColor.fromHsl(color.hue(), color.saturation(), min(255, color.lightness()+10))
-                self.setBackground(0, color)
-        else:
-            self.setBackground(0, self.treeWidget().palette().color(QtGui.QPalette.Window))
+                self.setBackground(0, self.treeWidget().palette().color(QtGui.QPalette.Window))
 
         self.build()
         self.auto_expand()
