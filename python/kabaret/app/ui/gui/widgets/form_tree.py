@@ -159,10 +159,6 @@ class FormField(QtWidgets.QTreeWidgetItem):
         tree.setItemWidget(self, col, w)
         if col == 0:
             tree.setFirstItemColumnSpanned(self, True)
-        elif self.parent():
-            x_margin = self.level() * tree.indentation() * 0.75
-            y_margin = 0
-            w.setContentsMargins(x_margin, y_margin, x_margin, y_margin)
         self.setTextAlignment(col, alignment)
 
     def level(self):
