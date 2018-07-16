@@ -3,7 +3,7 @@ import logging
 import subprocess
 from collections import OrderedDict
 
-from kabaret.flow2 import (
+from kabaret.flow import (
     values,
     Object, ThumbnailInfo, Map, Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,

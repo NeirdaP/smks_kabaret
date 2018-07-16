@@ -10,6 +10,7 @@ class Style(object):
     def __init__(self, name):
         super(Style, self).__init__()
         StylesManager.get().register_style(name, self)
+        self._properties = {}
 
     def apply(self, widget=None):
         raise NotImplementedError()
@@ -32,7 +33,11 @@ class Style(object):
                 css = css.replace(match.group(0), 'none')
         widget.setStyleSheet(css)
 
+    def set_property(self, name, value):
+        self._properties[name] = value
 
+    def get_property(self, name, default=None):
+        return self._properties.get(name, default)
 
 class StylesManager(object):
 
@@ -57,6 +62,9 @@ class StylesManager(object):
 
     def get_style(self, name):
         return self._styles[name]
+
+    def get_default_style(self):
+        return self.get_style(self._default_style_name)
 
     def apply_default_style(self, widget=None):
         if self._default_style_name is None:

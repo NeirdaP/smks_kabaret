@@ -16,7 +16,7 @@ class _MapField(FormField):
         self.setFlags(QtCore.Qt.NoItemFlags)
 
     def build(self):
-        self.setItemWidget(0, self.map_widget)
+        self.setItemWidget(1, self.map_widget)
 
     def on_touch_event(self, oid):
         pass
@@ -268,7 +268,9 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         if event.type() == QtCore.QEvent.Wheel:
             event.accept()
             super(MapFieldTree, self).eventFilter(*args, **kwargs)
-            return True
+            if self.verticalScrollBar().isVisible():
+                return True
+            return False
         return super(MapFieldTree, self).eventFilter(*args, **kwargs)
 
 
@@ -321,8 +323,8 @@ class MapField(FlowField):
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QVBoxLayout()
-        lo.setContentsMargins(tree.indentation(), 2, 10, 10)
-        lo.setSpacing(1)
+        lo.setContentsMargins(2, 2, 2, 2)
+        lo.setSpacing(0)
         w.setLayout(lo)
 
         self._map_tree = MapFieldTree(self, None)
