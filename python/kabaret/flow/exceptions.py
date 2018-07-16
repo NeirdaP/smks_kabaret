@@ -1,5 +1,5 @@
 """
-    kabaret.flow2.exceptions:
+    kabaret.flow.exceptions:
     all the exception raised by flow objects.
 """
 

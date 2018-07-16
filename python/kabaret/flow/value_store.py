@@ -1,6 +1,6 @@
 '''
 
-    kabaret.flow2.value_store
+    kabaret.flow.value_store
 
     Define the AbstractValueStore class (base for all value stores) and
     the MemoryValueStore class.

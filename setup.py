@@ -61,7 +61,7 @@ setup(
         'six',
         'qtpy',
     ],
-    python_requires='>=2.7 >=3',
+    python_requires='>=2.7,>=3',
     packages=find_packages('python'),
     package_dir={'': 'python'},
     package_data={

@@ -3,7 +3,7 @@
 import time
 import math
 
-from kabaret.flow2 import (
+from kabaret.flow import (
     values,
     Object, Map, Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,

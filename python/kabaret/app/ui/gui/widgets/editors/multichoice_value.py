@@ -21,7 +21,7 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         sorted:     bool (False) - sorts the choices
 
     Deprecated options from previous kabaret versions:
-        allow_add:  Use must use child actions to provide this fonctionality
+        allow_add:  You must use child actions to provide this fonctionality
     '''
     @classmethod
     def can_edit(cls, editor_type_name):
@@ -67,6 +67,8 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         Must be implemented to configure the editor as
         described by the options dict.
         '''
+        if 'allow_add' in options:
+            raise ValueError("Obsolete option 'allow_add'")
         self._sorted = options.get('sorted', False)
 
     def update(self):

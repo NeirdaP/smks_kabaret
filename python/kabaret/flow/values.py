@@ -1,6 +1,6 @@
 '''
 
-    kabaret.flow2.values
+    kabaret.flow.values
 
     Defines the basic value types:
         Value:          Stores a python object. Provides set() and get() methods
@@ -395,6 +395,9 @@ class MultiChoiceValue(ChoiceValue):
     A MultiChoiceValue is like a Choice but stores a list of those acceptable values.
     '''
     DEFAULT_EDITOR = 'multichoice'
+
+    def add(self, extra_choice):
+        self.set(self.get()+[extra_choice])
 
     def set(self, value):
         if self.STRICT_CHOICES:
