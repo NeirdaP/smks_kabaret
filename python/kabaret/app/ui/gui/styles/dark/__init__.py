@@ -86,6 +86,9 @@ class DarkStyle(Style):
 
             QtWidgets.QApplication.setPalette(palette)
 
+            # Qt Style
+            QtWidgets.QApplication.setStyle(QtWidgets.QStyleFactory.create("Plastique"))
+
         # --- Load and apply the css
 
         this_folder = os.path.dirname(__file__)
