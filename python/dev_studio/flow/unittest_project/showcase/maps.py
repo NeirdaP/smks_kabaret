@@ -179,7 +179,7 @@ class MyMap(Map):
         return MyItem
 
     def summary(self):
-        return 'use actions here to add/remove items. ->'
+        return '<- use actions here to add/remove items.'
 
 class MapsGroup(Object):
 
