@@ -51,7 +51,7 @@ class ObjectField(FlowField):
 
         w = QtWidgets.QWidget(tree)
         lo = QtWidgets.QHBoxLayout()
-        lo.setContentsMargins(2, 2, 2, 2)
+        lo.setContentsMargins(2, 0, 2, 0)
         w.setLayout(lo)
 
         actions_menu = ObjectActionsMenu(
@@ -65,7 +65,7 @@ class ObjectField(FlowField):
         self._summary.load_summary(self.oid)
         w.layout().addWidget(self._summary)
 
-        w.layout().addStretch(100)
+        w.layout().addStretch()
 
         self.setItemWidget(1, w)
 

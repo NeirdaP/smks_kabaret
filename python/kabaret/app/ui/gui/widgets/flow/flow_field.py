@@ -17,6 +17,7 @@ class ObjectActionMenuManager(object):
     def _update_menu(self, menu, actions, action_callback):
         last_group = None
         menu.clear()
+        default = None
         for group, label, data, enabled, icon_ref in actions:
             if last_group != group:
                 menu.addSeparator()
@@ -33,6 +34,9 @@ class ObjectActionMenuManager(object):
                     self.session.log_debug("WARNING: RESOURCE NOT FOUND: %r" % (err,))
                 else:
                     action.setIcon(icon)
+            if data.get('ui', {}).get('default', False):
+                default = action
+        menu.setDefaultAction(default)
 
     def update_oid_menu(self, oid, menu):
         actions_info = self.session.cmds.Flow.get_object_actions(oid)
@@ -137,22 +141,25 @@ class ObjectActionsMenu(QtWidgets.QWidget):
         self.layout().setContentsMargins(0, 0, 0, 0)
         self.layout().setSpacing(0)
 
-        tb = QtWidgets.QToolButton(self)
-        tb.setSizePolicy(QtWidgets.QSizePolicy.Preferred, QtWidgets.QSizePolicy.Preferred)
-        tb.setArrowType(QtCore.Qt.NoArrow)
+        self.tb = QtWidgets.QToolButton(self)
+        self.setMaximumSize(200,100)
+        self.tb.setArrowType(QtCore.Qt.NoArrow)
         tb.setProperty('hide_arrow', True)
         tb.setProperty('no_border', True)
         tb.setPopupMode(tb.InstantPopup)
+        self.tb.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+
         try:
             icon = resources.get_icon(('icons.gui', 'submenu'), self)
         except resources.NotFoundError as err:
             self.session.log_debug("WARNING: RESOURCE NOT FOUND: %r" % (err,))
         else:
-            tb.setIcon(icon)
+            self.tb.setIcon(icon)
 
-        self._menu = QtWidgets.QMenu(tb)
-        tb.setMenu(self._menu)
-        self.layout().addWidget(tb)
+        self._menu = QtWidgets.QMenu(self.tb)
+        self.tb.setMenu(self._menu)
+        self.layout().addWidget(self.tb)
+        self.layout().itemAt(0).setAlignment(QtCore.Qt.AlignLeft)
 
         self.hide()
         # self.set_actions(None)
@@ -163,7 +170,22 @@ class ObjectActionsMenu(QtWidgets.QWidget):
             self.hide()
         else:
             self.show()
-        return
+            if self._menu.defaultAction():
+                self.tb.setPopupMode(self.tb.MenuButtonPopup)
+                self.tb.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+                self.tb.setProperty('hide_arrow', False)
+                self.tb.setProperty('no_border', False)
+                self.layout().itemAt(0).setAlignment(0)
+                self.tb.clicked.connect(self._menu.defaultAction().trigger)
+                self.tb.setIcon(self._menu.defaultAction().icon())
+                self.tb.setText(self._menu.defaultAction().text())
+
+            else:
+                self.tb.setPopupMode(self.tb.InstantPopup)
+                self.tb.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
+                self.tb.setProperty('hide_arrow', True)
+                self.tb.setProperty('no_border', True)
+                self.layout().itemAt(0).setAlignment(QtCore.Qt.AlignLeft)
 
     #     actions_info = self.session.cmds.Flow.get_actions(oid)
     #     # =>  (
@@ -256,6 +278,7 @@ class ObjectSummary(QtWidgets.QWidget):
     def load_summary(self, oid):
         summary = self.session.cmds.Flow.get_summary(oid)
         self._lb.setText(summary)
+        self._lb.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)
         if self.icon_provider is not None:
             icon = self.icon_provider(summary)
             self.set_icon(icon)
