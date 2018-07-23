@@ -144,9 +144,9 @@ class ObjectActionsMenu(QtWidgets.QWidget):
         self.tb = QtWidgets.QToolButton(self)
         self.setMaximumSize(200,100)
         self.tb.setArrowType(QtCore.Qt.NoArrow)
-        tb.setProperty('hide_arrow', True)
-        tb.setProperty('no_border', True)
-        tb.setPopupMode(tb.InstantPopup)
+        self.tb.setProperty('hide_arrow', True)
+        self.tb.setProperty('no_border', True)
+        self.tb.setPopupMode(self.tb.InstantPopup)
         self.tb.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
 
         try:
