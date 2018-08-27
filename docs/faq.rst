@@ -38,7 +38,9 @@ FAQ & Fun Facts
 	`donate to help with the Lao UXO eradication efforts <http://www.uxolao.org/Donating.html>`_.
 		
 * **Where do I get support?**
-	There are two forums:
+	You can join the discord channel here:
+		* `Kabaret Studio <https://discord.gg/NmJDHsN>`_ 
+	There are also two forums:
 		* `kabaret-studio <http://groups.google.com/group/kabaret-studio>`_ for Users and TDs working 
 		  with the Kabaret Studio.
 		* `kabaret-dev <http://groups.google.com/group/kabaret-dev>`_ for the TDs and Developers working on

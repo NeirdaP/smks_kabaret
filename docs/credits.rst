@@ -53,5 +53,5 @@ Contributors
 ============
 
 We welcome patches, bug reports and support.
-If you think your name should appears here, please send a request to kabaret-dev@googlegroups.com
+If you think your name should appears here, please contact us on the  `Kabaret Studio <https://discord.gg/NmJDHsN>`_ discord channel.
 
