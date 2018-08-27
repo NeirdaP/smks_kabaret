@@ -28,7 +28,7 @@ FAQ & Fun Facts
 	
 	It so happens that a striken out 'K' is the symbol of the Laos money, the 
 	`Loa Kip <http://en.wikipedia.org/wiki/Lao_kip>`_.
-	The Laos is a community society where the concept of possession is unknown
+	The Laos is a communist society where the concept of possession is unknown
 	and the word for "mine" is the same as the word for "yours".
 	This is a great match with our open source spirit.
 	
