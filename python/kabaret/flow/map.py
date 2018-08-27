@@ -230,6 +230,30 @@ class Map(DynamicMap):
     _mapped_names = OrderedStringSetParam()
     _mapped_types = HashParam()
 
+    def _item_cmp(self, name_a, name_b):
+        '''
+        This is used by bake_order.
+        '''
+        return cmp(name_a, name_b)
+
+    def bake_order(self):
+        '''
+        Stores a new mapped names order according to the _item_cmp() method.
+        This should not be useful but in edge cases like you loaded the order
+        from an external source and did not get a satisfying order in mapped
+        items.
+
+
+        Note that this cannot express an order based on anything else than the
+        mapped name.
+
+        '''
+        names = self.mapped_names()
+        names.sort(cmp=self._item_cmp)  # /!\ is this py3 compatible ???
+        mn = self._mapped_names
+        for score, name in enumerate(names):
+            mn.set_score(name, score)
+
     def mapped_names(self, page_num=0, page_size=None):
         if page_size is not None:
             first = (page_num * page_size) + 1

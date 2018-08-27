@@ -28,7 +28,7 @@ FAQ & Fun Facts
 	
 	It so happens that a striken out 'K' is the symbol of the Laos money, the 
 	`Loa Kip <http://en.wikipedia.org/wiki/Lao_kip>`_.
-	The Laos is a community society where the concept of possession is unknown
+	The Laos is a communist society where the concept of possession is unknown
 	and the word for "mine" is the same as the word for "yours".
 	This is a great match with our open source spirit.
 	
@@ -38,7 +38,9 @@ FAQ & Fun Facts
 	`donate to help with the Lao UXO eradication efforts <http://www.uxolao.org/Donating.html>`_.
 		
 * **Where do I get support?**
-	There are two forums:
+	You can join the discord channel here:
+		* `Kabaret Studio <https://discord.gg/NmJDHsN>`_ 
+	There are also two forums:
 		* `kabaret-studio <http://groups.google.com/group/kabaret-studio>`_ for Users and TDs working 
 		  with the Kabaret Studio.
 		* `kabaret-dev <http://groups.google.com/group/kabaret-dev>`_ for the TDs and Developers working on

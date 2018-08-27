@@ -928,6 +928,9 @@ class FlowForm(FormTree):
                     'Unsupported relation %r under %r' % (relation_type, oid)
                 )
 
+            # update gui at each child creation
+            QtWidgets.QApplication.processEvents()
+
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
             ActionButtonsField(parent_item, session, oid)

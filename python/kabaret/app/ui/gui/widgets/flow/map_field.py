@@ -157,6 +157,9 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         return QtCore.Qt.CopyAction
 
     def dragEnterEvent(self, event):
+        if not event.mouseButtons() & QtCore.Qt.LeftButton:
+            event.ignore()
+            return
         if self.session.cmds.Flow.can_handle_mime_formats(
             event.mimeData().formats()
         ):
@@ -213,12 +216,8 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         return True
 
     def mousePressEvent(self, e):
-        if e.button() == QtCore.Qt.LeftButton:
-            self.setDragEnabled(True)
-        else:
-            self.setDragEnabled(False)
-
         super(MapFieldTree, self).mousePressEvent(e)
+
         if e.button() == QtCore.Qt.RightButton:
             # NB: We set CustomContextMenu only here to prevent the
             # menu to be updated / shown uppon mouseReleaseEvent wich
@@ -226,9 +225,14 @@ class MapFieldTree(QtWidgets.QTreeWidget):
             self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
             self.customContextMenuRequested.emit(e.pos())
             self.setContextMenuPolicy(QtCore.Qt.DefaultContextMenu)
+            
+    def mouseMoveEvent(self, e):
+        if not e.buttons() & QtCore.Qt.LeftButton:
+            e.ignore()
+            return
+        super(MapFieldTree, self).mouseMoveEvent(e)
 
     def mouseReleaseEvent(self, e):
-        self.setDragEnabled(False)
         super(MapFieldTree, self).mouseReleaseEvent(e)
 
     def get_item(self, oid):
@@ -320,6 +324,7 @@ class MapField(FlowField):
 
         w = QtWidgets.QWidget(tree)
         resizer = event_filters.MouseResizer(w, self.update_height, horizontal=False)
+        resizer.propagate_events = False
         w.installEventFilter(resizer)
 
         lo = QtWidgets.QVBoxLayout()

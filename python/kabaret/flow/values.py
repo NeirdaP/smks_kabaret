@@ -127,9 +127,11 @@ class IntValue(_TypedValue):
 
     def incr(self, by=1):
         self._mng.incr_value(by)
+        self.notify()
 
     def decr(self, by=1):
         self._mng.decr_value(by)
+        self.notify()
 
 
 class BoolValue(_TypedValue):

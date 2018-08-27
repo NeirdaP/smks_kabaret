@@ -36,7 +36,7 @@ Users Actor
 
 The **kabaret.users** `package <https://pypi.org/project/kabaret.users/>`_ is a Session extension with an Actor to manage teams of users and their preferences.
 
-Note that their's a discussion going on about whether this is the job of an Actor or for some Flow object. Depending on the outcome, this actor may not make it to the public...
+Note that there's a discussion going on about whether this is the job of an Actor or for some Flow object. Depending on the outcome, this actor may not make it to the public...
 
 Naming
 ------

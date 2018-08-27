@@ -1047,7 +1047,7 @@ class RedisValueStore(flow.AbstractValueStore):
         self._db.incr(self._key(key), by)
 
     def decr(self, key, by):
-        self.incr(-by)
+        self.incr(key, -by)
 
     #--- Ordererd Sting Set
 
