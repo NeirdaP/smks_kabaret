@@ -17,6 +17,7 @@ The primary authors are (and/or have been):
 	* Sebastien 'Zwib' Ho
 	* Valerian Prevost
 	* Ivans Saponenko
+	* Steeve 'Firegreen' Vincent
 
 We accumulate experience as Artists, Technical Directors, Developer and Production Director on
 hundreds of commercial spots and commercial series, as well as on VFX and Full CG features movies like

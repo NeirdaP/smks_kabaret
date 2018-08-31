@@ -55,12 +55,20 @@
 					"shell_cmd": "%KBR_PYTHON_3%\\..\\Scripts\\sphinx-build -M html docs docs\\_build"
 				},
 				{
+					"name": "Updload Html Doc",
+					"shell_cmd": "%KBR_PYTHON_3% setup.py upload_sphinx"
+				},
+				{
 					"name": "Package",
 					"shell_cmd": "%KBR_PYTHON_3% setup.py sdist bdist_wheel --universal"
 				},
 				{
-					"name": "Updload",
+					"name": "Updload test.pypi",
 					"shell_cmd": "start cmd /k %KBR_PYTHON_3% -m twine upload --repository-url https://test.pypi.org/legacy/ dist/*"
+				},
+				{
+					"name": "Updload PyPI",
+					"shell_cmd": "start cmd /k %KBR_PYTHON_3% -m twine upload dist/*"
 				}
 			],
 			"working_dir": "$project_path"

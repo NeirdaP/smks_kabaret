@@ -34,7 +34,6 @@ Local
 The local installation is the most straightforward and can be used to discover Kabaret.
 ::
 	python -m pip install -U kabaret
-	python -m kabaret
 
 Shared
 ------

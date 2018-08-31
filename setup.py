@@ -1,4 +1,5 @@
 
+import os
 import sys
 from setuptools import setup, find_packages
 
@@ -10,8 +11,21 @@ from setuptools import setup, find_packages
 #__version_info__ = ((1, 0, 0),)
 #__version_info__ = ((1, 0, 0),(rc,))
 #__version_info__ = ((1, 0, 0),(rc,1))
-__version_info__ = ((2, 0, 0), ('b', 1))
+__version_info__ = ((2, 0, 0), ('b', 6))
 
+
+if 0:
+    long_description = (
+        'VFX/Animation Studio Framework '
+        'tailored for TDs/Scripters '
+        'managing pipelines and workflows '
+        'used by Production Managers and CGI Artists.\n\n'
+        'Read the doc here: http://kabaret.readthedocs.io'
+    )
+else:
+    readme = os.path.normpath(os.path.join(__file__, '..', 'README.rst'))
+    with open(readme, 'r') as fh:
+        long_description = fh.read()
 
 def get_version():
     global __version_info__
@@ -25,12 +39,7 @@ setup(
     name='kabaret',
     version=get_version(),
     description='VFX/Animation Studio Framework',
-    long_description=(
-        'VFX/Animation Studio Framework '
-        'tailored for TDs/Scripters '
-        'managing pipelines and workflows '
-        'used by Production Managers and CGI Artists.'
-    ),
+    long_description=long_description,
     url='http://www.kabaretstudio.com',
     author='Damien dee Coureau',
     author_email='kabaret-dev@googlegroups.com',

@@ -15,7 +15,8 @@ Some variables must be define in your environment:
 		It must have all dependencies installed
 		+ one of the Qt wrappers (PyQt4, PyQt5, PySide, PySide2)
 		+ sphinx, sphinx-autobuild and sphinx_rtd_theme if you want to edit/build the doc
-		+ setuptools if you want to package
+		+ sphinx-pypi-upload if you want to updload the doc (you need PyPI access for that...)
+		+ setuptools, wheel if you want to package
 		+ setuptools if you want to upload to pypi (you need PyPI access for that...)
 
 	- KBR_SESSION_FLAGS	: the flags to use. Something like: 
