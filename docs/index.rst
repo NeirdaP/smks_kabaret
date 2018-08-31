@@ -41,16 +41,14 @@ Until unittest are back, there is no arguing against this.
 **tl;dr:** Have fun with kabaret, but do not use it in production *yet*.
 
 
-Introduction
-============
 .. toctree::
+   :caption: Introduction
    :maxdepth: 2
 
    why_and_how.rst
 
-Quick Tour
-================
 .. toctree::
+   :caption: Quick Tour
    :maxdepth: 2
 
    gui_quick_tour.rst
@@ -58,25 +56,15 @@ Quick Tour
    extending_quick_tour.rst
    featured_extensions.rst
 
-Tutorials
-=========
 .. toctree::
+   :caption: Tutorials
    :maxdepth: 2
 
-   create_my_studio.rst
-   my_first_project.rst
-   using_maps.rst
-   using_refs.rst
-   using_dynamic_maps.rst
-   computed_values.rst
-   pull_computed.rst
-   extending_resources.rst
+   tutorials/tutorials.rst
 
-
-Documentation
-=============
 .. toctree::
-   :maxdepth: 1
+   :caption: Documentations
+   :maxdepth: 2
 
    install.rst
    user_guide.rst
@@ -87,6 +75,5 @@ Documentation
    
 Indices
 =======
-
 * :ref:`genindex`
 * :ref:`modindex`
