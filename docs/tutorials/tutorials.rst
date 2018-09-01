@@ -5,24 +5,24 @@ Quick Start
    :maxdepth: 2
 
    demo_show_case.rst
-   tutorials/create_my_studio.rst
-   tutorials/my_first_project.rst
+   create_my_studio.rst
+   my_first_project.rst
 
 Usage
 -----
 .. toctree::
    :maxdepth: 2
 
-   tutorials/using_maps.rst
-   tutorials/using_refs.rst
-   tutorials/using_dynamic_maps.rst
-   tutorials/computed_values.rst
-   tutorials/pull_computed.rst
+   using_maps.rst
+   using_refs.rst
+   using_dynamic_maps.rst
+   computed_values.rst
+   pull_computed.rst
 
 Guru
 ----
 .. toctree::
    :maxdepth: 2
 
-   tutorials/extending_resources.rst
-   tutorials/style_customization.rst
+   extending_resources.rst
+   style_customization.rst

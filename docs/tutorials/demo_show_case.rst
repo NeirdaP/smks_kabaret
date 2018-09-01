@@ -110,7 +110,14 @@ Conclusion
 ----------
 We've seen just the tip of the iceberg here, but it hopfully made you want to discover more.
 
-You can watch the content of the dev_studio/flow/demo_project.py file (start your journey at the end: DemoProject class). Maybe try to add a module in dev_studio/flow/ and create your first flow ?
+If you're python fluent you can watch the content of the *dev_studio/flow/demo_project.py* file (start your journey at the end with the DemoProject class definition). 
+You may also want to create a second projet with the type *'dev_studio.flow.unittest_project.UnittestProject'*, it is full of interesting inline comments about the *kabaret.flow* usage...
 
-Or just browse to the next tutorial where we will setup your own studio and create a simple project ! :)
+.. figure:: demo_show_case/showcase_preview.png
+   :scale: 50 %
+   :alt: Kabaret GUI Showcase
+
+   Here is a sample of what you can find in the UnittestProject
+
+Or just browse to the next tutorials where we will setup your own studio and create a simple project ! :)
 
