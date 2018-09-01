@@ -60,12 +60,14 @@ def add_folder(name, path):
     if name in _CACHE:
         _CACHE.pop(name)
 
+
 def get_folder_names():
     '''
     Returns a list of available folder names.
-    ''' 
+    '''
     global _PATHS
     return list(_PATHS)
+
 
 def list_folder(folder_name):
     '''
@@ -73,18 +75,23 @@ def list_folder(folder_name):
     '''
     global _PATHS
 
+    EXCLUDE_LIST = ('Thumbs.db',)
+
     folder_name = folder_name.lower()
 
     ret = set()
     for path in _PATHS[folder_name]:
         ret.update(
             [
-            name.split('.',1)[0]
-            for name in os.listdir(path)
-            if not name.startswith('_')
+                name.split('.', 1)[0]
+                for name in os.listdir(path)
+                if not name.startswith('_')
+                if not name.startswith('.')
+                and name not in EXCLUDE_LIST
             ]
         )
     return sorted(ret)
+
 
 def list_folder_paths(folder_name):
     '''
@@ -94,17 +101,18 @@ def list_folder_paths(folder_name):
     global _PATHS
 
     folder_name = folder_name.lower()
-    
+
     ret = []
     for path in _PATHS[folder_name]:
         ret.append(sorted(
             [
-            name.split('.',1)[0]
-            for name in os.listdir(path)
-            if not name.startswith('_')
+                name.split('.', 1)[0]
+                for name in os.listdir(path)
+                if not name.startswith('_')
             ]
         ))
     return ret
+
 
 def get(folder_name, file_name):
     '''
@@ -147,7 +155,8 @@ def get(folder_name, file_name):
         _CACHE[cache_key] = None
         raise NotFoundError("Resource not found: " + repr(cache_key))
     if len(files) > 1:
-        logging.getLogger('kabaret.resources').warn("Several resources found for: " + repr(cache_key))
+        logging.getLogger('kabaret.resources').warn(
+            "Several resources found for: " + repr(cache_key))
 
     _CACHE[cache_key] = files[0]
     return files[0]
@@ -185,7 +194,7 @@ def get_icon(icon_ref, for_widget=None, disabled_ref=None):
     if disable_ref is not None, it must be a 2D tuple suitable for
     get_pixmap(*disabled_ref) and will be used as the "disabled"
     state of the icon.
-    
+
     Warning: using different disabled_ref for the same icon_ref has 
     undefined behavior.
 

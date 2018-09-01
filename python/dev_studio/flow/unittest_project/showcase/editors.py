@@ -90,7 +90,7 @@ class EditorsGroup(Object):
         '\tclass MyChoices(values.ChoiceValue):\n'
         '\t  CHOICES = ["WIP", "RVW", "RTK", "DONE"]\n'
         '\t(...)\n'
-        '\t  # defaut editor id "choice" for ChoiceValue\n'
+        '\t  # defaut editor is "choice" for ChoiceValue\n'
         '\t  choice_value = Param("WIP", MyChoices)'
         '</pre>\n'
     )

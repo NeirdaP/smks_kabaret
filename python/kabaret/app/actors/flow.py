@@ -1355,7 +1355,7 @@ class ProjectsMap(flow.Map):
 
 class Home(flow.SessionObject):
 
-    projects = flow.Child(ProjectsMap).ui(auto_fit=False, columns_width=(80, 20))
+    projects = flow.Child(ProjectsMap).ui(auto_fit=False, columns_width=(50, 20))
 
 class HomeRoot(flow.Root):
 

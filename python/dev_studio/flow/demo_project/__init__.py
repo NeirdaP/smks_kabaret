@@ -307,7 +307,7 @@ class Casting(Map):
 
     def add_asset(self, asset):
         used_indexes = set()
-        for ci in self.mapped_items(include_hidden=True):
+        for ci in self.mapped_items():
             c_asset = ci.asset.get()
             if c_asset is asset:
                 used_indexes.add(ci.index.get())

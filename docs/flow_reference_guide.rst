@@ -2,95 +2,95 @@
 Flow Reference Guide
 ====================
 
-.. automodule:: kabaret.flow2
+.. automodule:: kabaret.flow
 
 Exceptions
 ==========
 
-.. autoexception:: kabaret.flow2.MissingChildError
+.. autoexception:: kabaret.flow.MissingChildError
 	:members:
 
-.. autoexception:: kabaret.flow2.MissingRelationError
+.. autoexception:: kabaret.flow.MissingRelationError
 	:members:
 
-.. autoexception:: kabaret.flow2.RefSourceTypeError
+.. autoexception:: kabaret.flow.RefSourceTypeError
 	:members:
 
-.. autoexception:: kabaret.flow2.RefSourceError
+.. autoexception:: kabaret.flow.RefSourceError
 	:members:
 
 
 Object
 ======
 
-.. autoclass:: kabaret.flow2.Object
+.. autoclass:: kabaret.flow.Object
 	:members:
 
-.. autoclass:: kabaret.flow2.SessionObject
+.. autoclass:: kabaret.flow.SessionObject
 	:members:
 
-.. autoclass:: kabaret.flow2.ThumbnailInfo
+.. autoclass:: kabaret.flow.ThumbnailInfo
 	:members:
 
 Relations
 =========
 
-.. autoclass:: kabaret.flow2.object._Relation
+.. autoclass:: kabaret.flow.object._Relation
 	:members: editor, ui
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.Child
+.. autoclass:: kabaret.flow.Child
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.Parent
+.. autoclass:: kabaret.flow.Parent
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.Param
+.. autoclass:: kabaret.flow.Param
 	:members:
 	:undoc-members:
 
-.. autofunction:: kabaret.flow2.Separator
-.. autofunction:: kabaret.flow2.Label
+.. autofunction:: kabaret.flow.Separator
+.. autofunction:: kabaret.flow.Label
 
-.. autoclass:: kabaret.flow2.SessionParam
+.. autoclass:: kabaret.flow.SessionParam
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.IntParam
+.. autoclass:: kabaret.flow.IntParam
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.BoolParam
+.. autoclass:: kabaret.flow.BoolParam
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.FloatParam
+.. autoclass:: kabaret.flow.FloatParam
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.StringParam
+.. autoclass:: kabaret.flow.StringParam
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.DictParam
+.. autoclass:: kabaret.flow.DictParam
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.OrderedStringSetParam
+.. autoclass:: kabaret.flow.OrderedStringSetParam
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.HashParam
+.. autoclass:: kabaret.flow.HashParam
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.Computed
+.. autoclass:: kabaret.flow.Computed
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.Connection
+.. autoclass:: kabaret.flow.Connection
 	:members:
 	:undoc-members:
 
@@ -98,55 +98,55 @@ Relations
 Values
 ======
 
-.. autoclass:: kabaret.flow2.values.Value
+.. autoclass:: kabaret.flow.values.Value
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.SessionValue
+.. autoclass:: kabaret.flow.values.SessionValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.IntValue
+.. autoclass:: kabaret.flow.values.IntValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.BoolValue
+.. autoclass:: kabaret.flow.values.BoolValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.FloatValue
+.. autoclass:: kabaret.flow.values.FloatValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.StringValue
+.. autoclass:: kabaret.flow.values.StringValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.DictValue
+.. autoclass:: kabaret.flow.values.DictValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.OrderedStringSetValue
+.. autoclass:: kabaret.flow.values.OrderedStringSetValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.HashValue
+.. autoclass:: kabaret.flow.values.HashValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.ComputedValue
+.. autoclass:: kabaret.flow.values.ComputedValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.ChoiceValue
+.. autoclass:: kabaret.flow.values.ChoiceValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.MultiChoiceValue
+.. autoclass:: kabaret.flow.values.MultiChoiceValue
 	:members:
 	:undoc-members:
 
-.. autoclass:: kabaret.flow2.values.Ref
+.. autoclass:: kabaret.flow.values.Ref
 	:members:
 	:undoc-members:
 
@@ -154,25 +154,25 @@ Values
 Actions
 =======
 
-.. autoclass:: kabaret.flow2.Action
+.. autoclass:: kabaret.flow.Action
 	:members:
 
-.. autoclass:: kabaret.flow2.ConnectAction
+.. autoclass:: kabaret.flow.ConnectAction
 	:members:
 
-.. autoclass:: kabaret.flow2.ChoiceValueSetAction
+.. autoclass:: kabaret.flow.ChoiceValueSetAction
 	:members:
 
-.. autoclass:: kabaret.flow2.ChoiceValueSelectAction
+.. autoclass:: kabaret.flow.ChoiceValueSelectAction
 	:members:
 
 Maps
 ====
 
-.. autoclass:: kabaret.flow2.Map
+.. autoclass:: kabaret.flow.Map
 	:members:
 	:inherited-members: DynamicMap
 
-.. autoclass:: kabaret.flow2.DynamicMap
+.. autoclass:: kabaret.flow.DynamicMap
 	:members:
 

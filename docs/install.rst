@@ -17,7 +17,7 @@ As any other package, **Kabaret** can be installed in you python's
 site-package and then used after a simple "`import kabaret`".
 
 This is convenient if you have administrator privileges on your python 
-installation, and if you plan on using kabaret as a standard python application.
+installation, and if you plan on using kabaret as a standard python package.
 
 Chances are that you will need more than that though:
 
@@ -34,7 +34,8 @@ Local
 The local installation is the most straightforward and can be used to discover Kabaret.
 ::
 	python -m pip install -U kabaret
-	python -m kabaret
+
+You can now follow the  `discovery <./tutorials/discovery.html>`_ tutorial.
 
 Shared
 ------
