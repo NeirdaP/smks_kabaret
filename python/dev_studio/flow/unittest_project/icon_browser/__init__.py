@@ -1,6 +1,7 @@
 from kabaret.flow import (
     values,
-    Object, DynamicMap, Action, ConnectAction,
+    Object, DynamicMap, ThumbnailInfo,
+    Action, ConnectAction,
     ChoiceValueSetAction, ChoiceValueSelectAction,
     Child, Parent, Computed, Connection,
     Param, IntParam, BoolParam, HashParam,
@@ -10,9 +11,25 @@ from kabaret.flow import (
 from kabaret.app import resources
 
 
+class IconThumbnailInfo(ThumbnailInfo):
+
+    _icon = Parent()
+    _folder = Parent(2)
+
+    def is_resource(self):
+        return True
+
+    def get_resource(self):
+        return self._folder.get_icon_ref(self._icon)
+
+
 class Icon(Object):
 
     icon_name = Param().ui(editable=False)
+    _thumbnail_info = Child(IconThumbnailInfo)
+
+    def get_thumbnail_object(self):
+        return self._thumbnail_info
 
 
 class Icons(DynamicMap):

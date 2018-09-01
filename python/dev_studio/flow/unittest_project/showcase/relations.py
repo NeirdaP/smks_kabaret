@@ -34,7 +34,7 @@ class ParentExample(Object):
 class MyChild(Object):
 
     doc = Label(
-        'This Object is the child of the "Relations" Object.'
+        'Some pretty dumb Object...'
     )
 
     def summary(self):
