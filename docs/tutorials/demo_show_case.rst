@@ -108,6 +108,7 @@ This project is just a Dummy non-functionnal mockup, but you can challenge yours
 
 Conclusion
 ----------
+
 We've seen just the tip of the iceberg here, but it hopfully made you want to discover more.
 
 If you're python fluent you can watch the content of the *dev_studio/flow/demo_project.py* file (start your journey at the end with the DemoProject class definition). 
