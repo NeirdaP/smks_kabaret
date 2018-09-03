@@ -32,7 +32,7 @@ Here are the kind of objects at your disposal:
     * **Maps** are Objects containing a dynamic list of Objects.
     * **Actions** are Objects that execute code.
 
-The most used relations are:
+The most often used relations are:
     * **Parent**: the related Object contains this Object
     * **Child**: the related Object is inside this Object
     * **Param**: the related Object is a Value
@@ -45,7 +45,7 @@ We are going to use those Objects and Relations to model a really *really* basic
 
 We will write all this tutorial code in this file.
 
-.. note:: In real production we would probably define our project in a package instead of a module, and it would be a good choice to have all the projects in one package like: *my_studio.flow.my_first_flow*
+.. note:: In real life situation we would probably define our project in a package instead of a module, and it would be a good choice to have all the projects in one package like: *my_studio.flow.my_first_flow*
 
 
 Let's play !
@@ -77,15 +77,15 @@ A project is defined with a *root Object* that *contains* all other Objects. Our
         shots = flow.Child(Shots)
         settings = flow.Child(ProjectSettings)
 
-Flow code is easily read from bottom to top. Let walk thru this code in this order.
+Flow code is easily read from bottom to top. Let's walk thru this code in this order.
 
-The class *Project* is our project definition. It's a flow.Object extended with two related objects: the *shots* and the *settings*.
+The *Project* class is our project definition. It's a *flow.Object* extended with two *Child* relations: the *shots* and the *settings*. The *Child* relation means that *Project contains the Shots and the Settings*. 
 
-The *ProjectSettings* class is a bare *flow.Ojbect*. We will use it to group settings values and settings related methods.
+The *ProjectSettings* class is a bare *flow.Ojbect*. We will use it to group settings values.
 
-The *Shots* class is a *flow.Map*. Maps can store several objects. We will use it to store our shots.
+The *Shots* class is a *flow.Map*. A *Map* can store several objects. We shots in this one.
 
-Let's see how it look in your application ! Start it, create a new project with the name *"MyFirstProject"* and the type *"my_studio.my_first_flow.Project"* and enter the project. You should see something looking like this:
+Let's see how it looks in your application. Start it, create a new project with the name *"MyFirstProject"* and the type *"my_studio.my_first_flow.Project"* and enter the project. You should see something looking like this:
 
 .. figure:: my_first_project/step_01.png
    :alt: MyFirstProject - Step 01
@@ -113,7 +113,9 @@ Now let's keep it nice and swap back those two relations please...
 Using Values
 ^^^^^^^^^^^^
 
-Let's start by filling some values in the ProjectSettings. All our shots will contain some files, so we're going to need a place to store them. We will be using some *Param* relations to let the user edit this location and a few other thing that would make sense in a real world scenario:
+It's time to add some values to the ProjectSettings.
+
+All our shots will contain some files, so we're going to need a place to store them. We will be using a *Param* relation to let the user edit this location and a few IntParm for things that would make sense in a real world scenario:
 
 .. code-block:: python
     :lineno-start: 8
@@ -127,42 +129,42 @@ Let's start by filling some values in the ProjectSettings. All our shots will co
 
 Now click *[DEV] -> Reload* and open the *Settings* field.
 
-All fields show the default value defined by our code. If you edit the *Store Path* you will see a blue background until press enter and the new value is stored.
-If you edit the frame rate an try to input something else than an integer, a red background appears in the field: your value was rejected. All those fields accept python expressions so you can enter *3*10* in the frame rate field and the result is stored.
+All fields show the default value defined by our code. If you edit the *Store* field you will see a blue background until press enter and the new value is stored.
+If you edit the frame rate an try to input something else than an integer, a red background appears in the field: your value was rejected. All those fields accept python expressions so you can enter *3*10* in the *Frame Rate* field and the result will be stored.
 
-Now run another instance of your application and browse to MyFirstProject/settings. Change a value and see how the first application reflects the change without intervention. This works for every instance of your application in the local network.
+Now run another instance of your application and browse to *MyFirstProject/settings*. Change a value and see how the first application reflects the change without any intervention. This works for every instance of your application in the local network.
 
-And now let's click the home button and create a new project *"MySecondProject"* with the same type *"my_studio.my_first_flow.Project"*. Browse to its *Settings* and witness how this project uses the default values. You can duplicate the current view by clicking the *"*"* button on the upper-right corner, and use the new view to show both settings side to side:
+And now let's click the home button and create a project *"MySecondProject"* with the same type *"my_studio.my_first_flow.Project"*. Browse to its *Settings* and witness how this project uses the default values. You can duplicate the current view by clicking the *"\*"* button on the upper-right corner, and use the new view to show both projects settings side to side:
 
 .. figure:: my_first_project/step_02.png
    :alt: MyFirstProject - Step 02
 
    Hmm... Should you be impressed ?
 
-Now is the time to realise something really important about Kabaret's Flow: The thing your are modeling is not the project itself but the *schema* of your projects.
-In fact, your projects are *instances* of your flow. It is a complete different approach than connecting nodes in Nuke or in Maya where you define a graph that is used as dataflow. Here we are defining a graph that generates the graph that will (or *may*) be used a dataflow. Each instance of you flow has its own set of values, but the structure is shared. If you comment the *framerate* relation in your *ProjectSettings* class and reload your Project Definitions (on both views), you will see that neither *MyFirstProject* not *MySecondProject* has the *framerate* settings anymore.
-Another nice feature is that if you un-comment this line and reload, both projects will have their previous value back.
+Now is the time to realise something crucial about Kabaret's Flow: The thing your are modeling is not the project itself but the *schema* of your projects.
+In fact, your projects are *instances* of your flow. It is a complete different approach than connecting nodes in Nuke or in Maya where you define a graph that is used as a dataflow. Here we are defining a graph that generates the graph that will (or *may*) be used as a dataflow. Each instance of your flow has its own set of values, but the structure is shared. If you comment the *framerate* relation in your *ProjectSettings* class and reload your Project Definitions (on both views), you will see that neither *MyFirstProject* not *MySecondProject* contains a *framerate* field anymore.
+Another nice feature is that if you un-comment this line and reload, both projects will have their previous value back. And maybe the nicest part is that you did all this without having to worry about how to store the values, and without enduring some migration process to alter the schema of your data. Welcome to the 21st Century ! ;)
 
-Defining the flow instead of the actual project is something borowed from the "Workflow" world. It has many advantages among which the fact that when you add something, for exemple a batch process between two tasks of a shot, everything is updated at once: all shot will have this process without the need to update existing graphs or trigger some dark-magic synchronisation machinery.
+Defining the flow instead of the actual project is something borowed from the "Workflow" world. It has many advantages among which the fact that when you add something, for exemple a batch process between two tasks of a shot, everything is updated at once: all shots will contain this process without the need to update existing graphs or trigger some dark-magic synchronisation machinery.
 
 Now let's forget about *MySecondProject* and focus on building something more interesting. 
 
 Using a Map
 ^^^^^^^^^^^
 
-We've seen how we are defining a structure instead of a concrete project. But all our projet won't have the exact same structure. In our case - a simple shot manager, the list of shots will need to be different from project to project. We can't just use something like:
+We've seen how we are defining a structure instead of a concrete project. But all our projets won't have the exact same structure. In our case - a simple shot manager, the list of shots will need to be different from project to project. We can't just use something like:
 
 .. code-block:: python
 
     class Project(flow.Object):
 
-        shot001 = Child(Shot)
-        shot002 = Child(Shot)
-        shot003 = Child(Shot)
-        shot004 = Child(Shot)
-        shot005 = Child(Shot)
+        shot001 = flow.Child(Shot)
+        shot002 = flow.Child(Shot)
+        shot003 = flow.Child(Shot)
+        shot004 = flow.Child(Shot)
+        shot005 = flow.Child(Shot)
 
-That's the reason for the *kabaret.flow.Map* to exist: It provides a per-instance list of things. Let's see how by implementing some of our *Shots* class:
+That's the reason for the *kabaret.flow.Map* to exist: It provides a per-instance list of things. Let's see how by implementing a few methods on our *Shots* class:
 
 .. code-block:: python
     :lineno-start: 4
@@ -186,20 +188,20 @@ That's the reason for the *kabaret.flow.Map* to exist: It provides a per-instanc
             row['Ranges'] = '{}->{}'.format(item.first.get(), item.last.get())
 
 We added the *Shot* class definition. It's a simple object with two Params.
-Then we implemented the *Shots'* *mapped_type* classmethod to return our *Shot* class. This tells the flow that all object inside the *Shots* map will be *Shot* object (or subclasses of *Shot*).
+We also implemented the *Shots'* *mapped_type* classmethod to return our *Shot* class. This tells the flow that all objects contained by the *Shots* map will be *Shot* objects (or subclasses of *Shot*).
 
-We have also overriden the default implementation of the *columns()* and *_fill_row_cells()* methods. Both are used to configure the displayed informations in the view. The *Shots* map will now display the name and the ranges of each shots it contains.
+We have also overriden the default implementation of the *columns()* and *_fill_row_cells()* methods. Both are used to configure the informations displayed in the views. The *Shots* map will now list the name and the ranges of each shots it contains.
 
-You can notice how *_fill_row_cells()* gets the value from the *Shot* item it receives. We now the item argument is a *Shot* because we configured the Map for that. The *Shot* class has a *first* and a *last* relation, so every *Shot* instance has a *first* and a *last* attribute containing the respective Value Object. Every Value in the flow has a *get()* method that returns the data it holds.
+You can notice how *_fill_row_cells()* gets the value from the *Shot* item it receives. We know the *item* argument is a *Shot* because we configured the Map for that. The *Shot* class has a *first* and a *last* relation, so every *Shot* instance has a *first* and a *last* attribute containing the respective Value Object. Every Value in the flow has a *get()* method that returns the data it holds.
 
 Next step is to add some shots in the *Shots* map, and we will need user input for that. 
 
 Using Actions
 ^^^^^^^^^^^^^
 
-Pipeline is not all about metadata, it is about executing code too. Sometimes the code has to be triggered by some event, sometimes it is up to the user to run something. The *kabaret.flow.Action* Object is meant for this second case.
+Pipeline is not all about metadata, it is about executing code too. Sometimes the code has to be triggered by some event, sometimes it is up to the user to trigger it. The *kabaret.flow.Action* Object is meant for this second case.
 
-An Action will show up in the GUI as a button and/or as an entry in a menu. By clicking it the user tell the action to show a dialog if needed, and then execute its *run()* method. Let's add an Action that creates a *Shot* in our *Shots* Map:
+An Action will show up in the GUI as a button and/or as an entry in a menu. By clicking it, the user tells the action to show a dialog if needed, and then execute its *run()* method. Let's add an Action that creates a *Shot* in our *Shots* Map:
 
 .. code-block:: python
     
@@ -213,7 +215,7 @@ An Action will show up in the GUI as a button and/or as an entry in a menu. By c
                 return
             # create the shot here
 
-You create your own Action by extending the *flow.Action* class. The *get_buttons()* method can be implemented to return the list of buttons available in the Action's dialog. When the user click one of those buttons, the *run()* method is called with the name of the clicked button. Our *run()* implementation checks that the button was not "Cancel" before doing anything.
+You create your own Action by extending the *flow.Action* class. The *get_buttons()* method can be implemented to return the list of buttons available in the Action's dialog. When the user clicks one of those buttons, the *run()* method is called with the name of the clicked button. Our *run()* implementation checks that the clicked button was not "Cancel" before doing anything.
 
 In order for this Action to be used by our flow, we need to add it as a relation somewhere. As it will act on the *Shots* map, let's make it a Child there:
 
@@ -227,18 +229,18 @@ In order for this Action to be used by our flow, we need to add it as a relation
 
 If you reload your project definitions you will see a new menu button at the right of the *Shots* label. This menu contains the *"Add Shot"* entry. Clicking it will show a dialog with the "Create Shot" and "Cancel" buttons.
 
-Now let's implement the *run()* method to do something usefull. The *flow.Map* Object has an *add()* method accepting a string as the name of the item to add. We will need to call it with a user input value. This input will be handled by a Param in the Action. And as the Action is a Child of the Map we will use a Parent relation to access the Map from within the Action:
+Now let's implement the *run()* method to actually create a *Shot*. The *flow.Map* Object has an *add()* method accepting a string as the name of the item to add. We will need to call it with a user input value. This input will be handled by a Param in the *AddShotAction*. And, as the Action is a Child of the *Shots* Map, we will use a *Parent* relation to access the *Shots* from within the *AddShotAction*:
 
 .. code-block:: python
 
     class AddShotAction(flow.Action):
 
-        # The leading _ here tells the GUI that this relation is protected
-        # and should not be visible:
+        # The leading _ tells the GUI that this relation is protected
+        # and should not be shown:
         _shots = flow.Parent()
 
         # Params will show up in the Action dialog:
-        shot_name = flow.Param()
+        shot_name = flow.Param('shot000')
         first_frame = flow.IntParam(1)
         last_frame = flow.IntParam(100)
 
@@ -264,14 +266,63 @@ Now let's implement the *run()* method to do something usefull. The *flow.Map* O
             # and should be reloaded:
             self._shots.touch()
 
-If you reload your project definitions you will now be able to create some shots and even configure them on the fly. A Shot can be browsed to by double-clicking on it. CTRL + Double-Click will open a new view to show it.
+If you reload your project definitions you will now be able to create some shots and even configure them on the fly. A Shot can be browsed to by double-clicking on it. CTRL+DoubleClick will open it in a new view.
 
 Computed Value
 ^^^^^^^^^^^^^^
 
--> adding a 'length' value in the Shot, computed by last-firt+1
+We discussed earlier the fact that the *kabaret.flow* borrows ideas from the Workflow principles to overcome issues arising when using dataflow to represent a project pipeline. But dataflow is not all bad, especially lazy evaluation dataflow - a.k.a pull dataflow. At some point you will probably need to have some Value hold the result of a computation done from other Values (or Object), and this computation should occur only when needed (when a dependent Value changes for exemple.)
 
-needs to be writen...
+We will showcase such a need by adding a *length* Value in our *Shot* class. This Value should be computed using the *first* and *last* values, and updated everytime one of those change.
+
+This is done using the Computed Relation. This Relation defines a Child ComputedValue in the parent Object. The parent Object is responsible for the computation of this Value.
+
+Let's add a *length* Computed relation to our *Shot* class, along with an implementation of is *compute_child_value()* method: 
+
+.. code-block:: python
+
+    class Shot(flow.Object):
+
+        first = flow.IntParam(1)
+        last = flow.IntParam(100)
+        length = flow.Computed()
+
+        def compute_child_value(self, child_value):
+            if child_value == self.length:
+                self.length.set(
+                    self.last.get()-self.first.get()+1
+                )
+
+If you reload your project definitions, you will see the new *"Length"* field in every *Shot*. And it has the correct value, great !
+
+But if you change the *first* or the *last* value of the *Shot*, the *length* does not update. Let's fix this by specifying that we want to react to change on *first* and *last*. This is done by configuring their relation:
+
+.. code-block:: python
+    :emphasize-lines: 2,3
+
+    class Shot(flow.Object):
+
+        first = flow.IntParam(1).watched()
+        last = flow.IntParam(100).watched()
+        length = flow.Computed()
+
+        def child_value_changed(self, child_value):
+            '''
+            Called when a watched child Value has changed.
+            '''
+            if child_value in (self.first, self.last):
+                # We invalidate self.length whenever self.first or self.last 
+                # changes:
+                self.length.touch()
+
+        def compute_child_value(self, child_value):
+            if child_value == self.length:
+                self.length.set(
+                    self.last.get()-self.first.get()+1
+                )
+
+
+
 
 Re-Using Objects
 ^^^^^^^^^^^^^^^^
@@ -345,13 +396,28 @@ For the braves, here is a preview of the GUI and the more or less final code:
 
     class Shot(flow.Object):
 
-        first = flow.IntParam(1)
-        last = flow.IntParam(100)
+        first = flow.IntParam(1).watched()
+        last = flow.IntParam(100).watched()
+        length = flow.Computed()
 
         anim = flow.Child(Dept)
         lighting = flow.Child(Dept)
         comp = flow.Child(Dept)
 
+        def child_value_changed(self, child_value):
+            '''
+            Called when a watched child Value has changed.
+            '''
+            if child_value in (self.first, self.last):
+                # We invalidate self.length whenever self.first or self.last 
+                # changes:
+                self.length.touch()
+
+        def compute_child_value(self, child_value):
+            if child_value == self.length:
+                self.length.set(
+                    self.last.get()-self.first.get()+1
+                )
 
     class AddShotAction(flow.Action):
 
