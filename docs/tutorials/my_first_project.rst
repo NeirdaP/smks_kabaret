@@ -13,18 +13,408 @@ Without getting too much in depth into this topic, we are going to give you an h
 Prerequisites
 -------------
 
-For this tutorial we assume that you have sucessfully walk thru the `previous one <./create_my_studio.html>`_ and that you can run a Kabaret standalone session.
+For this tutorial we assume that you have sucessfully walked thru the `previous one <./create_my_studio.html>`_ and that you can run a Kabaret standalone session.
 
 Preparation
 -----------
+
+Get comfy, we need to talk before the fun.
+
+Kabaret's solution to develop pipelines and workflows is named *Flow* and is available in the *kavaret.flow* package. The reasons why *kabaret.flow* is outstanding is beyong the scope of this tutorial, but you should know that one of them is that it's really simple to understand and to use.
+
+The idea is to define a schema of your project using objects and relations between them. That's the whole concept. Nothing more. Anything done with the flow is just some objects related to each others.
+
+*kabaret.flow* provides a list of different relations and a few specialized object types. You will extend those objects and use the existing relations to create the schema of your project. This is often related to as project "modeling".
+
+Here are the kind of objects at your disposal:
+    * **Objects** are the base for everything.
+    * **Values** are Objects that hold data.
+    * **Maps** are Objects containing a dynamic list of Objects.
+    * **Actions** are Objects that execute code.
+
+The most used relations are:
+    * **Parent**: the related Object contains this Object
+    * **Child**: the related Object is inside this Object
+    * **Param**: the related Object is a Value
+
+We are going to use those Objects and Relations to model a really *really* basic project consisting of just a list of shots. let's create this module in our studio:
+
+.. code-block:: shell
+
+    <BASEDIR>/my_studio/my_first_flow.py
+
+We will write all this tutorial code in this file.
+
+.. note:: In real production we would probably define our project in a package instead of a module, and it would be a good choice to have all the projects in one package like: *my_studio.flow.my_first_flow*
 
 
 Let's play !
 ------------
 
+Now get you favorite mechanical keyboard, we're diving in !
+
+Foreplay
+^^^^^^^^
+
+A project is defined with a *root Object* that *contains* all other Objects. Our project will consist of a list of Shots and a few settings values. Let's add a basic structure for that:
+
+.. code-block:: python
+    :linenos:
+
+    from kabaret import flow
+
+
+    class Shots(flow.Map):
+        pass
+
+
+    class ProjectSettings(flow.Object):
+        pass
+
+
+    class Project(flow.Object):
+
+        shots = flow.Child(Shots)
+        settings = flow.Child(ProjectSettings)
+
+Flow code is easily read from bottom to top. Let walk thru this code in this order.
+
+The class *Project* is our project definition. It's a flow.Object extended with two related objects: the *shots* and the *settings*.
+
+The *ProjectSettings* class is a bare *flow.Ojbect*. We will use it to group settings values and settings related methods.
+
+The *Shots* class is a *flow.Map*. Maps can store several objects. We will use it to store our shots.
+
+Let's see how it look in your application ! Start it, create a new project with the name *"MyFirstProject"* and the type *"my_studio.my_first_flow.Project"* and enter the project. You should see something looking like this:
+
+.. figure:: my_first_project/step_01.png
+   :alt: MyFirstProject - Step 01
+
+   Hmm... You might not be impressed yet :p
+
+Ok so if you're not impressed by the GUI built with 8 lines of code, let's see two sugar features of the flow package now. Don't close your application, but go on and swap order of *shots* and *settings* in the project and save the file:
+
+.. code-block:: python
+    :lineno-start: 12
+    :emphasize-lines: 3,4
+
+    class Project(flow.Object):
+
+        settings = flow.Child(ProjectSettings)
+        shots = flow.Child(Shots)
+
+
+Now on the *"Option"* menu at the top-left of your flow view, select *"Activate DEV Tools"*. A new *"[DEV]"* menu should appear. In this menu select *"Reload Project Definitions"*. And voilà !
+
+The order you define your object relations is reflected on the GUI. And you don't need to restart your application to see your changes. We're going to use that a lot !
+
+Now let's keep it nice and swap back those two relations please...
+
+Using Values
+^^^^^^^^^^^^
+
+Let's start by filling some values in the ProjectSettings. All our shots will contain some files, so we're going to need a place to store them. We will be using some *Param* relations to let the user edit this location and a few other thing that would make sense in a real world scenario:
+
+.. code-block:: python
+    :lineno-start: 8
+
+    class ProjectSettings(flow.Object):
+
+        store = flow.Param('/tmp/PROJECTS')
+        framerate = flow.IntParam(24)
+        image_height = flow.IntParam(1080)
+        image_width = flow.IntParam(1920)
+
+Now click *[DEV] -> Reload* and open the *Settings* field.
+
+All fields show the default value defined by our code. If you edit the *Store Path* you will see a blue background until press enter and the new value is stored.
+If you edit the frame rate an try to input something else than an integer, a red background appears in the field: your value was rejected. All those fields accept python expressions so you can enter *3*10* in the frame rate field and the result is stored.
+
+Now run another instance of your application and browse to MyFirstProject/settings. Change a value and see how the first application reflects the change without intervention. This works for every instance of your application in the local network.
+
+And now let's click the home button and create a new project *"MySecondProject"* with the same type *"my_studio.my_first_flow.Project"*. Browse to its *Settings* and witness how this project uses the default values. You can duplicate the current view by clicking the *"*"* button on the upper-right corner, and use the new view to show both settings side to side:
+
+.. figure:: my_first_project/step_02.png
+   :alt: MyFirstProject - Step 02
+
+   Hmm... Should you be impressed ?
+
+Now is the time to realise something really important about Kabaret's Flow: The thing your are modeling is not the project itself but the *schema* of your projects.
+In fact, your projects are *instances* of your flow. It is a complete different approach than connecting nodes in Nuke or in Maya where you define a graph that is used as dataflow. Here we are defining a graph that generates the graph that will (or *may*) be used a dataflow. Each instance of you flow has its own set of values, but the structure is shared. If you comment the *framerate* relation in your *ProjectSettings* class and reload your Project Definitions (on both views), you will see that neither *MyFirstProject* not *MySecondProject* has the *framerate* settings anymore.
+Another nice feature is that if you un-comment this line and reload, both projects will have their previous value back.
+
+Defining the flow instead of the actual project is something borowed from the "Workflow" world. It has many advantages among which the fact that when you add something, for exemple a batch process between two tasks of a shot, everything is updated at once: all shot will have this process without the need to update existing graphs or trigger some dark-magic synchronisation machinery.
+
+Now let's forget about *MySecondProject* and focus on building something more interesting. 
+
+Using a Map
+^^^^^^^^^^^
+
+We've seen how we are defining a structure instead of a concrete project. But all our projet won't have the exact same structure. In our case - a simple shot manager, the list of shots will need to be different from project to project. We can't just use something like:
+
+.. code-block:: python
+
+    class Project(flow.Object):
+
+        shot001 = Child(Shot)
+        shot002 = Child(Shot)
+        shot003 = Child(Shot)
+        shot004 = Child(Shot)
+        shot005 = Child(Shot)
+
+That's the reason for the *kabaret.flow.Map* to exist: It provides a per-instance list of things. Let's see how by implementing some of our *Shots* class:
+
+.. code-block:: python
+    :lineno-start: 4
+
+    class Shot(flow.Object):
+
+        first = flow.IntParam(1)
+        last = flow.IntParam(100)
+
+    class Shots(flow.Map):
+
+        @classmethod
+        def mapped_type(cls):
+            return Shot
+
+        def columns(self):
+            return ['Name', 'Ranges']
+
+        def _fill_row_cells(self, row, item):
+            row['Name'] = item.name()
+            row['Ranges'] = '{}->{}'.format(item.first.get(), item.last.get())
+
+We added the *Shot* class definition. It's a simple object with two Params.
+Then we implemented the *Shots'* *mapped_type* classmethod to return our *Shot* class. This tells the flow that all object inside the *Shots* map will be *Shot* object (or subclasses of *Shot*).
+
+We have also overriden the default implementation of the *columns()* and *_fill_row_cells()* methods. Both are used to configure the displayed informations in the view. The *Shots* map will now display the name and the ranges of each shots it contains.
+
+You can notice how *_fill_row_cells()* gets the value from the *Shot* item it receives. We now the item argument is a *Shot* because we configured the Map for that. The *Shot* class has a *first* and a *last* relation, so every *Shot* instance has a *first* and a *last* attribute containing the respective Value Object. Every Value in the flow has a *get()* method that returns the data it holds.
+
+Next step is to add some shots in the *Shots* map, and we will need user input for that. 
+
+Using Actions
+^^^^^^^^^^^^^
+
+Pipeline is not all about metadata, it is about executing code too. Sometimes the code has to be triggered by some event, sometimes it is up to the user to run something. The *kabaret.flow.Action* Object is meant for this second case.
+
+An Action will show up in the GUI as a button and/or as an entry in a menu. By clicking it the user tell the action to show a dialog if needed, and then execute its *run()* method. Let's add an Action that creates a *Shot* in our *Shots* Map:
+
+.. code-block:: python
+    
+    class AddShotAction(flow.Action):
+
+        def get_buttons(self):
+            return ['Create Shot', 'Cancel']
+
+        def run(self, button):
+            if button == 'Cancel':
+                return
+            # create the shot here
+
+You create your own Action by extending the *flow.Action* class. The *get_buttons()* method can be implemented to return the list of buttons available in the Action's dialog. When the user click one of those buttons, the *run()* method is called with the name of the clicked button. Our *run()* implementation checks that the button was not "Cancel" before doing anything.
+
+In order for this Action to be used by our flow, we need to add it as a relation somewhere. As it will act on the *Shots* map, let's make it a Child there:
+
+.. code-block:: python 
+    
+    class Shots(flow.Map):
+
+        add_shot = flow.Child(AddShotAction)
+
+        ...
+
+If you reload your project definitions you will see a new menu button at the right of the *Shots* label. This menu contains the *"Add Shot"* entry. Clicking it will show a dialog with the "Create Shot" and "Cancel" buttons.
+
+Now let's implement the *run()* method to do something usefull. The *flow.Map* Object has an *add()* method accepting a string as the name of the item to add. We will need to call it with a user input value. This input will be handled by a Param in the Action. And as the Action is a Child of the Map we will use a Parent relation to access the Map from within the Action:
+
+.. code-block:: python
+
+    class AddShotAction(flow.Action):
+
+        # The leading _ here tells the GUI that this relation is protected
+        # and should not be visible:
+        _shots = flow.Parent()
+
+        # Params will show up in the Action dialog:
+        shot_name = flow.Param()
+        first_frame = flow.IntParam(1)
+        last_frame = flow.IntParam(100)
+
+
+        def get_buttons(self):
+            return ['Create Shot', 'Cancel']
+
+        def run(self, button):
+            if button == 'Cancel':
+                return
+
+            # Real life scenario should validate this value:
+            shot_name = self.shot_name.get().strip()
+
+            # Create the shot using our Parent() relation:
+            shot = self._shots.add(shot_name)
+
+            # Configure the shot with requested values:
+            shot.first.set(self.first_frame.get())
+            shot.last.set(self.last_frame.get())
+
+            # Tell everyone that the Shots list has changed
+            # and should be reloaded:
+            self._shots.touch()
+
+If you reload your project definitions you will now be able to create some shots and even configure them on the fly. A Shot can be browsed to by double-clicking on it. CTRL + Double-Click will open a new view to show it.
+
+Computed Value
+^^^^^^^^^^^^^^
+
+-> adding a 'length' value in the Shot, computed by last-firt+1
+
+needs to be writen...
+
+Re-Using Objects
+^^^^^^^^^^^^^^^^
+
+-> Add departement in the Shot Anim/Lighting/Comp, using a generic "File" Object.
+
+needs to be written
 
 Conclusion
 ----------
 
-I need to write this tutorial ^.^
+I need to finish writing this tutorial ^.^
+For the braves, here is a preview of the GUI and the more or less final code:
+
+.. figure:: my_first_project/final_preview.png
+    :scale: 30%
+    :alt: MyFirstProject - Step 01
+
+
+.. code-block:: python
+    
+    from __future__ import print_function
+
+    import os
+
+    from kabaret import flow
+
+
+    class EditAction(flow.Action):
+
+        _file = flow.Parent()
+
+        def get_buttons(self):
+            self.message.set('<h2>Editor not implemented</h2>')
+            return ['Alright']
+
+        def run(self, button):
+            print('Editing the file:', self._file.get_filename())
+
+
+    class File(flow.Object):
+
+        dept = flow.Parent()
+        filename = flow.Computed()
+        exists = flow.Computed().ui(editor='bool')
+        edit = flow.Child(EditAction)
+
+        def get_filename(self):
+            dept = self.dept.name()
+            name = self.name()
+            return self.root().project().get_filename(dept, name)
+
+        def compute_child_value(self, child_value):
+            if child_value is self.filename:
+                self.filename.set(self.get_filename())
+
+            elif child_value is self.exists:
+                self.exists.set(os.path.exists(self.filename.get()))
+
+
+    class TaskStatus(flow.values.ChoiceValue):
+
+        CHOICES = ['INV', 'WIP', 'RTK', 'Done']
+
+
+    class Dept(flow.Object):
+
+        status = flow.Param('INV', TaskStatus)
+        scene = flow.Child(File)
+
+
+    class Shot(flow.Object):
+
+        first = flow.IntParam(1)
+        last = flow.IntParam(100)
+
+        anim = flow.Child(Dept)
+        lighting = flow.Child(Dept)
+        comp = flow.Child(Dept)
+
+
+    class AddShotAction(flow.Action):
+
+        _shots = flow.Parent()
+        shot_name = flow.Param()
+        first_frame = flow.IntParam(1)
+        last_frame = flow.IntParam(100)
+
+        def get_buttons(self):
+            return ['Create Shot', 'Cancel']
+
+        def run(self, button):
+            if button == 'Cancel':
+                return
+
+            # Real life scenario should validate this value:
+            shot_name = self.shot_name.get().strip()
+
+            # Create the shot using our Parent() relation:
+            shot = self._shots.add(shot_name)
+
+            # Configure the shot with requested values:
+            shot.first.set(self.first_frame.get())
+            shot.last.set(self.last_frame.get())
+
+            # Tell everyone that the Shots list has changed
+            # and should be reloaded:
+            self._shots.touch()
+
+
+    class Shots(flow.Map):
+
+        add_shot = flow.Child(AddShotAction)
+
+        @classmethod
+        def mapped_type(cls):
+            return Shot
+
+        def columns(self):
+            return ['Name', 'Ranges']
+
+        def _fill_row_cells(self, row, item):
+            row['Name'] = item.name()
+            row['Ranges'] = '{}->{}'.format(item.first.get(), item.last.get())
+
+
+    class ProjectSettings(flow.Object):
+
+        store = flow.Param('/tmp/PROJECTS')
+        framerate = flow.IntParam(24)
+        image_height = flow.IntParam(1080)
+        image_width = flow.IntParam(1920)
+
+
+    class Project(flow.Object):
+
+        shots = flow.Child(Shots)
+        settings = flow.Child(ProjectSettings)
+
+        def get_filename(self, dept, name):
+            return os.path.join(
+                self.settings.store.get(),
+                dept, name
+            )
+
 
