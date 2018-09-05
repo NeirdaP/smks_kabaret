@@ -271,9 +271,9 @@ If you reload your project definitions you will now be able to create some shots
 Computed Value
 ^^^^^^^^^^^^^^
 
-We discussed earlier the fact that the *kabaret.flow* borrows ideas from the Workflow principles to overcome issues arising when using dataflow to represent a project pipeline. But dataflow is not all bad, especially lazy evaluation dataflow - a.k.a pull dataflow. At some point you will probably need to have some Value hold the result of a computation done from other Values (or Object), and this computation should occur only when needed (when a dependent Value changes for exemple.)
+We discussed earlier the fact that the *kabaret.flow* borrows ideas from the Workflow principles to overcome issues arising when using dataflow to represent a project pipeline. But there's still great power to harvest in dataflow, especially in lazy evaluation dataflow (a.k.a pull dataflow). At some point you will probably want to manage some Value holding the result of a computation using other Values. And this computation should occur when needed (when a dependent Value changes for exemple.)
 
-We will showcase such a need by adding a *length* Value in our *Shot* class. This Value should be computed using the *first* and *last* values, and updated everytime one of those change.
+We will showcase such a need by adding a *length* Value in our *Shot* class. This Value is computed using the *first* and *last* Params, and is updated everytime one of them changes.
 
 This is done using the Computed Relation. This Relation defines a Child ComputedValue in the parent Object. The parent Object is responsible for the computation of this Value.
 
@@ -288,17 +288,20 @@ Let's add a *length* Computed relation to our *Shot* class, along with an implem
         length = flow.Computed()
 
         def compute_child_value(self, child_value):
-            if child_value == self.length:
+            '''
+            Called when a ComputedValue needs to deliver its result.
+            '''
+            if child_value is self.length:
                 self.length.set(
                     self.last.get()-self.first.get()+1
                 )
 
 If you reload your project definitions, you will see the new *"Length"* field in every *Shot*. And it has the correct value, great !
 
-But if you change the *first* or the *last* value of the *Shot*, the *length* does not update. Let's fix this by specifying that we want to react to change on *first* and *last*. This is done by configuring their relation:
+But if you change the *first* or the *last* value of the *Shot*, the *length* does not update. Let's fix this by specifying that we want to react to changes on *first* and *last*. This is done by configuring their relation and implementing *child_value_changed()*:
 
 .. code-block:: python
-    :emphasize-lines: 2,3
+    :emphasize-lines: 3-4
 
     class Shot(flow.Object):
 
@@ -316,20 +319,66 @@ But if you change the *first* or the *last* value of the *Shot*, the *length* do
                 self.length.touch()
 
         def compute_child_value(self, child_value):
-            if child_value == self.length:
+            '''
+            Called when a ComputedValue needs to deliver its result.
+            '''
+            if child_value is self.length:
                 self.length.set(
                     self.last.get()-self.first.get()+1
                 )
 
+If you reload your project definitions you will notice that the *Length* fields shows an updated value whenever you change the value of the *First* or *Last* field.
 
 
+Divide, Layer and Conquer
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Re-Using Objects
-^^^^^^^^^^^^^^^^
+Another aspect of *kabaret.flow* is how it helps you divide your pipelines into components and layers.
 
--> Add departement in the Shot Anim/Lighting/Comp, using a generic "File" Object.
+A classical dataflow let you define logic into nodes and connect them together. This is a great way to isolate concerns into components, which is easier to develop, test and manage.
 
-needs to be written
+With *kabaret.flow* you can go even further by defining Objects composed of other Objects. It's like having a dataflow inside each node of your dataflow. It gives you the ability to not only isolate concerns into components, but also to encapsulate and compose them into new components. You're acutally layering responsabilities, which is known as `the good architecture <https://8thlight.com/blog/uncle-bob/2012/08/13/the-clean-architecture.html>`_ when building complex software. 
+
+We are going to illustrate this by adding some content to our *Shot* Object.
+
+Let's say that a *Shot* is composed of consecutive tasks, and that a task has a status and a file that contains the work done for that task. It's an oversimplified case for a CG Pipeline, but it already contains two clearly separable concerns: file naming convensions (Persistence Layer), and task status (Business Layer).
+
+
+We're going to lay down the structure for that:
+
+.. code-block:: python
+        
+    class File(flow.Object):
+
+        pass
+
+
+    class Task(flow.Object):
+
+        status = flow.Param()
+        scene = flow.Child(File)
+
+
+    class Shot(flow.Object):
+
+        first = flow.IntParam(1).watched()
+        last = flow.IntParam(100).watched()
+        length = flow.Computed()
+
+        anim = flow.Child(Task)
+        lighting = flow.Child(Task)
+        comp = flow.Child(Task)
+
+
+We've added the tasks to the *Shot*. Those tasks are arbitrary, they are the value given by your pipeline. Each *Task* has a *status* Value and a *scene* object which is a *File*.
+
+Reload and now you can see a whole hierarchy in *MyFirstProject*. This hierarchy is your Workflow/Pipeline (a.k.a your Business Layer). It is encapsulated in the *Project* component. This component uses the *Task* component, which is also in the Business Layer. The *Task* uses the *File* component which is in the Persistence Layer.
+
+=> use the separation: add editor to File
+=> in-layer connection: shot status uses tasks status
+=> cross layer connection: file path calls project
+
+=> Of course pipeline management is about doing quick and dirty stuff. that's the cool thing about kbr.flow: you can do good things, but its not mandatory and you can do bad thing too when you need.
 
 Conclusion
 ----------
@@ -376,6 +425,9 @@ For the braves, here is a preview of the GUI and the more or less final code:
             return self.root().project().get_filename(dept, name)
 
         def compute_child_value(self, child_value):
+            '''
+            Called when a ComputedValue needs to deliver its result.
+            '''
             if child_value is self.filename:
                 self.filename.set(self.get_filename())
 
@@ -414,7 +466,10 @@ For the braves, here is a preview of the GUI and the more or less final code:
                 self.length.touch()
 
         def compute_child_value(self, child_value):
-            if child_value == self.length:
+            '''
+            Called when a ComputedValue needs to deliver its result.
+            '''
+            if child_value is self.length:
                 self.length.set(
                     self.last.get()-self.first.get()+1
                 )
