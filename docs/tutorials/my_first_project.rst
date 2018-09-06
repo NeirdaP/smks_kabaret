@@ -330,12 +330,12 @@ But if you change the *first* or the *last* value of the *Shot*, the *length* do
 If you reload your project definitions you will notice that the *Length* fields shows an updated value whenever you change the value of the *First* or *Last* field.
 
 
-Divide, Layer and Conquer
-^^^^^^^^^^^^^^^^^^^^^^^^^
+Divide, Compose and Conquer
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Another aspect of *kabaret.flow* is how it helps you divide your pipelines into components and layers.
+Another advantage of *kabaret.flow* is how it helps you divide your pipelines into components and layers.
 
-A classical dataflow let you define logic into nodes and connect them together. This is a great way to isolate concerns into components, which is easier to develop, test and manage.
+A classical dataflow let you encapsulate logic into nodes and connect them together. This is a great way to isolate concerns into components, which is easier to develop, test and manage.
 
 With *kabaret.flow* you can go even further by defining Objects composed of other Objects. It's like having a dataflow inside each node of your dataflow. It gives you the ability to not only isolate concerns into components, but also to encapsulate and compose them into new components. You're acutally layering responsabilities, which is known as `the good architecture <https://8thlight.com/blog/uncle-bob/2012/08/13/the-clean-architecture.html>`_ when building complex software. 
 
@@ -372,7 +372,38 @@ We're going to lay down the structure for that:
 
 We've added the tasks to the *Shot*. Those tasks are arbitrary, they are the value given by your pipeline. Each *Task* has a *status* Value and a *scene* object which is a *File*.
 
-Reload and now you can see a whole hierarchy in *MyFirstProject*. This hierarchy is your Workflow/Pipeline (a.k.a your Business Layer). It is encapsulated in the *Project* component. This component uses the *Task* component, which is also in the Business Layer. The *Task* uses the *File* component which is in the Persistence Layer.
+Reload and now you can see a whole hierarchy in *MyFirstProject*. This hierarchy is your Workflow/Pipeline (Business Layer). It is encapsulated in the *Project* component. This component uses the *Task* component, which is also in the Business Layer. The *Task* uses the *File* component which is in the Persistence Layer.
+
+Now you that we've clearly separated concern, we can implement their funcitionnalities and behavior.
+
+The purpose of the *File* is to provide a filename. This filename is not to be edited by the end user. It must be provided by an authority responsible for naming conventions. Let's implement a very simple strategy which consist of a single function that turn some parameters into a filename. This function will be used by a *ComputedValue* in the *File*:
+
+.. code-block:: python
+    
+    class File(flow.Object)
+
+        dept = flow.Parent()
+        filename = flow.Computed()
+        exists = flow.Computed().ui(editor='bool')
+
+        def get_filename(self):
+            store = self.root().project().settings.store.get()
+            dept = self.dept.name()
+            name = self.name()
+            ext = '.ma'
+            return os.path.join(store, dept, name)+ext
+
+        def compute_child_value(self, child_value):
+            if child_value is self.filename:
+                self.filename.set(self.get_filename())
+
+            elif child_value is self.exists:
+                self.exists.set(os.path.exists(self.filename.get()))
+
+After reloading your project definitions you will see how the filename of every *File* 
+In this oversimplifier example the *Task* is used only in *Shot*, but in real life you'd probably use it in many other situations (in *Asset* Object for exemple). Same goes for the *File* which you would use even more often.
+
+
 
 => use the separation: add editor to File
 => in-layer connection: shot status uses tasks status
