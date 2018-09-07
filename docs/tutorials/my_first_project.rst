@@ -43,7 +43,7 @@ We are going to use those Objects and Relations to model a really *really* basic
 
     <BASEDIR>/my_studio/my_first_flow.py
 
-We will write all this tutorial code in this file.
+We will write all this tutorial code in this file. The complete code can be seen `here <#final-code>`_.
 
 .. note:: In real life situation we would probably define our project in a package instead of a module, and it would be a good choice to have all the projects in one package like: *my_studio.flow.my_first_flow*
 
@@ -376,35 +376,117 @@ Reload and now you can see a whole hierarchy in *MyFirstProject*. This hierarchy
 
 Now you that we've clearly separated concern, we can implement their funcitionnalities and behavior.
 
-The purpose of the *File* is to provide a filename. This filename is not to be edited by the end user. It must be provided by an authority responsible for naming conventions. Let's implement a very simple strategy which consist of a single function that turn some parameters into a filename. This function will be used by a *ComputedValue* in the *File*:
+The purpose of the *File* is to provide a filename. This filename is not to be edited by the end user. It must be provided by an authority responsible of applying naming conventions. Let's implement a very simple strategy which consist of a single function that turn some parameters into a filename. This function will be used by a *ComputedValue* in the *File*:
 
 .. code-block:: python
     
+    import os
+
+    ...
+
     class File(flow.Object)
 
-        dept = flow.Parent()
+        task = flow.Parent()
         filename = flow.Computed()
-        exists = flow.Computed().ui(editor='bool')
 
         def get_filename(self):
             store = self.root().project().settings.store.get()
-            dept = self.dept.name()
+            task_name = self.task.name()
             name = self.name()
             ext = '.ma'
-            return os.path.join(store, dept, name)+ext
+            return os.path.join(store, task_name, name)+ext
 
         def compute_child_value(self, child_value):
             if child_value is self.filename:
                 self.filename.set(self.get_filename())
 
-            elif child_value is self.exists:
-                self.exists.set(os.path.exists(self.filename.get()))
+.. note:: 
 
-After reloading your project definitions you will see how the filename of every *File* 
-In this oversimplifier example the *Task* is used only in *Shot*, but in real life you'd probably use it in many other situations (in *Asset* Object for exemple). Same goes for the *File* which you would use even more often.
+    Here we are using self.root().project() to access the project settings. This is a nice alternative to using many *Parent()* relations. If you are wondering why not using something like a *Project()* relation, I'd say you have a point ! We can discuss it in the `discord channel <https://discord.gg/NmJDHsN>`_ :}
+
+After reloading your project definitions you will see how the filename of each *File* has its own value, and this value comes from a well isolated functional policy.
+
+The purpose of the File is to be edited, so let's add an Editor \o/
+
+.. code-block:: python
+
+    class EditAction(flow.Action):
+
+        _file = flow.Parent()
+
+        def get_buttons(self):
+            self.message.set('<h2>Select an Editor</h2>')
+            return ['Open with Maya', 'Open in Text Editor']
+
+        def run(self, button):
+            # Here we would select an executable depending on the button
+            # or the file extension or anything realy,
+            # and use subprocess to run the editor.
+            print('Editing the file:', self._file.filename.get())
 
 
+    class File(flow.Object):
 
+        task = flow.Parent()
+        filename = flow.Computed()
+
+        edit = flow.Child(EditAction)
+
+
+    ...
+
+In this oversimplifier example the *File* is used only in the *Task*, but in real life you'd probably use it in many other situations. Defining it as a component let you later extend it with functionnalities like the *EditAction* or other *Persistance Layer* features like version management.
+
+
+Now let's focus on the *Task* to see another example of consern isolation: the *Status*.
+
+Worflows and Pipelines are all about *Statuses*. *Statuses* often contain the informations used to trigger automations, reporting, etc... And they need to be have value among a defined list of possibilities. Let's add this to our awesome flow !
+
+First, we're going to use a ChoiceValue as we want to restrict the possible values:
+
+.. code-block:: python
+    
+    class TaskStatus(flow.values.ChoiceValue):
+
+        CHOICES = ['INV', 'WIP', 'RTK', 'Done']
+
+
+    class Task(flow.Object):
+
+        status = flow.Param('INV', TaskStatus)
+        scene = flow.Child(File)
+
+
+This changes the GUI representation of the *Task*'s *status* field to a drop down menu:
+
+.. figure:: my_first_project/choice_value.png
+    :alt: Task's status choices*
+
+.. note:: Kabaret provides default icons for many situations and this is what you see here. This is managed by the *kabaret.app.resources* module and you can override and/or extend the icons resources to your liking.
+
+Second, we want to trigger something when the *Status* changes. That's what *Statuses* are meant for. But the particular details of what should be triggered depend on what the *Status* is bound to, so we are goind to delegate it to the parent *Task*:
+
+.. code-block:: python
+
+    class Task(flow.Object):
+
+        status = flow.Param('INV', TaskStatus).watched()
+        scene = flow.Child(File)
+
+        def child_value_changed(self, child_value):
+            if child_value is self.status:
+                self.send_mail_notification()
+
+        def send_mail_notification(self):
+            # If this was a real task there would be an assignee
+            # that we could send a mail to...
+            print(
+                'Mailing to santa: status of Task {!r} is now {!r}'.format(
+                    self.oid(), self.status.get()
+                )
+            )
+
+And last, we want 
 => use the separation: add editor to File
 => in-layer connection: shot status uses tasks status
 => cross layer connection: file path calls project
@@ -421,152 +503,8 @@ For the braves, here is a preview of the GUI and the more or less final code:
     :scale: 30%
     :alt: MyFirstProject - Step 01
 
-
-.. code-block:: python
-    
-    from __future__ import print_function
-
-    import os
-
-    from kabaret import flow
-
-
-    class EditAction(flow.Action):
-
-        _file = flow.Parent()
-
-        def get_buttons(self):
-            self.message.set('<h2>Editor not implemented</h2>')
-            return ['Alright']
-
-        def run(self, button):
-            print('Editing the file:', self._file.get_filename())
-
-
-    class File(flow.Object):
-
-        dept = flow.Parent()
-        filename = flow.Computed()
-        exists = flow.Computed().ui(editor='bool')
-        edit = flow.Child(EditAction)
-
-        def get_filename(self):
-            dept = self.dept.name()
-            name = self.name()
-            return self.root().project().get_filename(dept, name)
-
-        def compute_child_value(self, child_value):
-            '''
-            Called when a ComputedValue needs to deliver its result.
-            '''
-            if child_value is self.filename:
-                self.filename.set(self.get_filename())
-
-            elif child_value is self.exists:
-                self.exists.set(os.path.exists(self.filename.get()))
-
-
-    class TaskStatus(flow.values.ChoiceValue):
-
-        CHOICES = ['INV', 'WIP', 'RTK', 'Done']
-
-
-    class Dept(flow.Object):
-
-        status = flow.Param('INV', TaskStatus)
-        scene = flow.Child(File)
-
-
-    class Shot(flow.Object):
-
-        first = flow.IntParam(1).watched()
-        last = flow.IntParam(100).watched()
-        length = flow.Computed()
-
-        anim = flow.Child(Dept)
-        lighting = flow.Child(Dept)
-        comp = flow.Child(Dept)
-
-        def child_value_changed(self, child_value):
-            '''
-            Called when a watched child Value has changed.
-            '''
-            if child_value in (self.first, self.last):
-                # We invalidate self.length whenever self.first or self.last 
-                # changes:
-                self.length.touch()
-
-        def compute_child_value(self, child_value):
-            '''
-            Called when a ComputedValue needs to deliver its result.
-            '''
-            if child_value is self.length:
-                self.length.set(
-                    self.last.get()-self.first.get()+1
-                )
-
-    class AddShotAction(flow.Action):
-
-        _shots = flow.Parent()
-        shot_name = flow.Param()
-        first_frame = flow.IntParam(1)
-        last_frame = flow.IntParam(100)
-
-        def get_buttons(self):
-            return ['Create Shot', 'Cancel']
-
-        def run(self, button):
-            if button == 'Cancel':
-                return
-
-            # Real life scenario should validate this value:
-            shot_name = self.shot_name.get().strip()
-
-            # Create the shot using our Parent() relation:
-            shot = self._shots.add(shot_name)
-
-            # Configure the shot with requested values:
-            shot.first.set(self.first_frame.get())
-            shot.last.set(self.last_frame.get())
-
-            # Tell everyone that the Shots list has changed
-            # and should be reloaded:
-            self._shots.touch()
-
-
-    class Shots(flow.Map):
-
-        add_shot = flow.Child(AddShotAction)
-
-        @classmethod
-        def mapped_type(cls):
-            return Shot
-
-        def columns(self):
-            return ['Name', 'Ranges']
-
-        def _fill_row_cells(self, row, item):
-            row['Name'] = item.name()
-            row['Ranges'] = '{}->{}'.format(item.first.get(), item.last.get())
-
-
-    class ProjectSettings(flow.Object):
-
-        store = flow.Param('/tmp/PROJECTS')
-        framerate = flow.IntParam(24)
-        image_height = flow.IntParam(1080)
-        image_width = flow.IntParam(1920)
-
-
-    class Project(flow.Object):
-
-        shots = flow.Child(Shots)
-        settings = flow.Child(ProjectSettings)
-
-        def get_filename(self, dept, name):
-            return os.path.join(
-                self.settings.store.get(),
-                dept, name
-            )
-
-
+Final Code
+^^^^^^^^^^
+.. literalinclude:: my_first_project/my_first_flow.py
+   :linenos:
+   :language: python
