@@ -2,6 +2,8 @@
 Flow Reference Guide
 ====================
 
+.. warning:: Documentation in Progress...
+
 .. automodule:: kabaret.flow
 
 Exceptions

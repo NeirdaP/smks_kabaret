@@ -98,6 +98,6 @@ Here are some examples of what we will provide as 'extensions' packages:
 	* An Actor to manage users, teams and their preferences.
 	* Some Actors as alternative key-value stores.
 
-You can look for extensions on the `Python Package Index <https://pypi.org/search/?q=kabaret>`_ or discuss with the communities on the `studio forum <http://groups.google.com/group/kabaret-studio>`_ and the `development forum <http://groups.google.com/group/kabaret-dev>`_
+You can look for extensions on the `Python Package Index <https://pypi.org/search/?q=kabaret>`_ or discuss with the community on the `Kabaret Studio <https://discord.gg/NmJDHsN>`_ discord channel.
 
 We encourage you to share your extensions there too :)

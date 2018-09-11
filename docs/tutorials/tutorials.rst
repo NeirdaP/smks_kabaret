@@ -8,8 +8,12 @@ Quick Start
    create_my_studio.rst
    my_first_project.rst
 
+
 Usage
 -----
+
+Soon !..
+
 .. toctree::
    :maxdepth: 2
 
@@ -21,6 +25,9 @@ Usage
 
 Guru
 ----
+
+Soon !..
+
 .. toctree::
    :maxdepth: 2
 

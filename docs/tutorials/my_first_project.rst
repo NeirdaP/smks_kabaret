@@ -369,6 +369,7 @@ We're going to lay down the structure for that:
         lighting = flow.Child(Task)
         comp = flow.Child(Task)
 
+        ...
 
 We've added the tasks to the *Shot*. Those tasks are arbitrary, they are the value given by your pipeline. Each *Task* has a *status* Value and a *scene* object which is a *File*.
 
@@ -442,7 +443,7 @@ Now let's focus on the *Task* to see another example of consern isolation: the *
 
 Worflows and Pipelines are all about *Statuses*. *Statuses* often contain the informations used to trigger automations, reporting, etc... And they need to be have value among a defined list of possibilities. Let's add this to our awesome flow !
 
-First, we're going to use a ChoiceValue as we want to restrict the possible values:
+**First**, we're going to use a ChoiceValue as we want to restrict the possible values:
 
 .. code-block:: python
     
@@ -464,7 +465,7 @@ This changes the GUI representation of the *Task*'s *status* field to a drop dow
 
 .. note:: Kabaret provides default icons for many situations and this is what you see here. This is managed by the *kabaret.app.resources* module and you can override and/or extend the icons resources to your liking.
 
-Second, we want to trigger something when the *Status* changes. That's what *Statuses* are meant for. But the particular details of what should be triggered depend on what the *Status* is bound to, so we are goind to delegate it to the parent *Task*:
+**Second**, we want to trigger something when the *Status* changes. That's what *Statuses* are meant for. But the particular details of what should be triggered depend on what the *Status* is bound to, so we are goind to delegate it to the parent *Task*:
 
 .. code-block:: python
 
@@ -486,22 +487,109 @@ Second, we want to trigger something when the *Status* changes. That's what *Sta
                 )
             )
 
-And last, we want 
-=> use the separation: add editor to File
-=> in-layer connection: shot status uses tasks status
-=> cross layer connection: file path calls project
+**And last**, we want to report the *Tasks* statuses into the *Shot*. This status depends on each *Task*'s status and should be computed everytime a *Task* status changes. In order to achieve this, we will have the *Tasks* asking their *Shot* to update their *status* when needed:
 
-=> Of course pipeline management is about doing quick and dirty stuff. that's the cool thing about kbr.flow: you can do good things, but its not mandatory and you can do bad thing too when you need.
+.. code-block:: python
+    :emphasize-lines: 3,10,31,33-42
+
+    class Task(flow.Object):
+
+        shot = flow.Parent()
+        status = flow.Param('INV', TaskStatus).watched()
+        scene = flow.Child(File)
+
+        def child_value_changed(self, child_value):
+            if child_value is self.status:
+                self.send_mail_notification()
+                self.shot.update_status()
+
+        def send_mail_notification(self):
+            # If this was a real task there would be an assignee
+            # that we could send a mail to...
+            print(
+                'Mailing to santa: status of Task {!r} is now {!r}'.format(
+                    self.oid(), self.status.get()
+                )
+            )
+
+    class Shot(flow.Object):
+
+        first = flow.IntParam(1).watched()
+        last = flow.IntParam(100).watched()
+        length = flow.Computed()
+
+        anim = flow.Child(Task)
+        lighting = flow.Child(Task)
+        comp = flow.Child(Task)
+
+        status = flow.Param().ui(editable=False)
+        
+        def update_status(self):
+            status = 'WIP'
+            statuses = set([
+                task.status.get()
+                for task in (self.anim, self.lighting, self.comp)
+            ])
+            if len(statuses) == 1:
+                status = statuses.pop()
+
+            self.status.set(status)
+
+        ...
+
+
+We could have used a *Computed* relation for the Shot's *status* but this time we went for a simple *Param* (that the user cannot edit) and update its *Value* directly. The best strategy to use will depend on your case and your fondness...
+
+There's a last thing you may want to do: Give a hint of the *Shot*'s status in the *Shots* list. That requires two lines to add to the *Shots* class:
+
+.. code-block:: python
+    :emphasize-lines: 16-17
+
+    class Shots(flow.Map):
+
+        add_shot = flow.Child(AddShotAction)
+
+        @classmethod
+        def mapped_type(cls):
+            return Shot
+
+        def columns(self):
+            return ['Name', 'Ranges']
+
+        def _fill_row_cells(self, row, item):
+            row['Name'] = item.name()
+            row['Ranges'] = '{}->{}'.format(item.first.get(), item.last.get())
+
+        def _fill_row_style(self, style, item, row):
+            style['icon'] = ('icons.status', item.status.get())
+
+
+.. figure:: my_first_project/shots_status_icon.png
+    :alt: Using icons in Shots Map
+
+    Wooh ! Icons \\o/
+
 
 Conclusion
 ----------
 
-I need to finish writing this tutorial ^.^
-For the braves, here is a preview of the GUI and the more or less final code:
+We've seen that the concept of extending *Objects* with *Relations* to other *Objects* is pretty simple to understand and to use. And it can efficiently build almost anything using only *Params*, *Actions* and *Maps*. 
+
+There's more in the toolbox, like *Refs* which are *Values* pointing to other *Objects*, *ConnectActions* that let you react to Drag'N'Drop in the GUI, *Relation* configuration that let you control their GUI representation, etc... 
+
+*kabaret.flow* has been used in small projects like commercial with ~10 shots and a team of ~10 artists, as well as feature movies with hundreds of shots and complex production tracking tools. 
+
+What are you going to use if for ? :D
+
+Here is what we built in less than 150 lines of simple code:
 
 .. figure:: my_first_project/final_preview.png
-    :scale: 30%
-    :alt: MyFirstProject - Step 01
+    :alt: Final GUI
+
+    (the menu you see in the upper-right corner is poped up by a RMB on the page path)
+
+Of course, in real life, pipeline management is about doing quick and dirty stuff. that's the cool thing about *kabaret.flow*: you can do robust and well prepared things, but its not mandatory and you can also do bad thing whenever you want/need. We'll assume you don't need any tutorial for that ^.^ 
+
 
 Final Code
 ^^^^^^^^^^

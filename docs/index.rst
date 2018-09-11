@@ -47,14 +47,14 @@ Until unittest are back, there is no arguing against this.
 
    why_and_how.rst
 
-.. toctree::
-   :caption: Quick Tour
-   :maxdepth: 2
+.. .. toctree::
+..    :caption: Quick Tour
+..    :maxdepth: 2
 
-   gui_quick_tour.rst
-   flow_quick_tour.rst
-   extending_quick_tour.rst
-   featured_extensions.rst
+..    gui_quick_tour.rst
+..    flow_quick_tour.rst
+..    extending_quick_tour.rst
+..    featured_extensions.rst
 
 .. toctree::
    :caption: Tutorials
@@ -70,6 +70,12 @@ Until unittest are back, there is no arguing against this.
    user_guide.rst
    flow_reference_guide.rst
    app_reference_guide.rst
+   featured_extensions.rst
+
+.. toctree::
+   :caption: More
+   :maxdepth: 2
+   
    faq.rst
    credits.rst
    

@@ -52,8 +52,8 @@ class Task(flow.Object):
     def child_value_changed(self, child_value):
         if child_value is self.status:
             self.send_mail_notification()
-            shot.status.touch()
-            
+            self.shot.update_status()
+
     def send_mail_notification(self):
         # If this was a real task there would be an assignee
         # that we could send a mail to...
@@ -72,6 +72,19 @@ class Shot(flow.Object):
     anim = flow.Child(Task)
     lighting = flow.Child(Task)
     comp = flow.Child(Task)
+
+    status = flow.Param('NYS').ui(editable=False)
+
+    def update_status(self):
+        status = 'WIP'
+        statuses = set([
+            task.status.get()
+            for task in (self.anim, self.lighting, self.comp)
+        ])
+        if len(statuses) == 1:
+            status = statuses.pop()
+
+        self.status.set(status)
 
     def child_value_changed(self, child_value):
         '''
@@ -136,6 +149,8 @@ class Shots(flow.Map):
         row['Name'] = item.name()
         row['Ranges'] = '{}->{}'.format(item.first.get(), item.last.get())
 
+    def _fill_row_style(self, style, item, row):
+        style['icon'] = ('icons.status', item.status.get())
 
 class ProjectSettings(flow.Object):
 
