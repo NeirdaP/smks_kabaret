@@ -20,7 +20,7 @@ Preparation
 
 Get comfy, we need to talk before the fun.
 
-Kabaret's solution to develop pipelines and workflows is named *Flow* and is available in the *kavaret.flow* package. The reasons why *kabaret.flow* is outstanding is beyong the scope of this tutorial, but you should know that one of them is that it's really simple to understand and to use.
+Kabaret's solution to develop pipelines and workflows is named *Flow* and is available in the *kabaret.flow* package. The reasons why *kabaret.flow* is outstanding are beyong the scope of this tutorial, but you should know that one of them is that it's really simple to understand and to use.
 
 The idea is to define a schema of your project using objects and relations between them. That's the whole concept. Nothing more. Anything done with the flow is just some objects related to each others.
 
@@ -37,7 +37,7 @@ The most often used relations are:
     * **Child**: the related Object is inside this Object
     * **Param**: the related Object is a Value
 
-We are going to use those Objects and Relations to model a really *really* basic project consisting of just a list of shots. let's create this module in our studio:
+We are going to use those Objects and Relations to model a *really* basic project consisting of just a list of shots. let's create this module in our studio:
 
 .. code-block:: shell
 
@@ -45,13 +45,13 @@ We are going to use those Objects and Relations to model a really *really* basic
 
 We will write all this tutorial code in this file. The complete code can be seen `here <#final-code>`_.
 
-.. note:: In real life situation we would probably define our project in a package instead of a module, and it would be a good choice to have all the projects in one package like: *my_studio.flow.my_first_flow*
+.. note:: In real life situation we would probably define our project in a package instead of a module, and it would be a good choice to have all the projects in one package like: *my_studio.flows.my_first_flow*
 
 
 Let's play !
 ------------
 
-Now get you favorite mechanical keyboard, we're diving in !
+Now grab you favorite mechanical keyboard, we're diving in !
 
 Foreplay
 ^^^^^^^^
@@ -79,20 +79,20 @@ A project is defined with a *root Object* that *contains* all other Objects. Our
 
 Flow code is easily read from bottom to top. Let's walk thru this code in this order.
 
-The *Project* class is our project definition. It's a *flow.Object* extended with two *Child* relations: the *shots* and the *settings*. The *Child* relation means that *Project contains the Shots and the Settings*. 
+The *Project* class is our project definition. It's a *flow.Object* extended with two *Child* relations: the *shots* and the *settings*. The *Child* relation means that *Project* "contains" *shots* and *settings*. 
 
 The *ProjectSettings* class is a bare *flow.Ojbect*. We will use it to group settings values.
 
-The *Shots* class is a *flow.Map*. A *Map* can store several objects. We shots in this one.
+The *Shots* class is a *flow.Map*. A *Map* can store several objects. We will use it to store our shots.
 
-Let's see how it looks in your application. Start it, create a new project with the name *"MyFirstProject"* and the type *"my_studio.my_first_flow.Project"* and enter the project. You should see something looking like this:
+Let's see how it looks in your application. Start it, create a new project with the name *"MyFirstProject"* and the type *"my_studio.my_first_flow.Project"*. After entering the project you should see something like this:
 
 .. figure:: my_first_project/step_01.png
    :alt: MyFirstProject - Step 01
 
    Hmm... You might not be impressed yet :p
 
-Ok so if you're not impressed by the GUI built with 8 lines of code, let's see two sugar features of the flow package now. Don't close your application, but go on and swap order of *shots* and *settings* in the project and save the file:
+Ok so if you're not impressed by the GUI built with 8 lines of code, let's see two sugar features of the flow package now. Don't close your application, but go on and swap order of *shots* and *settings* in the *Project* class and save the file:
 
 .. code-block:: python
     :lineno-start: 12
@@ -104,7 +104,7 @@ Ok so if you're not impressed by the GUI built with 8 lines of code, let's see t
         shots = flow.Child(Shots)
 
 
-Now on the *"Option"* menu at the top-left of your flow view, select *"Activate DEV Tools"*. A new *"[DEV]"* menu should appear. In this menu select *"Reload Project Definitions"*. And voilà !
+Now in the *"Option"* menu at the top-left of your flow view, select *"Activate DEV Tools"*. A new *"[DEV]"* menu should appear. In this menu select *"Reload Project Definitions"*. And voilà !
 
 The order you define your object relations is reflected on the GUI. And you don't need to restart your application to see your changes. We're going to use that a lot !
 
@@ -341,7 +341,7 @@ With *kabaret.flow* you can go even further by defining Objects composed of othe
 
 We are going to illustrate this by adding some content to our *Shot* Object.
 
-Let's say that a *Shot* is composed of consecutive tasks, and that a task has a status and a file that contains the work done for that task. It's an oversimplified case for a CG Pipeline, but it already contains two clearly separable concerns: file naming convensions (Persistence Layer), and task status (Business Layer).
+Let's say that a *Shot* is composed of consecutive tasks, and that a task has a status and a file that contains the work done for that task. It's an oversimplified case for a CG Pipeline, but it already contains two clearly separable concerns: file naming conventions (Persistence Layer), and task status (Business Layer).
 
 
 We're going to lay down the structure for that:
@@ -371,16 +371,17 @@ We're going to lay down the structure for that:
 
         ...
 
-We've added the tasks to the *Shot*. Those tasks are arbitrary, they are the value given by your pipeline. Each *Task* has a *status* Value and a *scene* object which is a *File*.
+We've added some tasks to the *Shot*. Each *Task* has a *status* Value and a *scene* object which is a *File*.
 
-Reload and now you can see a whole hierarchy in *MyFirstProject*. This hierarchy is your Workflow/Pipeline (Business Layer). It is encapsulated in the *Project* component. This component uses the *Task* component, which is also in the Business Layer. The *Task* uses the *File* component which is in the Persistence Layer.
+Reload and you will discover a whole hierarchy in *MyFirstProject*. This hierarchy is your Workflow/Pipeline (Business Layer). It is encapsulated in the *Project* component. This component uses the *Task* component, which is also in the Business Layer. The *Task* uses the *File* component which is in the Persistence Layer.
 
-Now you that we've clearly separated concern, we can implement their funcitionnalities and behavior.
+Now you that we've clearly separated concerns, we can implement their funcitionnalities and behavior.
 
 The purpose of the *File* is to provide a filename. This filename is not to be edited by the end user. It must be provided by an authority responsible of applying naming conventions. Let's implement a very simple strategy which consist of a single function that turn some parameters into a filename. This function will be used by a *ComputedValue* in the *File*:
 
 .. code-block:: python
-    
+    :emphasize-lines: 5-20
+
     import os
 
     ...
@@ -391,11 +392,12 @@ The purpose of the *File* is to provide a filename. This filename is not to be e
         filename = flow.Computed()
 
         def get_filename(self):
-            store = self.root().project().settings.store.get()
+            project = self.root().project()
+            store = project.settings.store.get()
             task_name = self.task.name()
             name = self.name()
             ext = '.ma'
-            return os.path.join(store, task_name, name)+ext
+            return os.path.join(store, project.name(), task_name, name)+ext
 
         def compute_child_value(self, child_value):
             if child_value is self.filename:
@@ -407,9 +409,10 @@ The purpose of the *File* is to provide a filename. This filename is not to be e
 
 After reloading your project definitions you will see how the filename of each *File* has its own value, and this value comes from a well isolated functional policy.
 
-The purpose of the File is to be edited, so let's add an Editor \o/
+The purpose of the *File* is to be edited, so let's add an Editor \\o/
 
 .. code-block:: python
+    :emphasize-lines: 1-13,21
 
     class EditAction(flow.Action):
 
@@ -436,16 +439,17 @@ The purpose of the File is to be edited, so let's add an Editor \o/
 
     ...
 
-In this oversimplifier example the *File* is used only in the *Task*, but in real life you'd probably use it in many other situations. Defining it as a component let you later extend it with functionnalities like the *EditAction* or other *Persistance Layer* features like version management.
+In this oversimplifier example the *File* is used only in the *Task*, but in real life you'd probably use it in many other situations. Defining it as a component let you later extend it with functionnalities like the *EditAction* or other *Persistance Layer* features like version management...
 
 
 Now let's focus on the *Task* to see another example of consern isolation: the *Status*.
 
-Worflows and Pipelines are all about *Statuses*. *Statuses* often contain the informations used to trigger automations, reporting, etc... And they need to be have value among a defined list of possibilities. Let's add this to our awesome flow !
+Worflows and Pipelines are all about *Statuses*. *Statuses* often contain the informations used to trigger automations, reporting, etc... And they need to have value among a defined list of possibilities. Let's add this to our awesome flow !
 
 **First**, we're going to use a ChoiceValue as we want to restrict the possible values:
 
 .. code-block:: python
+    :emphasize-lines: 1-3,8
     
     class TaskStatus(flow.values.ChoiceValue):
 
@@ -463,7 +467,7 @@ This changes the GUI representation of the *Task*'s *status* field to a drop dow
 .. figure:: my_first_project/choice_value.png
     :alt: Task's status choices*
 
-.. note:: Kabaret provides default icons for many situations and this is what you see here. This is managed by the *kabaret.app.resources* module and you can override and/or extend the icons resources to your liking.
+.. note:: Kabaret provides default icons for many situations and this is what you see here. This is managed by the *kabaret.app.resources* module and you can override and/or extend the icons as much as you want.
 
 **Second**, we want to trigger something when the *Status* changes. That's what *Statuses* are meant for. But the particular details of what should be triggered depend on what the *Status* is bound to, so we are goind to delegate it to the parent *Task*:
 
@@ -522,7 +526,7 @@ This changes the GUI representation of the *Task*'s *status* field to a drop dow
         lighting = flow.Child(Task)
         comp = flow.Child(Task)
 
-        status = flow.Param().ui(editable=False)
+        status = flow.Param('NYS').ui(editable=False)
         
         def update_status(self):
             status = 'WIP'
@@ -538,7 +542,7 @@ This changes the GUI representation of the *Task*'s *status* field to a drop dow
         ...
 
 
-We could have used a *Computed* relation for the Shot's *status* but this time we went for a simple *Param* (that the user cannot edit) and update its *Value* directly. The best strategy to use will depend on your case and your fondness...
+We could have used a *Computed* relation for the Shot's *status* but this time we chose a simple *Param* (that the user cannot edit) and we update its *Value* directly when a *Task* *status* changes. The best strategy to use will depend on your case and your fondness...
 
 There's a last thing you may want to do: Give a hint of the *Shot*'s status in the *Shots* list. That requires two lines to add to the *Shots* class:
 

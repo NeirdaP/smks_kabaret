@@ -27,11 +27,12 @@ class File(flow.Object):
     edit = flow.Child(EditAction)
 
     def get_filename(self):
-        store = self.root().project().settings.store.get()
+        project = self.root().project()
+        store = project.settings.store.get()
         task_name = self.task.name()
         name = self.name()
         ext = '.ma'
-        return os.path.join(store, task_name, name)+ext
+        return os.path.join(store, project.name(), task_name, name)+ext
 
     def compute_child_value(self, child_value):
         if child_value is self.filename:
