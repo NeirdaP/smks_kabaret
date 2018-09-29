@@ -168,11 +168,21 @@ class Home(flow.SessionObject):
         auto_fit=False, columns_width=(50, 20))
 
 
-class HomeRoot(flow.Root):
+class AbstractHomeRoot(flow.Root):
     '''
-    '''
+    This is the base class for any Home flow root.
 
-    Home = flow.Child(Home)
+    In order to use a customg Home page, one must subclass this, 
+    add a 'Home' relation, and pass it as the CustomHomeRootType
+    argument of the Flow actor constructor in
+    KabaretSession()._create_actors().
+
+    '''
 
     def set_flow_actor(self, flow_actor):
         self.flow_actor = flow_actor
+
+
+class HomeRoot(AbstractHomeRoot):
+
+    Home = flow.Child(Home)

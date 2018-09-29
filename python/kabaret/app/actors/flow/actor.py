@@ -1087,6 +1087,13 @@ class ProjectRoot(flow.Root):
         return self._project._mng.get_object(path)
 
 class Flow(Actor):
+    '''
+    Create a Flow Actor.
+
+    The optional CustomHomeRootType let you specify the flow to use as
+    the "Home" page. If given, it must be a subclass of
+    .generic_home_flow.AbstractHomeRoot with a defined "home" relation.
+    '''
 
     def __init__(self, session, CustomHomeRootType=None):
         super(Flow, self).__init__(session)
