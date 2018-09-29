@@ -1,0 +1,10 @@
+
+# Changelog
+
+## [2.0.0b7] - 2018-09-27
+
+### Added
+- Changelog
+
+### Fixed
+- Wrong python requires preventing pip install on python 2.7
