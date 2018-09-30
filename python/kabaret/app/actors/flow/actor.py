@@ -1,6 +1,8 @@
 
 import sys
 import traceback
+import logging
+import json
 
 from ..._actor import Actor, Cmd, Cmds
 
@@ -1001,7 +1003,7 @@ def import_object(
         module_name = object_qualified_name.split('.', 1)[0]
         if 'KABARET' in module_name.upper():
             logging.getLogger('kabaret.flow').info('\n'.join((
-                '[WARNING] CANNOT IMPORT PROJECT TYPE FROM KABARET'
+                '[WARNING] CANNOT IMPORT PROJECT TYPE FROM KABARET',
                 ' WITH reload_modules OPTION!'
             )))
         else:
