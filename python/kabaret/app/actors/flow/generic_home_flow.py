@@ -10,13 +10,54 @@ import six
 from kabaret import flow
 
 
+class ProjectNameChoiceValue(flow.values.ChoiceValue):
+
+    def choices(self):
+        projects_info = self.root().flow_actor.get_projects_info()
+        return [n for n, i in projects_info]
+
+
+class GetProjectTypeFromProjectAction(flow.Action):
+
+    _ptv = flow.Parent()
+
+    project = flow.Param('', ProjectNameChoiceValue)
+
+    def needs_dialog(self):
+        return True
+
+    def get_buttons(self):
+        return ['Get Project Type']
+
+    def run(self, button):
+        projects_info = dict(self.root().flow_actor.get_projects_info())
+        project_info = projects_info.get(self.project.get())
+        if not project_info:
+            self.message.set('Unknow Project %r' % (self.project.get()))
+            return self.get_result(close=False)
+        project_type = project_type['type']
+        self._ptv.set(project_type)
+
+
+class ProjectTypeValue(flow.values.Value):
+
+    from_project = flow.Child(GetProjectTypeFromProjectAction)
+
+
 class CreateProjectAction(flow.Action):
 
     ICON = ('icons.gui', 'plus-sign-in-a-black-circle')
 
     _projects = flow.Parent()
     project_name = flow.Param('MyProject')
-    project_type = flow.Param('dev_studio.flow.demo_project.DemoProject')
+    project_type = flow.Param(
+        'dev_studio.flow.demo_project.DemoProject',
+        #ProjectTypeValue
+        # NB: we can't use this value bc of a bug in action dialog management
+        # that prevents me from having an action dialog inside an action 
+        # dialog. We'll activate this once the bug is fixed
+        # (Also: remember to update the tutorials text & screenshots !!!)
+    )
 
     def get_buttons(self):
         return ['Test Type', 'Create Project']
@@ -55,26 +96,18 @@ class SetProjectStatusAction(flow.Action):
 
     _home = flow.Parent()
 
-    project_name = flow.Param('')
+    #project_name = flow.Param('')
+    project = flow.Param('', ProjectNameChoiceValue)
     status = flow.Param('WIP', ProjectStatusChoiceValue)
 
     def get_buttons(self):
-        return ['Test Project Name', 'Set Status']
+        return ['Set Status']
 
     def run(self, button):
         actor = self.root().flow_actor
-        project_name = self.project_name.get().strip()
-
-        if button == 'Test Project Name':
-            ok = actor.has_project(project_name)
-            if ok:
-                self.message.set('Project %r found' % (project_name,))
-            else:
-                self.message.set(
-                    '<font color=red>Project %r not found !</font>' % (
-                        project_name,
-                    )
-                )
+        project_name = self.project.get().strip()
+        if not project_name:
+            self.message.set('Please select a project !')
             return self.get_result(close=False)
 
         actor.set_project_status(project_name, self.status.get())
