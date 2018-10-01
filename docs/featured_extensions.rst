@@ -9,7 +9,6 @@ If you want to be listed here, please contact us on the `development forum <http
 
 Script View
 -----------
-.. note:: This is a work in progress and may not be available at the time you read it.
 
 The **kabaret.script_view** `package <https://pypi.org/project/kabaret.script_view/>`_ is a GUI extension that give the user the ability to edit and execute python scripts as if they were methods of a selected flow object.
 

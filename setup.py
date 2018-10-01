@@ -11,7 +11,7 @@ from setuptools import setup, find_packages
 #__version_info__ = ((1, 0, 0),)
 #__version_info__ = ((1, 0, 0),(rc,))
 #__version_info__ = ((1, 0, 0),(rc,1))
-__version_info__ = ((2, 0, 0), ('b', 6))
+__version_info__ = ((2, 0, 0), ('b', 9))
 
 
 if 0:
@@ -26,6 +26,12 @@ else:
     readme = os.path.normpath(os.path.join(__file__, '..', 'README.rst'))
     with open(readme, 'r') as fh:
         long_description = fh.read()
+
+    long_description += '\n\n'
+    changelog = os.path.normpath(os.path.join(__file__, '..', 'CHANGELOG.md'))
+    with open(changelog, 'r') as fh:
+        long_description += fh.read()
+
 
 def get_version():
     global __version_info__
@@ -60,7 +66,7 @@ setup(
         'Operating System :: OS Independent',
 
         'Programming Language :: Python :: 2.7',
-        'Programming Language :: Python :: 3.6',
+        'Programming Language :: Python :: 3.3',
 
         'License :: OSI Approved :: GNU Lesser General Public License v3 or later (LGPLv3+)',
     ],
@@ -70,7 +76,7 @@ setup(
         'six',
         'qtpy',
     ],
-    python_requires='>=2.7,>=3',
+    python_requires='>=2.7,!=3.0.*,!=3.1.*,!=3.2.*',
     packages=find_packages('python'),
     package_dir={'': 'python'},
     package_data={

@@ -1,15 +1,16 @@
+
 import sys
 import traceback
 import logging
 import json
-from collections import defaultdict
 
-import six
+from .utils import import_object
+from ..._actor import Actor, Cmd, Cmds
 
-from .._actor import Actor, Cmd, Cmds
+from kabaret import flow
 
-from ... import flow as flow  # noqa
-
+from .generic_home_flow import HomeRoot
+from .value_store import RedisValueStore
 
 # -------------------------------- CMDS
 
@@ -981,185 +982,23 @@ class Exec_Script(Cmd):
                 pass
             return globals_dict
 
-# -------------------------------- FLOW OBJECTS
 
+class ProjectRegistryValueStore(RedisValueStore):
 
-class RedisValueStore(flow.AbstractValueStore):
-
-    def __init__(self, redis_db, cluster_name, project_name):
+    def __init__(self, redis_db, cluster_name):
         super(RedisValueStore, self).__init__()
         self._db = redis_db
         self._cluster_name = cluster_name
-        self._project_name = project_name
         self._namespace = ':'.join((
-            self._cluster_name, 'Flow', self._project_name
+            self._cluster_name, 'FlowConfig'
         ))
-
-    # def save_to(self, filename):
-    #     with open(filename, 'w') as fh:
-    #         fh.write('DATA = '+pprint.pformat(self.store))
-    #     print('MemoryValueStore saved to', filename)
-
-    # def load(self, filename):
-    #     namespace = {}
-    #     execfile(filename, namespace, namespace)
-    #     data = namespace['DATA']
-    #     self.store = data
-    #     print('MemoryValueStore Loaded', filename)
-
-    # def pprint(self):
-    #     return pprint.pprint(self.store)
-
-    def _key(self, key):
-        return '%s:%s' % (self._namespace, key)
-
-    def _d(self, value):
-        return json.dumps(value)
-
-    def _l(self, string):
-        try:
-            return json.loads(string)
-        except ValueError as err:
-            raise KeyError(str(err))
-
-    def get(self, key):
-        return self._l(self._db[self._key(key)])
-
-    def set(self, key, value):
-        self._db[self._key(key)] = self._d(value)
-
-    def delete(self, key):
-        try:
-            del self._db[self._key(key)]
-        except KeyError:
-            return
-
-    # deprecated, one must use hash
-    # def update(self, key, **new_values):
-    #     try:
-    #         self._db[self._key(key)]
-    #     except KeyError:
-    #         self.set(new_values)
-    #     else:
-    #         self._db.hmset(self._key(key), new_values)
-
-    def incr(self, key, by):
-        self._db.incr(self._key(key), by)
-
-    def decr(self, key, by):
-        self.incr(key, -by)
-
-    #--- Ordererd Sting Set
-
-    def oss_get(self, key):
-        return self.oss_get_range(key, 0, -1)
-
-    def oss_get_range(self, key, first, last):
-        return self._db.zrange(self._key(key), first, last)
-
-    def oss_has(self, key, member):
-        return self._db.zscore(self._key(key), member) is not None
-
-    def oss_add(self, key, member, score):
-        self.oss_set_score(key, member, score)
-
-    def oss_remove(self, key, member):
-        return self._db.zrem(self._key(key), member)
-
-    def oss_len(self, key):
-        return self._db.zcard(self._key(key))
-
-    def oss_get_score(self, key, member):
-        return self._db.zscore(self._key(key))
-
-    def oss_set_score(self, key, member, score):
-        self._db.zadd(self._key(key), **{member: score})
-
-    #--- HASH
-
-    def hash_get_key(self, key, hash_key):
-        # hget
-        return self._l(self._db.hget(self._key(key), hash_key))
-
-    def hash_has_key(self, key, hash_key):
-        # hexists
-        return self._db.hexists(self._key(key), hash_key)
-        # try:
-        #     return hash_key in self.store[key]
-        # except:
-        #     return False
-
-    def del_hash_key(self, key, hash_key):
-        # hdel
-        self._db.hdel(self._key(key), hash_key)
-
-    def get_hash(self, key):
-        # not the same as get_hash_as_dict bc it keep order
-        keys = self.get_hash_keys(key)
-        return [
-            (k, self.hash_get_key(key, k))
-            for k in keys
-        ]
-
-    def get_hash_as_dict(self, key):
-        # hgetall
-        d = self._db.hgetall(self._key(key))
-        d = dict([
-            (k, self._l(v))
-            for k, v in six.iteritems(d)
-
-        ])
-        return d
-
-    def get_hash_keys(self, key):
-        # hkeys
-        return self._db.hkeys(self._key(key))
-        # try:
-        #     return self.store[key].keys()
-        # except:
-        #     return []
-
-    def get_hash_len(self, key):
-        # hlen
-        return self._db.hlen(self._key(key))
-        # try:
-        #     return len(self.store[key])
-        # except KeyError:
-        #     return 0
-
-    def update_hash(self, key, mapping):
-        # hmset
-        mapping = [
-            (k, self._d(v))
-            for k, v in six.iteritems(mapping)
-        ]
-        self._db.hmset(self._key(key), mapping)
-
-    def set_hash(self, key, mapping):
-        k = self._key(key)
-        self._db.delete(k)
-        if mapping:
-            # mapping can be a 2d list or a dict:
-            if isinstance(mapping, dict):
-                mapping = mapping.items()
-            mapping = [
-                (mk, self._d(v))
-                for mk, v in mapping            ]
-            # looks like redis dont want to set {} as mapping...
-            self._db.hmset(k, mapping)
-
-    def set_hash_key(self, key, hash_key, value):
-        # hset
-        return self._db.hset(
-            self._key(key), hash_key, self._d(value)
-        )
 
 
 class ProjectRoot(flow.Root):
     '''
     The ProjectRoot hold a single project and is stored in the Actor.
     It is used by the actor to find object with a given oid, and
-    inside the project's flow to access the project from it children.
+    by project's Objects to access the Project and the kabaret session.
     '''
 
     def _set_session(self, session):
@@ -1200,239 +1039,18 @@ class ProjectRoot(flow.Root):
 
         return self._project._mng.get_object(path)
 
-
-# ------- HOME FLOW
-
-class CreateProjectAction(flow.Action):
-
-    ICON = ('icons.gui', 'plus-sign-in-a-black-circle')
-
-    _projects = flow.Parent()
-    project_name = flow.Param('MyProject')
-    project_type = flow.Param('dev_studio.flow.demo_project.DemoProject')
-
-    def get_buttons(self):
-        return ['Test Type', 'Create Project']
-
-    def run(self, button):
-        flow_actor = self.root().flow_actor
-
-        if button == 'Test Type':
-            try:
-                TYPE = import_object(self.project_type.get())
-            except Exception as err:
-                self.message.set(
-                    '<font color=red>Error:</font><br>%s' % (err,)
-                )
-            else:
-                self.message.set('Project Type looks good:\n%s'%(TYPE,))
-            return self.get_result(close=False)
-
-        else:
-            flow_actor.create_project(
-                self.project_name.get(),
-                self.project_type.get()
-            )
-            self._projects.touch()
-            return self.get_result()
-
-class ProjectStatusChoiceValue(flow.values.ChoiceValue):
-
-    CHOICES = ('NYS', 'WIP', 'DONE', 'Archived')
-
-class SetProjectStatusAction(flow.Action):
-
-    ICON = 'input'
-
-    _home = flow.Parent()
-
-    project_name = flow.Param('')
-    status = flow.Param('WIP', ProjectStatusChoiceValue)
-
-    def get_buttons(self):
-        return ['Test Project Name', 'Set Status']
-
-    def run(self, button):
-        actor = self.root().flow_actor
-        project_name = self.project_name.get().strip()
-
-        if button == 'Test Project Name':
-            ok = actor.has_project(project_name)
-            if ok:
-                self.message.set('Project %r found' % (project_name,))
-            else:
-                self.message.set(
-                    '<font color=red>Project %r not found !</font>' % (
-                        project_name,
-                    )
-                )
-            return self.get_result(close=False)
-
-        actor.set_project_status(project_name, self.status.get())
-        self._home.touch()
-
-
-class ToggleArchivedProjectsAction(flow.Action):
-
-    _home = flow.Parent()
-
-    def needs_dialog(self):
-        return False
-
-    def get_buttons(self):
-        return []
-
-    def run(self, button):
-        self._home.do_toggle_archived_projects()
-
-
-class ToggleProjectsTypeAction(flow.Action):
-
-    _home = flow.Parent()
-
-    def needs_dialog(self):
-        return False
-
-    def get_buttons(self):
-        return []
-
-    def run(self, button):
-        self._home.do_toggle_projects_type()
-
-
-class ProjectsMap(flow.Map):
-
-    ICON = 'asset_family'
-
-    toggle_archived_projects = flow.Child(ToggleArchivedProjectsAction)
-    toggle_project_type = flow.Child(ToggleProjectsTypeAction)
-
-    create_project = flow.Child(CreateProjectAction).ui(group='Admin')
-    set_project_status = flow.Child(SetProjectStatusAction).ui(group='Admin')
-
-    def __init__(self, *args, **kwargs):
-        super(ProjectsMap, self).__init__(*args, **kwargs)
-        self._show_archived = False
-        self._show_project_type = False
-
-    def do_toggle_archived_projects(self):
-        self._show_archived = not self._show_archived
-        self.touch()
-
-    def do_toggle_projects_type(self):
-        self._show_project_type = not self._show_project_type
-        self.touch()
-
-    def columns(self):
-        cols = ['Name', 'Status']
-        if self._show_project_type:
-            cols.append('Type')
-        return cols
-
-    def rows(self):
-        rows = []
-        projects_info = self.root().flow_actor.get_projects_info()
-        for name, infos in projects_info:
-            type_name = infos['type']
-            status = infos['status']
-            if not self._show_archived and status == 'Archived':
-                continue
-            style = dict(
-                icon=('icons.gui', 'team'),
-                Status_icon=('icons.status', status),
-            )
-            rows.append((
-                '/' + name,
-                dict(
-                    Name=name,
-                    Status=status,
-                    Type=type_name,
-                    _style=style,
-                )
-            ))
-        return rows
-
-
-class Home(flow.SessionObject):
-
-    projects = flow.Child(ProjectsMap).ui(auto_fit=False, columns_width=(50, 20))
-
-class HomeRoot(flow.Root):
-
-    def set_flow_actor(self, flow_actor):
-        self.flow_actor = flow_actor
-
-    Home = flow.Child(Home)
-
-
-# -------------------------------- ACTOR
-
-class ProjectRegistryValueStore(RedisValueStore):
-
-    def __init__(self, redis_db, cluster_name):
-        super(RedisValueStore, self).__init__()
-        self._db = redis_db
-        self._cluster_name = cluster_name
-        self._namespace = ':'.join((
-            self._cluster_name, 'FlowConfig'
-        ))
-
-
-def import_object(
-    object_qualified_name, reload_modules=True, clear_linecache=True
-):
-    # print('#------#')
-    # print('#------# IMPORT OJECT', object_qualified_name)
-    # print('#------#')
-    if reload_modules:
-        module_name = object_qualified_name.split('.', 1)[0]
-        if 'KABARET' in module_name.upper():
-            logging.getLogger('kabaret.flow').info('\n'.join((
-                '[WARNING] CANNOT IMPORT PROJECT TYPE FROM KABARET'
-                ' WITH reload_modules OPTION!'
-            )))
-        else:
-            # print('#-----# reload modules', reload_modules, '->', module_name)
-            for k in sorted(sys.modules.keys()):
-                if k.startswith(module_name):
-                    # print('[-]', k)
-                    del sys.modules[k]
-                else:
-                    # print('[ ]', k)
-                    pass
-
-    if clear_linecache:
-        # this is needed because of a bug in inspect which does not do
-        # linecache.checkcache() in getsource()
-        # fixed in py3k (I think)
-        # It could be skipped for release... I guess. but needed for now
-        # to have the flow run the reloaded code in client actions.
-        import linecache
-        linecache.clearcache()
-
-    return _tornado_import_object(object_qualified_name)
-
-
-def _tornado_import_object(name):
-    '''code from tornado.util.import_object'''
-    # py2 avoid unicodes:
-    name = str(name)
-
-    if name.count('.') == 0:
-        return __import__(name, None, None)
-
-    parts = name.split('.')
-    obj = __import__('.'.join(parts[:-1]), None, None, [parts[-1]], 0)
-    try:
-        return getattr(obj, parts[-1])
-    except AttributeError:
-        raise ImportError("No module named %s" % parts[-1])
-
-
 class Flow(Actor):
+    '''
+    Create a Flow Actor.
 
-    def __init__(self, session):
+    The optional CustomHomeRootType let you specify the flow to use as
+    the "Home" page. If given, it must be a subclass of
+    .generic_home_flow.AbstractHomeRoot with a defined "home" relation.
+    '''
+
+    def __init__(self, session, CustomHomeRootType=None):
         super(Flow, self).__init__(session)
+        self._HomeRootType = CustomHomeRootType or HomeRoot
         self._home_root = None  # This is the root for the "Home" flow.
 
         self.touch_unsubscribe = None
@@ -1473,7 +1091,7 @@ class Flow(Actor):
             return self._home_root
 
         value_store = self.create_home_value_store()
-        self._home_root = HomeRoot(value_store)
+        self._home_root = self._HomeRootType(value_store)
         self._home_root.add_object_touched_handler(self._on_object_touched)
         self._home_root.set_flow_actor(self)
 
@@ -1587,3 +1205,5 @@ class Flow(Actor):
         project_name = oid.split('/', 2)[1]
         root = self.get_project_root(project_name)
         return root.get_object(oid)
+
+
