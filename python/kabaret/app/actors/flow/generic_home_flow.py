@@ -9,6 +9,9 @@ import six
 
 from kabaret import flow
 
+from .utils import import_object
+
+
 
 class ProjectNameChoiceValue(flow.values.ChoiceValue):
 
