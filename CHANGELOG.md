@@ -1,6 +1,11 @@
 
 # Changelog
 
+## [2.0.0b10] - 2018-10-02
+
+### Fixed
+- Flow actor related bugs
+
 ## [2.0.0b8] - 2018-09-30
 
 ### Changed
