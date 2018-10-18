@@ -1,6 +1,16 @@
 
 # Changelog
 
+## [2.0.0b11] - 2018-10-18
+
+### Fixed
+
+issue #14: Unable to watch a Connection related Ref
+issue #15: Map.add may sometimes mess up the ValueStore
+issue #9: Map.add(name) doesn't raise if the name is already used
+Label editor not showing error
+Fail to log exception raised in session.tick() dispatch
+
 ## [2.0.0b10] - 2018-10-02
 
 ### Fixed
