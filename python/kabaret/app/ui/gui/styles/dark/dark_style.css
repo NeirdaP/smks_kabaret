@@ -10,6 +10,7 @@ QWidget:focus
 {
     border: 2px solid palette(highlight);
 }
+QWidget[error="true"]{ background-color: #880000; }
 
 /*
 ##############################

@@ -308,9 +308,20 @@ class Connection(Child):
 
         # default for Connection is editable:
         self._ui['editable'] = True
+        self._watched = False
 
     def _create_object(self, parent):
-        return self.related_type(parent, self.name)
+        value = self.related_type(parent, self.name)
+        value.set_watched(self._watched)
+        return value
+
+    def watched(self, b=True):
+        '''
+        Configures the related value to be watched or not (default is False).
+        Watched value call their parent's child_value_changed() when changed.
+        '''
+        self._watched = b
+        return self
 
 #---OLD
     def __set__(self, o, v):

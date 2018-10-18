@@ -1,4 +1,4 @@
-
+from __future__ import print_function
 
 from .interface import Editor_Interface
 
@@ -54,3 +54,9 @@ class LabelEditor(QtWidgets.QLabel, Editor_Interface):
 
     def _show_clean(self):
         pass
+
+    def _show_error(self, error_message):
+        print(error_message)
+        self.setProperty('error', True)
+        self.style().polish(self)
+        self.setToolTip('!!! ERROR !!! {}'.format(error_message))
