@@ -242,8 +242,9 @@ class OrderedStringSetValue(Value):
         return self._mng.oss_get_range(first, last)
 
     def has(self, member):
-        self._mng.oss_has(member)
+        has = self._mng.oss_has(member)
         self.notify()
+        return has
 
     def add(self, member, score):
         self._mng.oss_add(member, score)

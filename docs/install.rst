@@ -35,7 +35,7 @@ The local installation is the most straightforward and can be used to discover K
 ::
 	python -m pip install -U kabaret
 
-You can now follow the  `discovery <./tutorials/discovery.html>`_ tutorial.
+You can now follow the  `first <./tutorials/demo_show_case.html>`_ tutorial.
 
 Shared
 ------

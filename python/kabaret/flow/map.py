@@ -292,9 +292,9 @@ class Map(DynamicMap):
                 )
             )
 
-        self._mapped_names.add(name, 0)
         object_qualified_type_name = self._mng.get_qualified_type_name(
             object_type)
+        self._mapped_names.add(name, 0)
         self._mapped_types.set_key(name, object_qualified_type_name)
 
         return self.get_mapped(name)

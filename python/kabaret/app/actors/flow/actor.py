@@ -5,6 +5,7 @@ import six
 import sys
 import traceback
 import logging
+from collections import defaultdict
 import json
 
 from .utils import import_object

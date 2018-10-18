@@ -137,8 +137,7 @@ class KabaretSession(object):
                     "------------------ TRACE END ------------------"
                 ))
                 self.log_error(
-                    self._session_name,
-                    'Error while ticking:',
+                    'Error while ticking: %s',
                     message
                 )
 
