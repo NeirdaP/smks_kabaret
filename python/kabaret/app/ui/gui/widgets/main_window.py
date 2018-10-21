@@ -237,7 +237,13 @@ class MainWindowManager(object):
             self.main_window.restoreState(self._maximised_to_restore)
             self._maximised_to_restore = None
 
-    def find_view(self, view_type_name, create=False, area=None):
+    def find_view(self, view_type_name, create=False, area=None, *args, **kwargs):
+        '''
+        Returns a view with the specified type.
+        If create is True and no existsing view in found, create one in the given area
+        using *args and **kwargs.
+        If create is False, None is returned.
+        '''
         try:
             Type = self._view_types[view_type_name]
         except KeyError:
@@ -252,7 +258,7 @@ class MainWindowManager(object):
                 return view
 
         if create:
-            return self.add_view(view_type_name)
+            return self.add_view(view_type_name, area, *args, **kwargs)
         else:
             return None
 
