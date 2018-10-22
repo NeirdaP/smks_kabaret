@@ -282,7 +282,7 @@ class FlowView(View):
         self.script_line.setVisible(not self.script_line.isVisible())
 
     def reload_projects(self):
-        self.session.cmds.Flow.flush_projects()
+        self.session.cmds.Flow.reload_project(self.page.current_oid())
         self.page.refresh()
 
     def _activate_dev_tools(self):

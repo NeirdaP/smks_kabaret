@@ -2,7 +2,7 @@
 
 
 import sys
-
+import logging
 
 def _tornado_import_object(name):
     '''code from tornado.util.import_object'''
