@@ -917,6 +917,20 @@ class Flush_Projects(Cmd):
     def _execute(self):
         self.actor().flush_projects()
 
+@FlowCmds.cmd
+class Reload_Project(Cmd):
+    '''
+    Reload the project holding the given oid.
+    (This will also flush all loaded projects)
+    '''
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        project_name = o.root().project().name()
+        self.actor().reload_project(project_name)
+
 
 @FlowCmds.cmd
 class Exec_Script(Cmd):
@@ -1162,14 +1176,18 @@ class Flow(Actor):
     def flush_projects(self):
         self.project_roots.clear()
 
-    def get_project_root(self, project_name):
+    def reload_project(self, project_name):
+        self.flush_projects()
+        project_root = self.get_project_root(project_name, reload_first=True)
+        
+    def get_project_root(self, project_name, reload_first=False):
         try:
             return self.project_roots[project_name]
         except Exception:
             pass
         project_type_name = self.get_project_qualified_type_name(project_name)
         try:
-            ProjectType = import_object(project_type_name)
+            ProjectType = import_object(project_type_name, reload_modules=reload_first, clear_linecache=reload_first)
         except Exception as err:
             message = 'Could not create project %r: ' \
                 'unable to load the project class %r: %s' % (
