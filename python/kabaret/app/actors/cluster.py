@@ -181,12 +181,39 @@ class Cluster(Actor):
         '''
         # nb: we copy self._pubsubs so that handlers can unsubscribe
         # their channel (and thus modify self._pubsubs)
-        for pubsub in list(self._pubsubs):
-            unhandled_message = pubsub.get_message(
-                timeout=0   # dont wait for messages
-            )
-            if unhandled_message is not None:
-                self.on_unhandled_message(unhandled_message)
+
+        if 0:
+            # This was nice but it fetches only one message per pubsub.
+            # If there's many messages, it will take many call to consume
+            # every message :/
+            for pubsub in list(self._pubsubs):
+                unhandled_message = pubsub.get_message(
+                    timeout=0   # dont wait for messages
+                )
+                if unhandled_message is not None:
+                    self.on_unhandled_message(unhandled_message)
+
+        else:
+            # This is better since we consume messages until there's no
+            # more.
+            # Maybe we should make the maximum configurable ?
+            #
+            # NB: this code is derived from redis.client.PubSub.get_message()
+            # It might be needed to update it if redis.client changes a lot
+            # in further versions.
+            for pubsub in list(self._pubsubs):
+                max_iterations = 20
+                curr = 0
+                while curr < max_iterations:
+                    response = pubsub.parse_response(block=False, timeout=0)
+                    if response:
+                        unhandled_message = pubsub.handle_message(
+                            response, ignore_subscribe_messages=True
+                        )
+                        if unhandled_message:
+                            self.on_unhandled_message(unhandled_message)
+                    else:
+                        curr = max_iterations
 
     def channels_subscribe(self, **channels_callbacks):
         '''

@@ -466,7 +466,7 @@ class _Relation(object):
             'editable': False,
             'label': None,
             'group': self.__class__.get_default_group(),
-            'hiddent': False,
+            'hidden': False,
             'tooltip': None,
         }
 
