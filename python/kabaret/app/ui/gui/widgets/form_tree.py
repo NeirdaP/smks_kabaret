@@ -2,17 +2,96 @@ from qtpy import QtWidgets, QtCore, QtGui
 import kabaret.app.resources
 import kabaret.app.ui.gui.styles
 
-def level(item):
-    depth = 0
-    item = item.parent()
-    while item is not None:
-        depth = depth + 1
-        item = item.parent()
-    return depth
 
-class FormField(QtWidgets.QTreeWidgetItem):
+class FormItem(QtWidgets.QTreeWidgetItem):
+    '''
+    Base class for all Form items (FormFields and internal stuff)
+
+    Sublcass must implement the build() method to build the item widgets.
+    '''
+
     _LAST_EXPANDED_STATES = {}
     _DEFAULT_EXPANDED_STATE = False
+
+    def build(self):
+        raise NotImplementedError()
+
+    def level(self):
+        p = self.parent()
+        if p is None:
+            return 0
+        return p+1
+
+    def _pref_id(self):
+        """ Returns an id used to manage preferences """
+        fid = ''
+        p = self.parent()
+        if p is not None:
+            fid = p._pref_id() + '.'
+        fid += self.text(0)
+        return fid
+
+    def auto_expand(self):
+        try:
+            expanded = self.__class__._LAST_EXPANDED_STATES[self._pref_id()]
+        except KeyError:
+            expanded = self.__class__._DEFAULT_EXPANDED_STATE
+
+        if expanded:
+            self.ensure_children_built()
+        self.setExpanded(expanded)
+
+    #FIXME: this triplet setExpanded/expanded/collapsed should be reduced to setExpanded only.
+    def setExpanded(self, b):
+        super(FormItem, self).setExpanded(b)
+        self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = b
+
+    def expanded(self):
+        self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = True
+
+    def collapsed(self):
+        self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = False
+
+    def clicked(self, col):
+        pass
+
+    def activated(self, col):
+        pass
+
+    def apply_edit(self):
+        pass
+
+    def apply_all_edits(self):
+        for i in range(self.childCount()):
+            child = self.child(i)
+            child.apply_all_edits()
+        self.apply_edit()
+
+class _PreloadItem(FormItem):
+    '''
+    The _PreloadItem is used by FormField to show a [+] (has children indicator) before
+    having actually build the children.
+    '''
+
+    def __init__(self, parent):
+        super(_PreloadItem, self).__init__(parent, ['_PRELOAD_ITEM_'])
+
+    def build(self):
+        '''Nothing to build here...'''
+        pass
+
+class FormField(FormItem):
+    '''
+    Base Class for all Form fields.
+    FormField is responsible of managing its children:
+        delete_all_children()
+        build_children()
+        ensure_children_built()
+
+    The build_children() method must be implemented by subclasses.
+
+
+    '''
 
     def __init__(self, parent):
         super(FormField, self).__init__(parent)
@@ -35,43 +114,14 @@ class FormField(QtWidgets.QTreeWidgetItem):
         self.build()
         self.auto_expand()
 
-    def _pref_id(self):
-        """ Returns an id used to manage preferences """
-        fid = ''
-        p = self.parent()
-        if p is not None:
-            fid = p._pref_id() + '.'
-        fid += self.text(0)
-        return fid
-
-    def auto_expand(self):
-        try:
-            expanded = self.__class__._LAST_EXPANDED_STATES[self._pref_id()]
-        except KeyError:
-            expanded = self.__class__._DEFAULT_EXPANDED_STATE
-
-        if expanded:
-            self.ensure_children_built()
-        self.setExpanded(expanded)
-
     def setExpanded(self, b):
         if b:
             self._clear_preload_child()
         super(FormField, self).setExpanded(b)
-        self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = b
-
-    def clicked(self, col):
-        pass
-
-    def activated(self, col):
-        pass
 
     def expanded(self):
         self.ensure_children_built()
-        self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = True
-
-    def collapsed(self):
-        self.__class__._LAST_EXPANDED_STATES[self._pref_id()] = False
+        super(FormField, self).expanded()
 
     def update_height(self, w):
         size = w.size().boundedTo(QtCore.QSize(32, 32))
@@ -79,25 +129,11 @@ class FormField(QtWidgets.QTreeWidgetItem):
         self.treeWidget().scheduleDelayedItemsLayout()
         # self.treeWidget().doItemsLayout()
 
-    def apply_all_edits(self):
-        for i in range(self.childCount()):
-            child = self.child(i)
-            child.apply_all_edits()
-        self.apply_edit()
-
-    def apply_edit(self):
-        pass
-
-    def build(self):
-        raise NotImplementedError()
-
     def show_may_have_children(self):
         if self._children_built:
             return
         if self._preload_child is None:
-            self._preload_child = QtWidgets.QTreeWidgetItem(
-                self, ['_PRELOAD_CHILD_']
-            )
+            self._preload_child = _PreloadItem(self)
 
     def _clear_preload_child(self):
         if self._preload_child is not None:
@@ -161,10 +197,6 @@ class FormField(QtWidgets.QTreeWidgetItem):
         if col == 0:
             tree.setFirstItemColumnSpanned(self, True)
         self.setTextAlignment(col, alignment)
-
-    def level(self):
-        return level(self)
-
 
 class FormTree(QtWidgets.QTreeWidget):
 
@@ -250,7 +282,7 @@ class FormTree(QtWidgets.QTreeWidget):
         item = self.itemFromIndex(index)
 
         margin_rect = QtCore.QRect(option.rect)
-        margin_rect.setX((level(item) - 1.5) * self.indentation())
+        margin_rect.setX((item.level() - 1.5) * self.indentation())
         margin_rect.setWidth(self.indentation())
         item_rect = QtCore.QRect(option.rect)
         item_rect.setX(margin_rect.right())
@@ -260,7 +292,7 @@ class FormTree(QtWidgets.QTreeWidget):
             painter.fillRect(item_rect, item.background(0))
             while parent:
                 painter.fillRect(margin_rect, parent.background(0))
-                margin_rect.moveLeft((level(parent) - 1.5) * self.indentation())
+                margin_rect.moveLeft((parent.level() - 1.5) * self.indentation())
                 parent = parent.parent()
 
         super(FormTree, self).drawRow(*args, **kwargs)
