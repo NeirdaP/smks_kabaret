@@ -1,6 +1,12 @@
 
 # Changelog
 
+## [2.0.0b13] - 2018-11-16
+
+### Fixed
+
+issue #22: Error in action dialog with sub-fields
+
 ## [2.0.0b13] - 2018-11-15
 
 ### Fixed
