@@ -1,6 +1,22 @@
 
 # Changelog
 
+## [2.0.0b13] - 2018-11-16
+
+### Fixed
+
+issue #22: Error in action dialog with sub-fields
+
+## [2.0.0b13] - 2018-11-15
+
+### Fixed
+
+issue #21: Potential event buffer over-growth in Cluster Actor
+
+### Added
+
+new icons.gui resource: kabaret_logo_vector.svg
+
 ## [2.0.0b12] - 2018-10-22
 
 ### Fixed

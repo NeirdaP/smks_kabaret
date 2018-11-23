@@ -9,7 +9,7 @@ from kabaret.flow import (
 )
 
 from .icon_browser import IconBrowserGroup
-from .showcase import ValuesGroup, MapsGroup, EditorsGroup, RelationsGroup
+from .showcase import ValuesGroup, MapsGroup, EditorsGroup, RelationsGroup, ActionsGroup
 
 
 class UnittestProject(Object):
@@ -18,5 +18,6 @@ class UnittestProject(Object):
     maps = Child(MapsGroup)
     relations = Child(RelationsGroup)
     editors = Child(EditorsGroup)
+    actions = Child(ActionsGroup)
 
     icons = Child(IconBrowserGroup)
