@@ -1,5 +1,10 @@
-
 # Changelog
+
+## [2.0.0b14] - 2018-12-11
+
+### Fixed
+
+Removed Action buttons in FlowPage.
 
 ## [2.0.0b13] - 2018-11-16
 
