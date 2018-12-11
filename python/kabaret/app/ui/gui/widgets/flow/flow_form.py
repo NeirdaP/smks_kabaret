@@ -933,7 +933,10 @@ class FlowForm(FormTree):
 
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
-            ActionButtonsField(parent_item, session, oid)
+            if self.page._master_page is not None:
+                # Show buttons only if inside a dialog
+                # (tmp workaround, buttons won't work w/o dialog)
+                ActionButtonsField(parent_item, session, oid)
 
         if session.cmds.Flow.is_map(oid):
             # MappedItemsFied(parent_item, session, oid, {})
