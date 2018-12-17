@@ -25,18 +25,18 @@ Main Features
 
 Status
 ------
-**Kabaret** has been used in productions for over two years by a couple of studios, with only minor changes done the second year.
-This as been the signal that it was ready to be shared with the world.
+**Kabaret** has been used in productions for over two years by a couple of studios, with only minor changes made in the second year.
+This has been the signal that it was ready to be shared with the world.
 
 We were wrong :p
 
-Being bug-free and optimally tweaked did not shadow the fact that the original specs were containing features
+Being bug-free and optimally tweaked did not shade the fact that the original specs were containing features
 that had never been used during those two years.
 So we decided to refactor in order to drop the non-vital parts that were adding unnecessary complexity (namely: the station/client architecture, the filesystem database, some Flow features, most Actors...).
 
-This refactoring is done, but we lost compatibility with previous projects and unittests. 
+This refactoring is done, but we lost compatibility with previous projects and unit tests. 
 One could say we also lost the confidence gained with the two years in productions.
-Until unittest are back, there is no arguing against this.
+Until unit test are back, there is no arguing against this.
 
 **tl;dr:** Have fun with kabaret, but do not use it in production *yet*.
 

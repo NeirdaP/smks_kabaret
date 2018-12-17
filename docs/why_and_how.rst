@@ -12,7 +12,7 @@ Notable and recent examples include `CGWire <https://www.cg-wire.com/>`_, `Kurti
 Almost all of them fall in two categories: Meta-Data management or Dataflow Modeling.
 
 The **Meta-Data** Management tools are often *Production Team* oriented and subtitled as "*Better than google docs™*".
-They manage a more or less flexible "entity" system and their dependencies: assets info, shot list, statuses, frame ranges, etc...
+They manage a more or less flexible "entity" system and their dependencies: assets info, shot list, statuses, frame ranges, etc.
 
 As vital as this is to complete a CG project successfully, it does not give any help in the practical matter: the technical side of an artistic cooperative work.
 
@@ -55,18 +55,18 @@ We also wanted to provide:
 
 	* **Rapid Prototyping, Fast Development, Live Update, Schema-less**
 	This is the only path to happy end-users.
-	Having 100 Artists working on the project since six months should not mean that the workflow
-	can't evolve, and it should not require downtimes or migrations to do so.
+	Having 100 Artists working on the project for six months should not mean that the workflow
+	can't evolve, and it should not require downtime or migrations to do so.
 	
 	* **The end of GUI development**
-	It can costs more than the implementation of the actual pipeline features.
+	It can cost more than the implementation of the actual pipeline features.
 	We need automatic default GUI, with configurable behavior.
 	Of course you can extend or even replace the default,
 	but you'll get a pretty good GUI out of the box.
 
 	* **Problem isolation, Reusability of solutions**
 	Two projects are not the same, but they surely share a lot:
-	Naming conventions, version control, long running tasks dispatching, etc...
+	Naming conventions, version control, long-running tasks dispatching, etc.
 	Once something is dealt with, it is available for every other project.
 	Once a solution is in use, updating it updates all projects.
 
@@ -81,7 +81,7 @@ Doesn't it whet your appetite ? :D
 What Kabaret is not ?
 =====================
 
-Kabaret is not a Pipeline software, nor a exhaustive Pipeline solution.
+Kabaret is not a Pipeline software, nor an exhaustive Pipeline solution.
 It is a Framework and it delivers only generic features that may or may not be used by someone to build his very own solution.
 
 That being said, there are a number of generic features that are not available in Kabaret.
@@ -93,7 +93,7 @@ Here are some examples of what we will provide as 'extensions' packages:
 	
 	* A Script view, with python syntax highlighting and code completion.
 	* A collection of Flow Objects to handle planning information along with a Gantt view to visualize and edit them.
-	* Others collections of Flow Objects like BPM Workflow, Shotgun sync, mail automation, etc...
+	* Other collections of Flow Objects like BPM Workflow, Shotgun sync, mail automation, etc.
 	* An Actor to manage subprocess spawned by the flow.
 	* An Actor to manage users, teams and their preferences.
 	* Some Actors as alternative key-value stores.

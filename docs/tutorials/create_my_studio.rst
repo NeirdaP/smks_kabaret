@@ -17,7 +17,7 @@ For this tutorial we assume you have installed kabaret in either options describ
 Preparation
 -----------
 
-Choose a folder where you want to put your code. This location will be refered to as *<BASEDIR>*.
+Choose a folder where you want to put your code. This location will be referred to as *<BASEDIR>*.
 
 We will need to import python code from there, so you should have it in your PYTHONPATH (or use any other trick you flavor...).
 
@@ -25,7 +25,7 @@ Let's do it !
 -------------
 
 We are going to create a python package containing all the code using kabaret.
-There is a convention to name such package as *<xxx>_studio* since they tend to contain all the propriatary code you need to run a studio. So let's name ours *'my_studio'*.
+There is a convention to name such package as *<xxx>_studio* since they tend to contain all the proprietary code you need to run a studio. So let's name ours *'my_studio'*.
 
 Create the *<BASEDIR>/my_studio* folder and add a *__init__.py* file inside it.
 
@@ -33,9 +33,9 @@ Now we are going to create a module that builds and shows our GUI. Let's have it
 
 Create the *<BASEDIR>/my_studio/gui.py* file, and open it in your favorite text editor.
 
-Kabaret applications are managed as *'sessions'*. All sessions in the local network comunicate with each others so that you can build a truly collaborative application for your users. But you may need to handle more than one studio in a single network so in order to restrict those communications, sessions are organized in *clusters*.
+Kabaret applications are managed as *'sessions'*. All sessions in the local network communicate with each other so that you can build a truly collaborative application for your users. But you may need to handle more than one studio in a single network so in order to restrict those communications, sessions are organized in *clusters*.
 
-Another purpose of the session is to provide an API to kabaret features and kabaret extensions features. This API is composed by collections of *commands*. A session contains a configurable liste of *Actors*, and each actor defines a single collection of commands.
+Another purpose of the session is to provide an API to kabaret features and kabaret extensions features. This API is composed by collections of *commands*. A session contains a configurable list of *Actors*, and each actor defines a single collection of commands.
 
 There are a couple of session types available in the framework. One is a *Standalone GUI Session*, and we are going to use it.
 
@@ -51,7 +51,7 @@ In the *gui.py* file, import the kabaret.app.ui.gui module and subclass the *Kab
 
         pass
 
-Now let's have our *gui* module act as a main by adding the classic *__name__* test and create our session. Add those line at the end of *gui.py*:
+Now let's have our *gui* module act as a main by adding the classic *__name__* test and create our session. Add those lines at the end of *gui.py*:
 
 
 .. code-block:: python
@@ -68,7 +68,7 @@ Now let's have our *gui* module act as a main by adding the classic *__name__* t
         session.start()
         session.close()
 
-Here we create our session, giving it a name which will help identifying it in the cluster and in logs. We use the *'connect'* command of the *'Cluster'* Actor to configure the communication with other sessions. We start the session and close it after the last window of the GUI get destroyed.
+Here we create our session, giving it a name which will help identify it in the cluster and in logs. We use the *'connect'* command of the *'Cluster'* Actor to configure the communication with other sessions. We start the session and close it after the last window of the GUI get destroyed.
 
 You can now launch you very own application using python's *-m* flag:
 
@@ -92,7 +92,7 @@ You should see the classic default Kabaret window, with a project explorer view:
 
    Your very own GUI \\o/
 
-And in the shell you sould be able to see: 
+And in the shell you should be able to see: 
 
 .. code-block:: shell
 
@@ -104,12 +104,12 @@ And in the shell you sould be able to see:
     kabaret - INFO: Subcribing to flow_touched messages.
     kabaret - INFO: [Broadcast Message] u'Cluster joined by Dee:MyStudio-8872@Dee-PC'
 
-This may not seems like much but less than 10 python lines you have built an highly configurable and extensible application that can communicate with everyone in the local network. If you click on the **'*'** button on the top right corner of the default view, you will see that this application has a classic multi-view interface where you can drag'n'drop views to move and/or stack them.
+This may not seem like much but less than 10 python lines you have built a highly configurable and extensible application that can communicate with everyone in the local network. If you click on the **'*'** button on the top right corner of the default view, you will see that this application has a classic multi-view interface where you can drag'n'drop views to move and/or stack them.
 
 Optional fun
 ------------
 
-Before adding actual usefull things into this GUI, let's see how we can customize it, just for fun :)
+Before adding actual useful things into this GUI, let's see how we can customize it, just for fun :)
 
 In *gui.py*, add those lines just before the *__name__* test:
 
@@ -131,7 +131,7 @@ In *gui.py*, add those lines just before the *__name__* test:
 
 We've created and applied a custom style to the gui. This style does nothing in its *apply()* method so if you launch your GUI you will now have something looking like the default for your current Operating System theme.
 
-Now let's do something more interesting by subclassing the default style and re-branding it to a blu-ish identity. Add those lines just before the *__name__* test:
+Now let's do something more interesting by subclassing the default style and rebranding it to a bluish identity. Add those lines just before the *__name__* test:
 
 .. code-block:: python
     :linenos:
@@ -155,15 +155,15 @@ Now let's do something more interesting by subclassing the default style and re-
     MyStyle()
 
 
-We've created a new style based on the default one and we have overidden a few color settings to have a nice (?!) blue ambience.
+We've created a new style based on the default one and we have overridden a few color settings to have a nice (?!) blue ambience.
 
-There's way more you can do with the framework like using stylesheets, replacing or adding icons, etc... But the default theme and icons have been carfully crafted and selected for a nice CG Artist experience.
+There's way more you can do with the framework like using stylesheets, replacing or adding icons, etc. But the default theme and icons have been carefully crafted and selected for a nice CG Artist experience.
 
 
 Conclusion
 ----------
 
-The philosophy of Kabaret is to provide high level features but also to reduce the boilerplate to the strict minimun without closing the door to customization and personalization. 
+The philosophy of Kabaret is to provide high-level features but also to reduce the boilerplate to the strict minimum without closing the door to customization and personalization. 
 
 Now that you have the environment set up (1 folder and 2 files !) you can build a collaborative application with a classic multi-view GUI.
 
