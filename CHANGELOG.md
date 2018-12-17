@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.0b15] - TBD
+
+### Fixed
+
+issue #2: support for file drop in PythonValueEditor
+
 ## [2.0.0b15] - 2018-12-11
 
 ### Fixed
