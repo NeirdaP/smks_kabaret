@@ -18,7 +18,8 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         multi_choices   (deprecated)
 
     Options:
-        sorted:     bool (False) - sorts the choices
+        sorted:         bool (False) - sorts the choices
+        default_width : int  (None)  - Force default width
 
     Deprecated options from previous kabaret versions:
         allow_add:  You must use child actions to provide this fonctionality
@@ -39,10 +40,13 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         Editor_Interface.__init__(self, parent)
         self.viewport().installEventFilter(IgnoreMouseButton(self))
         self.installEventFilter(IgnoreMouseButton(self))
-        self.apply_options(options)
 
         self._editable = True
         self._sorted = False
+        self._default_width = None
+
+        self.apply_options(options)
+
         self._current_value = []
 
     def needs_choices(self):
@@ -69,6 +73,8 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         '''
         if 'allow_add' in options:
             raise ValueError("Obsolete option 'allow_add'")
+
+        self._default_width = options.get('default_width')
         self._sorted = options.get('sorted', False)
 
     def update(self):
@@ -139,13 +145,21 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         self._on_updated()
 
     def minimumSizeHint(self, *args, **kwargs):
+        if self._default_width is not None:
+            return QtCore.QSize(self.width(), self._default_width)
+        
         if self.model().rowCount() == 0:
             return QtCore.QSize(self.width(), 0)
+
         return QtCore.QSize(self.width(), (self.model().rowCount() + 0.3) * self.sizeHintForRow(0))
 
     def sizeHint(self, *args, **kwargs):
+        if self._default_width is not None:
+            return QtCore.QSize(self.width(), self._default_width)
+
         if self.model().rowCount() == 0:
             return QtCore.QSize(self.width(), 0)
+
         return QtCore.QSize(self.width(), (self.model().rowCount() + 0.4) * self.sizeHintForRow(0))
 
     def _on_item_activate(self, item):
