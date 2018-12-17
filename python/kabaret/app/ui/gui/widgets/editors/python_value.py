@@ -102,3 +102,26 @@ class PythonValueEditor(QtWidgets.QLineEdit, Editor_Interface):
         self.setProperty('error', True)
         self.style().polish(self)
         self.setToolTip('!!!\nERROR: %s' % (error_message,))
+
+    def dragEnterEvent(self, event):
+        data = event.mimeData()
+        urls = data.urls()
+        if len(urls) == 1 and urls[0].scheme() == 'file':
+            event.acceptProposedAction()
+
+    def dragMoveEvent(self, event):
+        data = event.mimeData()
+        urls = data.urls()
+        if len(urls) == 1 and urls[0].scheme() == 'file':
+            event.acceptProposedAction()
+            cursor_pos = self.cursorPositionAt(event.pos())
+            self.setCursorPosition(cursor_pos)
+
+    def dropEvent(self, event):
+        data = event.mimeData()
+        urls = data.urls()
+        if len(urls) == 1 and urls[0].scheme() == 'file':
+            filepath = str(urls[0].toLocalFile())#[1:]
+            self.insert(filepath)
+            self._on_edited()
+
