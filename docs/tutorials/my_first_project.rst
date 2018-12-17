@@ -5,28 +5,28 @@ My First Project
 Goal
 ----
 
-The Kabaret framework covers many aspects of a TD needs. The most valuable one is probably to build a pipeline and/or workflow for the Artists. 
+The Kabaret framework covers many aspects of a TD needs. The most valuable one is probably to build a pipeline and/or workflow for the artists. 
 
-Without getting too much in depth into this topic, we are going to give you an hit of what if *feels like* to build something with kaberet.flow, the package responsible to make this task a pleasure.
+Without getting too much in depth into this topic, we are going to give you a hit of what if *feels like* to build something with kaberet.flow, the package responsible for making this task a pleasure.
 
 
 Prerequisites
 -------------
 
-For this tutorial we assume that you have sucessfully walked thru the `previous one <./create_my_studio.html>`_ and that you can run a Kabaret standalone session.
+For this tutorial we assume that you have successfully walked through the `previous one <./create_my_studio.html>`_ and that you can run a Kabaret standalone session.
 
 Preparation
 -----------
 
 Get comfy, we need to talk before the fun.
 
-Kabaret's solution to develop pipelines and workflows is named *Flow* and is available in the *kabaret.flow* package. The reasons why *kabaret.flow* is outstanding are beyong the scope of this tutorial, but you should know that one of them is that it's really simple to understand and to use.
+Kabaret's solution to develop pipelines and workflows is named *Flow* and is available in the *kabaret.flow* package. The reasons why *kabaret.flow* is outstanding are beyond the scope of this tutorial, but you should know that one of them is that it's really simple to understand and to use.
 
-The idea is to define a schema of your project using objects and relations between them. That's the whole concept. Nothing more. Anything done with the flow is just some objects related to each others.
+The idea is to define a schema of your project using objects and relations between them. That's the whole concept. Nothing more. Anything done with the flow is just some objects related to each other.
 
 *kabaret.flow* provides a list of different relations and a few specialized object types. You will extend those objects and use the existing relations to create the schema of your project. This is often related to as project "modeling".
 
-Here are the kind of objects at your disposal:
+Here are the kinds of objects at your disposal:
     * **Objects** are the base for everything.
     * **Values** are Objects that hold data.
     * **Maps** are Objects containing a dynamic list of Objects.
@@ -51,12 +51,12 @@ We will write all this tutorial code in this file. The complete code can be seen
 Let's play !
 ------------
 
-Now grab you favorite mechanical keyboard, we're diving in !
+Now grab your favorite mechanical keyboard, we're diving in !
 
 Foreplay
 ^^^^^^^^
 
-A project is defined with a *root Object* that *contains* all other Objects. Our project will consist of a list of Shots and a few settings values. Let's add a basic structure for that:
+A project is defined by a *root Object* that *contains* all other Objects. Our project will consist of a list of Shots and a few settings values. Let's add a basic structure for that:
 
 .. code-block:: python
     :linenos:
@@ -77,7 +77,7 @@ A project is defined with a *root Object* that *contains* all other Objects. Our
         shots = flow.Child(Shots)
         settings = flow.Child(ProjectSettings)
 
-Flow code is easily read from bottom to top. Let's walk thru this code in this order.
+Flow code is easily read from bottom to top. Let's walk through this code in this order.
 
 The *Project* class is our project definition. It's a *flow.Object* extended with two *Child* relations: the *shots* and the *settings*. The *Child* relation means that *Project* "contains" *shots* and *settings*. 
 
@@ -106,7 +106,7 @@ Ok so if you're not impressed by the GUI built with 8 lines of code, let's see t
 
 Now in the *"Option"* menu at the top-left of your flow view, select *"Activate DEV Tools"*. A new *"[DEV]"* menu should appear. In this menu select *"Reload Project Definitions"*. And voilà !
 
-The order you define your object relations is reflected on the GUI. And you don't need to restart your application to see your changes. We're going to use that a lot !
+The order you define your object relations is reflected in the GUI. And you don't need to restart your application to see your changes. We're going to use that a lot !
 
 Now let's keep it nice and swap back those two relations please...
 
@@ -130,7 +130,7 @@ All our shots will contain some files, so we're going to need a place to store t
 Now click *[DEV] -> Reload* and open the *Settings* field.
 
 All fields show the default value defined by our code. If you edit the *Store* field you will see a blue background until press enter and the new value is stored.
-If you edit the frame rate an try to input something else than an integer, a red background appears in the field: your value was rejected. All those fields accept python expressions so you can enter *3*10* in the *Frame Rate* field and the result will be stored.
+If you edit the frame rate and try to input something else than an integer, a red background appears in the field: your value was rejected. All those fields accept python expressions so you can enter *3*10* in the *Frame Rate* field and the result will be stored.
 
 Now run another instance of your application and browse to *MyFirstProject/settings*. Change a value and see how the first application reflects the change without any intervention. This works for every instance of your application in the local network.
 
@@ -141,18 +141,18 @@ And now let's click the home button and create a project *"MySecondProject"* wit
 
    Hmm... Should you be impressed ?
 
-Now is the time to realise something crucial about Kabaret's Flow: The thing your are modeling is not the project itself but the *schema* of your projects.
+Now is the time to realise something crucial about Kabaret's Flow: The thing you are modeling is not the project itself but the *schema* of your projects.
 In fact, your projects are *instances* of your flow. It is a complete different approach than connecting nodes in Nuke or in Maya where you define a graph that is used as a dataflow. Here we are defining a graph that generates the graph that will (or *may*) be used as a dataflow. Each instance of your flow has its own set of values, but the structure is shared. If you comment the *framerate* relation in your *ProjectSettings* class and reload your Project Definitions (on both views), you will see that neither *MyFirstProject* not *MySecondProject* contains a *framerate* field anymore.
 Another nice feature is that if you un-comment this line and reload, both projects will have their previous value back. And maybe the nicest part is that you did all this without having to worry about how to store the values, and without enduring some migration process to alter the schema of your data. Welcome to the 21st Century ! ;)
 
-Defining the flow instead of the actual project is something borowed from the "Workflow" world. It has many advantages among which the fact that when you add something, for exemple a batch process between two tasks of a shot, everything is updated at once: all shots will contain this process without the need to update existing graphs or trigger some dark-magic synchronisation machinery.
+Defining the flow instead of the actual project is something borrowed from the "Workflow" world. It has many advantages among which the fact that when you add something, for exemple a batch process between two tasks of a shot, everything is updated at once: all shots will contain this process without the need to update existing graphs or trigger some dark-magic synchronisation machinery.
 
 Now let's forget about *MySecondProject* and focus on building something more interesting. 
 
 Using a Map
 ^^^^^^^^^^^
 
-We've seen how we are defining a structure instead of a concrete project. But all our projets won't have the exact same structure. In our case - a simple shot manager, the list of shots will need to be different from project to project. We can't just use something like:
+We've seen how we are defining a structure instead of a concrete project. But all our projects won't have the exact same structure. In our case - a simple shot manager, the list of shots will need to be different from project to project. We can't just use something like:
 
 .. code-block:: python
 
@@ -188,9 +188,9 @@ That's the reason for the *kabaret.flow.Map* to exist: It provides a per-instanc
             row['Ranges'] = '{}->{}'.format(item.first.get(), item.last.get())
 
 We added the *Shot* class definition. It's a simple object with two Params.
-We also implemented the *Shots'* *mapped_type* classmethod to return our *Shot* class. This tells the flow that all objects contained by the *Shots* map will be *Shot* objects (or subclasses of *Shot*).
+We also implemented the *Shots'* *mapped_type* classmethod to return our *Shot* class. This tells the flow that all objects contained in the *Shots* map will be *Shot* objects (or subclasses of *Shot*).
 
-We have also overriden the default implementation of the *columns()* and *_fill_row_cells()* methods. Both are used to configure the informations displayed in the views. The *Shots* map will now list the name and the ranges of each shots it contains.
+We have also overridden the default implementation of the *columns()* and *_fill_row_cells()* methods. Both are used to configure the information displayed in the views. The *Shots* map will now list the name and the ranges of each shot it contains.
 
 You can notice how *_fill_row_cells()* gets the value from the *Shot* item it receives. We know the *item* argument is a *Shot* because we configured the Map for that. The *Shot* class has a *first* and a *last* relation, so every *Shot* instance has a *first* and a *last* attribute containing the respective Value Object. Every Value in the flow has a *get()* method that returns the data it holds.
 
@@ -227,7 +227,7 @@ In order for this Action to be used by our flow, we need to add it as a relation
 
         ...
 
-If you reload your project definitions you will see a new menu button at the right of the *Shots* label. This menu contains the *"Add Shot"* entry. Clicking it will show a dialog with the "Create Shot" and "Cancel" buttons.
+If you reload your project definitions you will see a new menu button on the right of the *Shots* label. This menu contains the *"Add Shot"* entry. Clicking it will show a dialog with the "Create Shot" and "Cancel" buttons.
 
 Now let's implement the *run()* method to actually create a *Shot*. The *flow.Map* Object has an *add()* method accepting a string as the name of the item to add. We will need to call it with a user input value. This input will be handled by a Param in the *AddShotAction*. And, as the Action is a Child of the *Shots* Map, we will use a *Parent* relation to access the *Shots* from within the *AddShotAction*:
 
@@ -266,14 +266,14 @@ Now let's implement the *run()* method to actually create a *Shot*. The *flow.Ma
             # and should be reloaded:
             self._shots.touch()
 
-If you reload your project definitions you will now be able to create some shots and even configure them on the fly. A Shot can be browsed to by double-clicking on it. CTRL+DoubleClick will open it in a new view.
+If you reload your project definitions you will now be able to create some shots and even configure them on the fly. A Shot can be browsed by double-clicking on it. CTRL+DoubleClick will open it in a new view.
 
 Computed Value
 ^^^^^^^^^^^^^^
 
 We discussed earlier the fact that the *kabaret.flow* borrows ideas from the Workflow principles to overcome issues arising when using dataflow to represent a project pipeline. But there's still great power to harvest in dataflow, especially in lazy evaluation dataflow (a.k.a pull dataflow). At some point you will probably want to manage some Value holding the result of a computation using other Values. And this computation should occur when needed (when a dependent Value changes for exemple.)
 
-We will showcase such a need by adding a *length* Value in our *Shot* class. This Value is computed using the *first* and *last* Params, and is updated everytime one of them changes.
+We will showcase such a need by adding a *length* Value in our *Shot* class. This Value is computed using the *first* and *last* Params, and is updated every time one of them changes.
 
 This is done using the Computed Relation. This Relation defines a Child ComputedValue in the parent Object. The parent Object is responsible for the computation of this Value.
 
@@ -337,7 +337,7 @@ Another advantage of *kabaret.flow* is how it helps you divide your pipelines in
 
 A classical dataflow let you encapsulate logic into nodes and connect them together. This is a great way to isolate concerns into components, which is easier to develop, test and manage.
 
-With *kabaret.flow* you can go even further by defining Objects composed of other Objects. It's like having a dataflow inside each node of your dataflow. It gives you the ability to not only isolate concerns into components, but also to encapsulate and compose them into new components. You're acutally layering responsabilities, which is known as `the good architecture <https://8thlight.com/blog/uncle-bob/2012/08/13/the-clean-architecture.html>`_ when building complex software. 
+With *kabaret.flow* you can go even further by defining Objects composed of other Objects. It's like having a dataflow inside each node of your dataflow. It gives you the ability to not only isolate concerns into components, but also to encapsulate and compose them into new components. You're actually layering responsibilities, which is known as `the good architecture <https://8thlight.com/blog/uncle-bob/2012/08/13/the-clean-architecture.html>`_ when building complex software. 
 
 We are going to illustrate this by adding some content to our *Shot* Object.
 
@@ -375,9 +375,9 @@ We've added some tasks to the *Shot*. Each *Task* has a *status* Value and a *sc
 
 Reload and you will discover a whole hierarchy in *MyFirstProject*. This hierarchy is your Workflow/Pipeline (Business Layer). It is encapsulated in the *Project* component. This component uses the *Task* component, which is also in the Business Layer. The *Task* uses the *File* component which is in the Persistence Layer.
 
-Now you that we've clearly separated concerns, we can implement their funcitionnalities and behavior.
+Now you that we've clearly separated concerns, we can implement their functionalities and behavior.
 
-The purpose of the *File* is to provide a filename. This filename is not to be edited by the end user. It must be provided by an authority responsible of applying naming conventions. Let's implement a very simple strategy which consist of a single function that turn some parameters into a filename. This function will be used by a *ComputedValue* in the *File*:
+The purpose of the *File* is to provide a filename. This filename is not to be edited by the end user. It must be provided by an authority responsible of applying naming conventions. Let's implement a very simple strategy which consists of a single function that turn some parameters into a filename. This function will be used by a *ComputedValue* in the *File*:
 
 .. code-block:: python
     :emphasize-lines: 5-20
@@ -407,7 +407,7 @@ The purpose of the *File* is to provide a filename. This filename is not to be e
 
     Here we are using self.root().project() to access the project settings. This is a nice alternative to using many *Parent()* relations. If you are wondering why not using something like a *Project()* relation, I'd say you have a point ! We can discuss it in the `discord channel <https://discord.gg/NmJDHsN>`_ :}
 
-After reloading your project definitions you will see how the filename of each *File* has its own value, and this value comes from a well isolated functional policy.
+After reloading your project definitions you will see how the filename of each *File* has its own value, and this value comes from a well-isolated functional policy.
 
 The purpose of the *File* is to be edited, so let's add an Editor \\o/
 
@@ -424,7 +424,7 @@ The purpose of the *File* is to be edited, so let's add an Editor \\o/
 
         def run(self, button):
             # Here we would select an executable depending on the button
-            # or the file extension or anything realy,
+            # or the file extension or anything really,
             # and use subprocess to run the editor.
             print('Editing the file:', self._file.filename.get())
 
@@ -439,12 +439,12 @@ The purpose of the *File* is to be edited, so let's add an Editor \\o/
 
     ...
 
-In this oversimplifier example the *File* is used only in the *Task*, but in real life you'd probably use it in many other situations. Defining it as a component let you later extend it with functionnalities like the *EditAction* or other *Persistance Layer* features like version management...
+In this oversimplified example the *File* is used only in the *Task*, but in real life you'd probably use it in many other situations. Defining it as a component let you later extend it with functionalities like the *EditAction* or other *Persistance Layer* features like version management...
 
 
-Now let's focus on the *Task* to see another example of consern isolation: the *Status*.
+Now let's focus on the *Task* to see another example of concern isolation: the *Status*.
 
-Worflows and Pipelines are all about *Statuses*. *Statuses* often contain the informations used to trigger automations, reporting, etc... And they need to have value among a defined list of possibilities. Let's add this to our awesome flow !
+Worflows and Pipelines are all about *Statuses*. *Statuses* often contain the information used to trigger automations, reporting, etc. And they need to have value among a defined list of possibilities. Let's add this to our awesome flow !
 
 **First**, we're going to use a ChoiceValue as we want to restrict the possible values:
 
@@ -469,7 +469,7 @@ This changes the GUI representation of the *Task*'s *status* field to a drop dow
 
 .. note:: Kabaret provides default icons for many situations and this is what you see here. This is managed by the *kabaret.app.resources* module and you can override and/or extend the icons as much as you want.
 
-**Second**, we want to trigger something when the *Status* changes. That's what *Statuses* are meant for. But the particular details of what should be triggered depend on what the *Status* is bound to, so we are goind to delegate it to the parent *Task*:
+**Second**, we want to trigger something when the *Status* changes. That's what *Statuses* are meant for. But the particular details of what should be triggered depend on what the *Status* is bound to, so we are going to delegate it to the parent *Task*:
 
 .. code-block:: python
 
@@ -491,7 +491,7 @@ This changes the GUI representation of the *Task*'s *status* field to a drop dow
                 )
             )
 
-**And last**, we want to report the *Tasks* statuses into the *Shot*. This status depends on each *Task*'s status and should be computed everytime a *Task* status changes. In order to achieve this, we will have the *Tasks* asking their *Shot* to update their *status* when needed:
+**And last**, we want to report the *Tasks* statuses into the *Shot*. This status depends on each *Task*'s status and should be computed every time a *Task* status changes. In order to achieve this, we will have the *Tasks* asking their *Shot* to update their *status* when needed:
 
 .. code-block:: python
     :emphasize-lines: 3,10,31,33-42
@@ -579,9 +579,9 @@ Conclusion
 
 We've seen that the concept of extending *Objects* with *Relations* to other *Objects* is pretty simple to understand and to use. And it can efficiently build almost anything using only *Params*, *Actions* and *Maps*. 
 
-There's more in the toolbox, like *Refs* which are *Values* pointing to other *Objects*, *ConnectActions* that let you react to Drag'N'Drop in the GUI, *Relation* configuration that let you control their GUI representation, etc... 
+There's more in the toolbox, like *Refs* which are *Values* pointing to other *Objects*, *ConnectActions* that let you react to Drag'N'Drop in the GUI, *Relation* configuration that let you control their GUI representation, etc. 
 
-*kabaret.flow* has been used in small projects like commercial with ~10 shots and a team of ~10 artists, as well as feature movies with hundreds of shots and complex production tracking tools. 
+*kabaret.flow* has been used in small projects like commercials with ~10 shots and a team of ~10 artists, as well as feature movies with hundreds of shots and complex production tracking tools. 
 
 What are you going to use if for ? :D
 
@@ -590,9 +590,9 @@ Here is what we built in less than 150 lines of simple code:
 .. figure:: my_first_project/final_preview.png
     :alt: Final GUI
 
-    (the menu you see in the upper-right corner is poped up by a RMB on the page path)
+    (the menu you see in the upper-right corner is popped up by a RMB on the page path)
 
-Of course, in real life, pipeline management is about doing quick and dirty stuff. that's the cool thing about *kabaret.flow*: you can do robust and well prepared things, but its not mandatory and you can also do bad thing whenever you want/need. We'll assume you don't need any tutorial for that ^.^ 
+Of course, in real life, pipeline management is about doing quick and dirty stuff. That's the cool thing about *kabaret.flow*: you can do robust and well-prepared things, but it's not mandatory and you can also do bad things whenever you want/need. We'll assume you don't need any tutorial for that ^.^ 
 
 
 Final Code

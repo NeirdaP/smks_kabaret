@@ -13,7 +13,7 @@ That's it.
 If you want to know more about pip you can read its 
 `documentation <https://pip.pypa.io/en/stable/installing/>`_
 
-As any other package, **Kabaret** can be installed in you python's 
+As any other package, **Kabaret** can be installed in your python's 
 site-package and then used after a simple "`import kabaret`".
 
 This is convenient if you have administrator privileges on your python 
@@ -39,7 +39,7 @@ You can now follow the  `first <./tutorials/demo_show_case.html>`_ tutorial.
 
 Shared
 ------
-A Shared installation puts **kabaret** and all its dependencies in a folder of you choice
+A shared installation puts **kabaret** and all its dependencies in a folder of your choice
 (most probably one shared across all workstations).
 ::
 	mkdir ./KABARET_INSTALL

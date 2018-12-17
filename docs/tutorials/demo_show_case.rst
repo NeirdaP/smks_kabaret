@@ -33,7 +33,7 @@ Download `kabaret-master.zip <https://gitlab.com/kabaretstudio/kabaret/-/archive
     
     kabaret-master.zip/kabaret-master/python/dev_studio
 
-Extract it somewhere and cd to the folder containing it (or add it to your PYTHONPATH). At this point you should be able import both packages:
+Extract it somewhere and cd to the folder containing it (or add it to your PYTHONPATH). At this point you should be able to import both packages:
 
 .. code-block:: python
     :linenos:
@@ -74,7 +74,7 @@ Locate the button on the right of the "Projects" field. It contains the actions 
 .. figure:: demo_show_case/create_project_menu.png
 
 
-A dialog will appear, with an field for the Project Name and another one for the Project Type.
+A dialog will appear, with a field for the Project Name and another one for the Project Type.
 You can leave default values and click the "Create Project" button.
 
 .. figure:: demo_show_case/create_project_dialog.png
@@ -84,7 +84,7 @@ You will now see the "MyProject" entry in the Projects table. Double click on it
 Take some time to familiarize yourself with navigation:
     * Click the [+] sign on the left of a label, or double click when the label is highlighted to expand it.
     * Double click on a label to enter it.
-    * Double click with Control key pressed to open in another view (you can rearange view using drag&drop)
+    * Double click with the Control key pressed to open in another view (you can rearrange view using drag&drop)
     * Use the navigation button at the top-left of the view (use the Home button to go back to the project list)
     * Use the navigation address at the top of the view (left or right click on different sections)
     * Resize stuff with the middle mouse button.
@@ -94,25 +94,25 @@ You should discover basic possibilities of kabaret GUI:
     * Groups
     * Action Menus, Actions Buttons, Action Dialogs
     * Maps (tables/list)
-    * Parameter fields with various editors (text, boolean, date, etc...)
+    * Parameter fields with various editors (text, boolean, date, etc.)
     * Summaries
     * Drag'n'drop
     * ...
 
 Everything you see here has been defined by the **dev_studio.flow.demo_project** module.
 
-This project is just a Dummy non-functionnal mockup, but you can challenge yourself into creating a Film and some Shots. Maybe even an asset that you could drag'n'drop into a shot casting... 
+This project is just a dummy non-functional mockup, but you can challenge yourself into creating a Film and some Shots. Maybe even an asset that you could drag'n'drop into a shot casting... 
 
-.. note:: It you accidentaly closed all views, you can right click anywhere and select one of the available views.
+.. note:: It you accidentally closed all views, you can right click anywhere and select one of the available views.
 
 
 Conclusion
 ----------
 
-We've seen just the tip of the iceberg here, but it hopfully made you want to discover more.
+We've seen just the tip of the iceberg here, but it hopefully made you want to discover more.
 
-If you're python fluent you can watch the content of the *dev_studio/flow/demo_project.py* file (start your journey at the end with the DemoProject class definition). 
-You may also want to create a second projet with the type *'dev_studio.flow.unittest_project.UnittestProject'*, it is full of interesting inline comments about the *kabaret.flow* usage...
+If you're python fluent, you can watch the content of the *dev_studio/flow/demo_project.py* file (start your journey at the end with the DemoProject class definition). 
+You may also want to create a second project with the type *'dev_studio.flow.unittest_project.UnittestProject'*, it is full of interesting inline comments about the *kabaret.flow* usage...
 
 .. figure:: demo_show_case/showcase_preview.png
    :scale: 50 %
