@@ -14,7 +14,6 @@ class SessionCmds(object):
     def __init__(self):
         super(SessionCmds, self).__init__()
 
-
 class KabaretSession(object):
 
     @staticmethod
@@ -66,6 +65,10 @@ class KabaretSession(object):
         self._actors = {}
         self.cmds = SessionCmds()
         self.debug_mode = debug
+
+        # View Management
+        self._view_types = {}
+        self._views = {}
 
         self.log_formatter = logging.Formatter("%(name)s -- %(asctime)s -- %(levelname)s: %(message)s")
         self.stream_formatter = logging.Formatter("%(name)s - %(levelname)s: %(message)s")
@@ -176,6 +179,90 @@ class KabaretSession(object):
     def get_actor(self, actor_name):
         return self._actors[actor_name]
 
+    #
+    #       VIEW MANAGEMENT
+    #
+    def register_view_types(self):
+        '''
+        Subclasses can register view types and create defaults view here.
+        Use:
+            type_name = self.register_view_type(MyViewType)
+        to register a view type.
+        
+        And optionally:
+            view = self.add_view(type_name)
+        to create a default view.
+        '''
+        type_name = self.main_window_manager.register_view_type(FlowView)
+        self.main_window_manager.add_view(type_name)
+
+    def register_view_type(self, ViewType):
+        view_type_name = ViewType.view_type_name()
+        self._view_types[view_type_name] = ViewType
+        return view_type_name
+
+    def declare_view(self, view):
+        '''
+        This must be called by view instances uppon creation
+        '''
+        self._views[view.view_id()] = view
+
+    def forget_view(self, view):
+        '''
+        This must be called by view instances uppon desctruction
+        '''
+        self._views.pop(view.view_id())
+
+    def add_view(self, view_type_name, view_id=None, *view_args, **view_kwargs):
+        try:
+            ViewType = self._view_types[view_type_name]
+        except KeyError:
+            raise ValueError('Unknown view type %r (known view types are: %r)' %
+                             (view_type_name, self._view_types.keys()))
+
+        view = ViewType(self, view_id, *view_args, **view_kwargs)
+        return view
+
+    def view_type_count(self, view_type_name):
+        return len([
+            v for v in self._views.values()
+            if v.view_type_name() == view_type_name
+        ])
+
+    def find_view(self, view_type_name=None, view_id=None, create=False, *args, **kwargs):
+        '''
+        Returns the first view with the specified view_type_name and/or the specified view_id.
+        The view_id may be None to match any view_id.
+
+        If create is True and no existsing view in found, create one in the given area
+        using view_id, *args and **kwargs.
+
+        If create is False, None is returned.
+        '''
+        if view_type_name is not None:
+            try:
+                self._view_types[view_type_name]
+            except KeyError:
+                raise ValueError(
+                    'Find View: Unknown view type %r' % (
+                        view_type_name,
+                    )
+                )
+
+        for this_view_id, view in self._views.items():
+            if view_type_name is not None and view.view_type_name() != view_type_name:
+                continue
+            if view_id is None or this_view_id == view_id:
+                return view
+
+        if create:
+            return self.add_view(view_type_name, view_id, *args, **kwargs)
+
+        return None
+
+    #
+    #       LOGGING
+    #
     def log(self, context, *words):
         self._log(logging.INFO, ' '.join([str(i) for i in words]), extra={'context': context})
 
@@ -243,7 +330,9 @@ class KabaretSession(object):
 
     def dispatch_event(self, event_type, **data):
         '''
-        Sends an event to the UI
-        Subclasses with UI must implement this to deal with the event.
+        Sends an event to all views.
         '''
-        self.log('Event', event_type, data)
+        #self.log('Event', event_type, data)
+        for view_id, view in self._views.iteritems():
+            view.receive_event(event_type, data)
+

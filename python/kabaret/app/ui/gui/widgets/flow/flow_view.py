@@ -4,7 +4,9 @@ from qtpy import QtWidgets, QtCore
 
 from ...icons import flow  # noqa # to be sure flow icons are registered.
 
-from ..view import View
+#!!from ..view import View
+from ..widget_view import DockedView, DialogView
+
 from .. import event_filters
 
 from .flow_form import FlowForm
@@ -45,8 +47,10 @@ class FlowPage(QtWidgets.QWidget):
 
         self._navigator.add_on_current_changed(self.refresh)
 
-        self._master_page = None
-        self._dialogs = {}  # oid to dialg widget
+        self._source_view_id = None
+        # self._dialogs = {}  # oid to dialg widget
+
+        #FIXME: wtf is this ?!? why isn't this in NavigationBar class ?!?
         self.nav_bar.setAttribute(QtCore.Qt.WA_StyledBackground, True)
 
     def root_oid(self):
@@ -55,13 +59,11 @@ class FlowPage(QtWidgets.QWidget):
     def current_oid(self):
         return self._navigator.current_oid()
 
-    def set_master_page(self, page):
+    def set_source_view_id(self, source_view_id):
         '''
-        When a page is created by another one (as a dialog),
-        it delegates the run_action() method to its master
-        page so that the master page can manipulated the dialog.
+        Used by run_action to find affected vie by stuffs like 'goto' request
         '''
-        self._master_page = page
+        self._source_view_id = source_view_id
 
     def open(self, oid):
         self._navigator.goto(oid, new_view=True)
@@ -80,41 +82,50 @@ class FlowPage(QtWidgets.QWidget):
 
     def show_action_dialog(self, action_oid):
         if not self.session.cmds.Flow.action_needs_dialog(action_oid):
-            self.run_action(action_oid, None, from_dialog=False)
+            self.run_action(action_oid, None)
             return
 
-        try:
-            dialog = self._dialogs[action_oid]
-        except:
-            pass
-        else:
-            dialog.show()
-            dialog.raise_()
-            dialog.activateWindow()
-            return
+        # try:
+        #     dialog = self._dialogs[action_oid]
+        # except:
+        #     pass
+        # else:
+        #     dialog.show()
+        #     dialog.raise_()
+        #     dialog.activateWindow()
+        #     return
 
-        dialog = FlowDialog(self, self, self.view, action_oid, action_oid)
+        dialog = FlowDialogView(
+            self.session, 
+            view_id=None, 
+            source_view_id=self.view.view_id(), 
+            parent_widget=self.view, 
+            start_oid=action_oid, 
+            root_oid=action_oid,
+            form_config=self.form.config()
+        )
 
-        def on_dialog_close(result, page=self, oid=action_oid):
-            dialog = page._dialogs.pop(oid)
-            dialog.deleteLater()
-        dialog.finished.connect(on_dialog_close)
+        # def on_dialog_close(result, page=self, oid=action_oid):
+        #     # dialog = page._dialogs.pop(oid)
+        #     dialog.forget_dialog_view()
+        #     dialog.deleteLater()
+        # dialog.finished.connect(on_dialog_close)
 
-        self._dialogs[action_oid] = dialog
+        # self._dialogs[action_oid] = dialog
 
         dialog.show()
 
-    def run_action(self, action_oid, button, from_dialog=True):
-        if from_dialog and self._master_page is not None:
-            self._master_page.run_action(action_oid, button)
-            return
+    def run_action(self, action_oid, button):
+        # if from_dialog and self._master_page is not None:
+        #     self._master_page.run_action(action_oid, button)
+        #     return
 
-        if from_dialog:
-            dialog = self._dialogs[action_oid]
-            page = dialog.flow_page
-        else:
-            dialog = None
-            page = self
+        # if from_dialog:
+        #     dialog = self._dialogs[action_oid]
+        #     page = dialog.flow_page
+        # else:
+        #     dialog = None
+        #     page = self
 
         result = self.session.cmds.Flow.run_action(action_oid, button)
         result = result or {}
@@ -124,26 +135,31 @@ class FlowPage(QtWidgets.QWidget):
 
         goto_oid = result.get('goto')
         if goto_oid is not None:
-            self.session.log_debug('_->' + goto_oid)
-            self.goto(goto_oid)
+            target = result.get('goto_target', self._source_view_id)
+            if target is None:
+                target = self.view.view_id()
+            view_type_name = result.get('goto_target_type', 'Flow')
+            view = self.session.find_view(
+                view_type_name=view_type_name, 
+                view_id=target
+            )
+            if view is None:
+                new_view_id = None
+                if target != '_NEW_':
+                    new_view_id = target
+                view = self.session.add_view(
+                    view_type_name=view_type_name, 
+                    view_id=new_view_id
+                )
+            view.goto_request(goto_oid)
 
         next_oid = result.get('next_action')
-        # TODO: do not manage dialog identification with oid
         if next_oid is not None:
-            # dirty patch
-            self._dialogs[next_oid] = dialog
-
-            def on_dialog_close(result, page=self, oid=next_oid):
-                page._dialogs.pop(oid)
-
-            dialog.finished.connect(on_dialog_close)
-            # end dirty patch
-            page.goto(next_oid)
+            self.goto(next_oid)
             return
 
-        if dialog and result.get('close', True):
-            dialog.accept()  # see dialog.finished.connect(on_dialog_close)
-            return
+        if result.get('close', True):
+            self.view.on_action_result_close()
 
     def clear(self):
         self.form.clear()
@@ -168,24 +184,24 @@ class FlowPage(QtWidgets.QWidget):
             for i in range(root.childCount()):
                 item = root.child(i)
                 item.on_touch_event(oid=oid)
-            for oid, dialog in six.iteritems(self._dialogs):
-                page = dialog.flow_page
-                page.receive_event(event, data)
+            # for oid, dialog in six.iteritems(self._dialogs):
+            #     page = dialog.flow_page
+            #     page.receive_event(event, data)
 
 
-class FlowDialog(QtWidgets.QDialog):
+class FlowDialogView(DialogView):
 
-    def __init__(self, master_page, parent, view, start_oid, root_oid):
-        super(FlowDialog, self).__init__(parent)
+    def __init__(self, session, view_id, parent_widget, source_view_id, start_oid, root_oid, form_config):
+        super(FlowDialogView, self).__init__(session, view_id, parent_widget)
 
         self.setWindowTitle(root_oid)
 
         self.setLayout(QtWidgets.QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 
-        self.flow_page = FlowPage(self, view, start_oid, root_oid)
-        self.flow_page.set_master_page(master_page)
-        self.flow_page.form.configure(**master_page.form.config())
+        self.flow_page = FlowPage(self, self, start_oid, root_oid)
+        self.flow_page.set_source_view_id(source_view_id)
+        self.flow_page.form.configure(**form_config)
 
         self.layout().addWidget(self.flow_page)
 
@@ -196,9 +212,14 @@ class FlowDialog(QtWidgets.QDialog):
         self.installEventFilter(event_filters.EatEnterKeys())
         self.flow_page.form.viewport().installEventFilter(
             event_filters.MouseResizer(self)
-        )
+        )        
 
-        self.setProperty("dialog", True)
+    def goto_request(self, oid):
+        self.flow_page.goto(oid)
+
+    def create_view(self, oid=None):
+        # Needed as being the view of a FlowPage()
+        pass
 
     def fitSize(self):
         self.flow_page.form.fitSize()
@@ -206,23 +227,68 @@ class FlowDialog(QtWidgets.QDialog):
         self.adjustSize()
 
     def show(self):
-        super(FlowDialog, self).show()
+        super(FlowDialogView, self).show()
         self.flow_page.refresh()
         self.fitSize()
 
-class FlowView(View):
+    def receive_event(self, event, data):
+        # print('   --- FlowDialogView got event', event, data)
+        if event == 'flow_touched':
+            self.flow_page.receive_event(event, data)
+
+    def on_action_result_close(self):
+        self.accept()
+
+# class XX_FlowDialog(QtWidgets.QDialog):
+
+#     def __init__(self, master_page, parent, view, start_oid, root_oid):
+#         super(FlowDialog, self).__init__(parent)
+
+#         self.setWindowTitle(root_oid)
+
+#         self.setLayout(QtWidgets.QVBoxLayout())
+#         self.layout().setContentsMargins(0, 0, 0, 0)
+
+#         self.flow_page = FlowPage(self, view, start_oid, root_oid)
+#         self.flow_page.set_master_page(master_page)
+#         self.flow_page.form.configure(**master_page.form.config())
+
+#         self.layout().addWidget(self.flow_page)
+
+#         sg = QtWidgets.QSizeGrip(self)
+#         sg.setMinimumSize(5,5)
+#         self.layout().addWidget(sg, 0, QtCore.Qt.AlignRight)
+
+#         self.installEventFilter(event_filters.EatEnterKeys())
+#         self.flow_page.form.viewport().installEventFilter(
+#             event_filters.MouseResizer(self)
+#         )
+
+#         self.setProperty("dialog", True)
+
+#     def fitSize(self):
+#         self.flow_page.form.fitSize()
+#         self.flow_page.adjustSize()
+#         self.adjustSize()
+
+#     def show(self):
+#         super(FlowDialog, self).show()
+#         self.flow_page.refresh()
+#         self.fitSize()
+
+class FlowView(DockedView):
 
     @classmethod
     def view_type_name(cls):
         return 'Flow'
 
-    def __init__(self, session, main_window_manager, parent, oid=None, root_oid=None):
+    def __init__(self, session, view_id=None, hidden=False, area=None, oid=None, root_oid=None):
         self._start_oid = oid
         self._root_oid = root_oid
         self.dev_menu = None
         self.script_line = None
-        self.page = None
-        super(FlowView, self).__init__(session, main_window_manager, parent)
+        self.flow_page = None
+        super(FlowView, self).__init__(session, view_id, hidden=hidden, area=area)
 
     def build_top(self, top_parent, top_layout, header_parent, header_layout):
         self.add_header_tool('*', '*', 'Duplicate View', self.create_view)
@@ -250,40 +316,40 @@ class FlowView(View):
         top_layout.addWidget(self.script_line, 100)
 
     def build_page(self, main_parent):
-        self.page = FlowPage(
+        self.flow_page = FlowPage(
             main_parent, self, self._start_oid, self._root_oid
         )
 
         lo = QtWidgets.QVBoxLayout()
         lo.setContentsMargins(0, 0, 0, 0)
-        lo.addWidget(self.page)
-        self.page.show()
+        lo.addWidget(self.flow_page)
+        self.flow_page.show()
 
         main_parent.setLayout(lo)
-        self.page.refresh()
+        self.flow_page.refresh()
 
     def _build(self, top_parent, top_layout, main_parent, header_parent, header_layout):
         self.build_top(top_parent, top_layout, header_parent, header_layout)
         self.build_page(main_parent)
 
     def set_show_references_relations(self, b):
-        self.page.form.configure(show_references_relation=b)
+        self.flow_page.form.configure(show_references_relation=b)
 
     def set_show_hidden_relations(self, b):
-        self.page.form.configure(show_hidden_relations=b)
+        self.flow_page.form.configure(show_hidden_relations=b)
 
     def set_show_protected_relations(self, b):
-        self.page.form.configure(show_protected_relations=b)
+        self.flow_page.form.configure(show_protected_relations=b)
 
     def set_group_relations(self, b):
-        self.page.form.configure(group_relations=b)
+        self.flow_page.form.configure(group_relations=b)
 
     def toggle_script_line(self):
         self.script_line.setVisible(not self.script_line.isVisible())
 
     def reload_projects(self):
-        self.session.cmds.Flow.reload_project(self.page.current_oid())
-        self.page.refresh()
+        self.session.cmds.Flow.reload_project(self.flow_page.current_oid())
+        self.flow_page.refresh()
 
     def _activate_dev_tools(self):
         if self.dev_menu is not None:
@@ -310,14 +376,24 @@ class FlowView(View):
 
     def create_view(self, oid=None):
         if oid is None:
-            oid = self.page.current_oid()
+            oid = self.flow_page.current_oid()
         self.duplicate_view(oid=oid)
 
     def receive_event(self, event, data):
         # print('   --- FlowView got event', event, data)
         if event == 'flow_touched':
-            self.page.receive_event(event, data)
+            self.flow_page.receive_event(event, data)
 
+    def on_action_result_close(self):
+        '''
+        This is called when an action show in self.flow_page is run and its result
+        requests closing the containing view.
+        This has meaning only for a DialogView so nothing is done here.
+        '''
+        pass
+
+    def goto_request(self, oid):
+        self.flow_page.goto(oid)
 
 class FlowContextView(FlowView):
 
