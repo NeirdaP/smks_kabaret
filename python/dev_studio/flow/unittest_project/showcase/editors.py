@@ -129,6 +129,19 @@ class EditorsGroup(Object):
         editor='multichoice', tooltip='Select one or more item in this awesome list !'
     )
 
+    multichoice_default_width_doc = Label(
+        'In some cases you will need to control the multichoice default width.'
+        'This can be achived with the <b>default_width</b> option'
+    )
+    multichoice_small = Param(['WIP'], MyMultiChoices).ui(
+        editor='multichoice', tooltip='Select one or more item in this awesome list !',
+        default_width=10
+    )
+    multichoice_big = Param(['WIP'], MyMultiChoices).ui(
+        editor='multichoice', tooltip='Select one or more item in this awesome list !',
+        default_width=150
+    )
+
     textarea_doc = Label(
         '<HR><H4>'
         'The <u>textarea</u> editor shows multiple lines of text, and can be resized<br>'
