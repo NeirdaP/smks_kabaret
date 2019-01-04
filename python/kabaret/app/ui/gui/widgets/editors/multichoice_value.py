@@ -19,7 +19,7 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
 
     Options:
         sorted:         bool (False) - sorts the choices
-        default_width : int  (None)  - Force default width
+        default_height : int  (None)  - Force default width
 
     Deprecated options from previous kabaret versions:
         allow_add:  You must use child actions to provide this fonctionality
@@ -43,7 +43,7 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
 
         self._editable = True
         self._sorted = False
-        self._default_width = None
+        self._default_height = None
 
         self.apply_options(options)
 
@@ -74,7 +74,7 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         if 'allow_add' in options:
             raise ValueError("Obsolete option 'allow_add'")
 
-        self._default_width = options.get('default_width')
+        self._default_height = options.get('default_height')
         self._sorted = options.get('sorted', False)
 
     def update(self):
@@ -145,8 +145,8 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         self._on_updated()
 
     def minimumSizeHint(self, *args, **kwargs):
-        if self._default_width is not None:
-            return QtCore.QSize(self.width(), self._default_width)
+        if self._default_height is not None:
+            return QtCore.QSize(self.width(), self._default_height)
         
         if self.model().rowCount() == 0:
             return QtCore.QSize(self.width(), 0)
@@ -154,8 +154,8 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         return QtCore.QSize(self.width(), (self.model().rowCount() + 0.3) * self.sizeHintForRow(0))
 
     def sizeHint(self, *args, **kwargs):
-        if self._default_width is not None:
-            return QtCore.QSize(self.width(), self._default_width)
+        if self._default_height is not None:
+            return QtCore.QSize(self.width(), self._default_height)
 
         if self.model().rowCount() == 0:
             return QtCore.QSize(self.width(), 0)
