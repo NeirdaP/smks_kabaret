@@ -193,8 +193,7 @@ class KabaretSession(object):
             view = self.add_view(type_name)
         to create a default view.
         '''
-        type_name = self.main_window_manager.register_view_type(FlowView)
-        self.main_window_manager.add_view(type_name)
+        pass
 
     def register_view_type(self, ViewType):
         view_type_name = ViewType.view_type_name()

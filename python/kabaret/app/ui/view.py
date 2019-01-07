@@ -19,7 +19,7 @@ class ViewMixin(object):
         self._view_id = view_id or str(uuid.uuid4())
 
         self._view_title = self.view_type_name()
-        self._on_view_title_change = None
+        self._on_view_title_change_callback = None
 
         self.session.declare_view(self)
 
@@ -27,12 +27,12 @@ class ViewMixin(object):
         return self._view_id
 
     def set_on_view_title_change(self, f):
-        self._on_view_title_change = f
+        self._on_view_title_change_callback = f
 
     def set_view_title(self, title):
         self._view_title = title
-        if self._on_view_title_change is not None:
-            self._on_view_title_change()
+        if self._on_view_title_change_callback is not None:
+            self._on_view_title_change_callback()
 
     def view_title(self):
         return self._view_title

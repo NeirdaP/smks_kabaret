@@ -185,6 +185,11 @@ class MainWindowManager(object):
 
         return self.session.add_view(type_name, *view_args, **view_kwargs)
 
+    def add_toolbar_view(self, view, hidden=False, area=None):
+        area = area or QtCore.Qt.TopToolBarArea
+        self.main_window.addToolBar(area, view)
+        view.setVisible(not hidden)
+
     def create_docked_view_dock(self, view, hidden=False, area=None):
         dock = DockWidget(self.dock_closed, view.view_title(), self.main_window)
         tb = DockTitleBar(self, dock, view)
@@ -291,10 +296,11 @@ class MainWindowManager(object):
         # else:
         #     return None
 
-    def receive_event(self, event_type, data):
-        if event_type == 'cluster_connection':
-            cluster_name = data['cluster_name']
-            self._set_title(cluster_name)
+    # def receive_event(self, event_type, data):
+    #     pass
+    #     if event_type == 'cluster_connection':
+    #         cluster_name = data['cluster_name']
+    #         self._set_title(cluster_name)
 
     # def dispatch_event(self, event_type, data):
     #     if event_type == 'cluster_connection':

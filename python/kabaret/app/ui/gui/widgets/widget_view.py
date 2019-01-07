@@ -32,9 +32,27 @@ class DialogView(QtWidgets.QDialog, ViewMixin):
         self.session.forget_view(self)
 
 
-class ToolbarView(QtWidgets.QToolBar, ViewMixin):
+class ToolBarView(QtWidgets.QToolBar, ViewMixin):
 
-    pass
+    def __init__(self, session, view_id=None, hidden=False, area=None):
+        try:
+            main_window = session.main_window_manager.main_window
+        except AttributeError:
+            raise TypeError(
+                'The "%s" view cannont be used in a session without a main_window'%(
+                    self.__class__.__name__
+                )
+            )
+        QtWidgets.QToolBar.__init__(self, main_window)
+        ViewMixin.__init__(self, session, view_id)
+
+        session.main_window_manager.add_toolbar_view(self, hidden=hidden, area=area)
+
+        self.set_on_view_title_change(self._on_view_title_change)
+        self.set_view_title(self.view_type_name())
+
+    def _on_view_title_change(self):
+        self.setWindowTitle(self.view_title())
 
 class DockedView(QtWidgets.QWidget, ViewMixin):
 
@@ -186,8 +204,8 @@ class DockedView(QtWidgets.QWidget, ViewMixin):
         '''
         pass
 
-    def receive_event(self, event, data):
-        raise NotImplementedError()
+    # def receive_event(self, event, data):
+    #     raise NotImplementedError()
 
 
 
