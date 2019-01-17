@@ -332,6 +332,29 @@ class FlowView(DockedView):
         self.build_top(top_parent, top_layout, header_parent, header_layout)
         self.build_page(main_parent)
 
+    def get_view_state(self):
+        self.setObjectName(self.view_id())
+        self.dock_widget().setObjectName(self.view_id())
+        
+        return dict(
+            oid=self.flow_page.current_oid(),
+            root_oid=self._root_oid,
+            form_config=self.flow_page.form.config()
+        )
+
+    def set_view_state(self, state):
+        oid = state.get('oid', self.flow_page.current_oid())
+        root_oid = state.get('root_oid', self._root_oid)
+        form_config = state.get('form_config')
+
+        if form_config is not None:
+            self.flow_page.form.configure(**form_config)
+
+        self._start_oid = oid
+        self._root_oid = root_oid
+        self.flow_page._navigator._root_oid = root_oid # ugly !!! add a public api for that !
+        self.flow_page.goto(oid)
+
     def set_show_references_relations(self, b):
         self.flow_page.form.configure(show_references_relation=b)
 

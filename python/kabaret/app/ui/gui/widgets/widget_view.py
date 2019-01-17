@@ -12,6 +12,11 @@ class DialogView(QtWidgets.QDialog, ViewMixin):
         QtWidgets.QDialog.__init__(self, parent_widget)
         ViewMixin.__init__(self, session, view_id)
 
+        # This is needed for layout state
+        # Multi instance view types must use another policy
+        self.setObjectName(self.view_type_name())
+
+
         if view_id is not None:
             self.setWindowTitle(root_oid)
 
@@ -31,6 +36,16 @@ class DialogView(QtWidgets.QDialog, ViewMixin):
     def forget_dialog_view(self):
         self.session.forget_view(self)
 
+    def delete_view(self):
+        self.session.forget_view(self)
+        self.deleteLater()
+
+    def get_view_state(self):
+        '''
+        Overridden to return None, which will prevent
+        the view from being restored by saved states/layouts.
+        '''
+        return None
 
 class ToolBarView(QtWidgets.QToolBar, ViewMixin):
 
@@ -46,6 +61,10 @@ class ToolBarView(QtWidgets.QToolBar, ViewMixin):
         QtWidgets.QToolBar.__init__(self, main_window)
         ViewMixin.__init__(self, session, view_id)
 
+        # This is needed for layout state
+        # Multi instance view types must use another policy
+        self.setObjectName(self.view_type_name())
+
         session.main_window_manager.add_toolbar_view(self, hidden=hidden, area=area)
 
         self.set_on_view_title_change(self._on_view_title_change)
@@ -53,6 +72,11 @@ class ToolBarView(QtWidgets.QToolBar, ViewMixin):
 
     def _on_view_title_change(self):
         self.setWindowTitle(self.view_title())
+
+    def delete_view(self):
+        self.session.forget_view(self)
+        self.session.main_window_manager.main_window.removeToolBar(self)
+        self.deleteLater()
 
 class DockedView(QtWidgets.QWidget, ViewMixin):
 
@@ -103,7 +127,11 @@ class DockedView(QtWidgets.QWidget, ViewMixin):
 
         self._update_menus()
 
-        self._main_window_manager.create_docked_view_dock(self, hidden=hidden, area=area)
+        dock = self._main_window_manager.create_docked_view_dock(self, hidden=hidden, area=area)
+
+        # This is needed for layout state
+        # Multi instance view types must use another policy
+        dock.setObjectName(self.view_id())
 
     def _create_scrolled_area(self, parent):
         scroll_area = QtWidgets.QScrollArea(parent)
@@ -203,6 +231,13 @@ class DockedView(QtWidgets.QWidget, ViewMixin):
         Beware that consecutive hide/show happens when floating a view...
         '''
         pass
+
+    def delete_view(self):
+        self.about_to_delete()
+        dock = self.dock_widget()
+        self.session.main_window_manager._docks.remove(dock) # UGLY protected access !
+        self.session.main_window_manager.main_window.removeDockWidget(dock)
+        dock.deleteLater()
 
     # def receive_event(self, event, data):
     #     raise NotImplementedError()

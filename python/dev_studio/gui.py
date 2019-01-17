@@ -10,7 +10,7 @@ from .icons import flow as _  # register our icons.flow resourses
 from kabaret.app.ui.gui.styles import Style
 from qtpy import QtWidgets, QtGui
 
-from kabaret.app.ui.gui.widgets.session_info_toolbar import SessionInfoToolBar
+from kabaret.app.ui.gui.widgets.session_toolbar import SessionToolBar
 
 # To test the custom home:
 CUSTOM_HOME = True
@@ -59,7 +59,7 @@ class MyStudioGUISession(gui.KabaretStandaloneGUISession):
     def register_view_types(self):
         super(MyStudioGUISession, self).register_view_types()
 
-        type_name = self.register_view_type(SessionInfoToolBar)
+        type_name = self.register_view_type(SessionToolBar)
         self.add_view(type_name)
 
         if SCRIPT_VIEW:

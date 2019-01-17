@@ -310,3 +310,9 @@ class MainWindowManager(object):
     #     for T in self._view_types.values():
     #         for view in T._VIEWS:
     #             view.receive_event(event_type, data)
+    
+    def get_layout_state(self):
+        return self.main_window.saveState()
+
+    def set_layout_state(self, state):
+        self.main_window.restoreState(state)

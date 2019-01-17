@@ -49,6 +49,12 @@ class KabaretStandaloneGUISession(KabaretSession):
         type_name = self.register_view_type(FlowView)
         self.add_view(type_name)
 
+    def _get_layout_state(self):
+        return self.main_window_manager.get_layout_state()
+
+    def _set_layout_state(self, state):
+        self.main_window_manager.set_layout_state(state)
+
     def _on_cluster_connected(self):
         '''
         Overridden to also dispatch a 'cluster_connection' event to GUI.

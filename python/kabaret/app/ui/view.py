@@ -23,6 +23,9 @@ class ViewMixin(object):
 
         self.session.declare_view(self)
 
+    def delete_view(self):
+        self.session.forget_view(self)
+
     def view_id(self):
         return self._view_id
 
@@ -36,6 +39,28 @@ class ViewMixin(object):
 
     def view_title(self):
         return self._view_title
+
+    def get_view_state(self):
+        '''
+        Subclass must override this and return a value
+        suitable for set_view_stat(state) in order to support
+        session managed state.
+
+        Default value is to return {} which tells the system
+        to restore the view with its default state.
+
+        To exclude the view from being restored, you must
+        override this method and return None
+        '''
+        return {}
+
+    def set_view_state(self, state):
+        '''
+        Subclass must override this and use the state value
+        returned by get_view_stat(state) in order to support
+        session managed state.
+        '''
+        return 
 
     def receive_event(self, event, data):
         raise NotImplementedError()

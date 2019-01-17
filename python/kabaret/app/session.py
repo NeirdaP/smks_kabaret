@@ -5,6 +5,8 @@ import getpass
 import traceback
 import argparse
 
+import six
+
 from .actors.cluster import Cluster
 from .actors.flow import Flow
 
@@ -258,6 +260,57 @@ class KabaretSession(object):
             return self.add_view(view_type_name, view_id, *args, **kwargs)
 
         return None
+
+    def _get_layout_state(self):
+        '''
+        Subclasses with GUI must override this to return a state valid
+        for self._set_layout_state(state)
+        '''
+        return None
+
+    def _set_layout_state(self, state):
+        '''
+        Subclasses with GUI must implement this to restore the GUI
+        state.
+
+        The state argument is the return value of a call to 
+        self._get_layout_state()
+        '''
+        raise NotImplementedError()
+
+    def get_views_state(self):
+        views = []
+        for view_id, view in six.iteritems(self._views):
+            view_state = view.get_view_state()
+            if view_state is not None:
+                views.append((
+                    view.view_type_name(), 
+                    view.view_id(),
+                    view_state
+                ))
+            
+        layout = self._get_layout_state()
+        state = dict(views=views, layout=layout)
+        return state
+
+    def set_views_state(self, state):
+        for view in self._views.values():
+            view.delete_view()
+        self._views.clear()
+
+        from qtpy import QtWidgets
+        QtWidgets.QApplication.processEvents()
+
+        views = state.get('views', [])
+        view_ids = []
+        for view_type_name, view_id, view_state in views:
+            view_ids.append(view_id)
+            view = self.add_view(view_type_name, view_id)
+            view.set_view_state(view_state)
+
+        layout = state.get('layout')
+        if layout is not None:
+            self._set_layout_state(layout)
 
     #
     #       LOGGING
