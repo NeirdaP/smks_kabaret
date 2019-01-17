@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.0b17] - 2019-01-07
+
+### Changed
+
+install_requires now specify redis version <3.0.0
+
 ## [2.0.0b15] - 2018-12-17
 
 ### Fixed
