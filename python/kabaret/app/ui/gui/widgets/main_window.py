@@ -135,7 +135,7 @@ class MainWindowManager(object):
             mw.setTabPosition(QtCore.Qt.AllDockWidgetAreas,
                               QtWidgets.QTabWidget.North)
 
-        self._view_types = {}
+        #!!self._view_types = {}
         self._docks = []
         self._maximised_to_restore = None
 
@@ -161,47 +161,59 @@ class MainWindowManager(object):
             view.on_show()
 
     def register_view_type(self, Type):
-        vtn = Type.view_type_name()
-        self._view_types[vtn] = Type
-        return vtn
+        print '!!! WARNING !!!'
+        print '!!! WARNING !!! session.main_window_manager.register_view_type() is deprecated !'
+        print '!!! WARNING !!! (You must use session.register_view_type() instead)'
+        print '!!! WARNING !!!'
+        return self.session.register_view_type(Type)
 
-    def _create_dock_widget(self, dock_closed_callback, title, parent, view):
-        dock = DockWidget(dock_closed_callback, title, parent)
+    def add_view(self, type_name, area=None, visible=True, *view_args, **view_kwargs):
+        print '!!! WARNING !!!'
+        print '!!! WARNING !!! session.main_window_manager.add_view() is deprecated !'
+        print '!!! WARNING !!! (You must use session.add_view() instead)'
+        print '!!! WARNING !!!'
+        if area is not None:
+            print '!!! WARNING !!!'
+            print '!!! WARNING !!! session.main_window_manager.add_view() is deprecated !'
+            print '!!! WARNING !!! The "area" kword is not supported anymore'
+            print '!!! WARNING !!!'
+        if area is not None:
+            print '!!! WARNING !!!'
+            print '!!! WARNING !!! session.main_window_manager.add_view() is deprecated !'
+            print '!!! WARNING !!! The "visible" kword is not supported anymore'
+            print '!!! WARNING !!!'
+
+        return self.session.add_view(type_name, *view_args, **view_kwargs)
+
+    def add_toolbar_view(self, view, hidden=False, area=None):
+        area = area or QtCore.Qt.TopToolBarArea
+        self.main_window.addToolBar(area, view)
+        view.setVisible(not hidden)
+
+    def create_docked_view_dock(self, view, hidden=False, area=None):
+        dock = DockWidget(self.dock_closed, view.view_title(), self.main_window)
         tb = DockTitleBar(self, dock, view)
         if tb.installed:
             0 and dock.setTitleBarWidget(tb)
         else:
             tb.deleteLater()
+
         dock.setWidget(view)
-        return dock
 
-    def add_view(self, type_name, area=None, visible=True, *view_args, **view_kwargs):
-        try:
-            Type = self._view_types[type_name]
-        except:
-            raise ValueError('Unknown view type %r (has %r)' %
-                             (type_name, self._view_types.keys()))
-
-        view = Type(self.session, self, self.main_window,
-                    *view_args, **view_kwargs)
-
-        dock = self._create_dock_widget(self.dock_closed, view.view_title(), self.main_window, view)
         dock.visibilityChanged.connect(
             lambda visible, dock=dock, view=view: self.dock_visibility_changed(visible, dock, view)
         )
         dock.setObjectName('Dock_%s_%i' % (view.view_title(), len(self._docks),))
-        self._docks.append(dock)
 
         area = area or QtCore.Qt.LeftDockWidgetArea
-        tab_target = self.find_view(type_name, create=False, area=area)
-
         self.main_window.addDockWidget(area, dock)
 
-        if tab_target is not None:
-            self.main_window.tabifyDockWidget(tab_target.dock_widget(), dock)
+        # Auto tabify views of matching type name:
+        target_view = self.find_docked_view(view.view_type_name(), area=area)
+        if target_view is not None:
+            self.main_window.tabifyDockWidget(target_view.dock_widget(), dock)
 
-        if not visible:
-            dock.hide()
+        self._docks.append(dock)
 
         if len(self._docks) > 1:
             for d in self._docks:
@@ -212,7 +224,10 @@ class MainWindowManager(object):
                 if d.titleBarWidget() and d.titleBarWidget().maximize_butt:
                     d.titleBarWidget().maximize_butt.setEnabled(False)
 
-        return view
+        if hidden:
+            dock.hide()
+
+        return dock
 
     def tabify_view(self, first_view, second_view):
         d1 = first_view.dock_widget()
@@ -237,6 +252,15 @@ class MainWindowManager(object):
             self.main_window.restoreState(self._maximised_to_restore)
             self._maximised_to_restore = None
 
+    def find_docked_view(self, view_type_name, area=None):
+        for dock in self._docks:
+            if area is not None and dock.dock_area() != area:
+                continue
+            view = dock.view()
+            if view.view_type_name() == view_type_name:
+                return view
+        return None
+
     def find_view(self, view_type_name, create=False, area=None, *args, **kwargs):
         '''
         Returns a view with the specified type.
@@ -244,29 +268,51 @@ class MainWindowManager(object):
         using *args and **kwargs.
         If create is False, None is returned.
         '''
-        try:
-            Type = self._view_types[view_type_name]
-        except KeyError:
-            raise ValueError('Find View: Unknown view type %r' %
-                             (view_type_name,))
+        print '!!! WARNING !!!'
+        print '!!! WARNING !!! session.main_window_manager.find_view() is deprecated !'
+        print '!!! WARNING !!! (You must use session.find_view() instead)'
+        print '!!! WARNING !!!'
+        if area is not None:
+            print '!!! WARNING !!!'
+            print '!!! WARNING !!! session.main_window_manager.find_view() is deprecated !'
+            print '!!! WARNING !!! The "area" kword is not supported anymore'
+            print '!!! WARNING !!!'
+        return self.session.find_view(view_type_name, create=create, *create_args, **create_kwargs)
+        # try:
+        #     Type = self._view_types[view_type_name]
+        # except KeyError:
+        #     raise ValueError('Find View: Unknown view type %r' %
+        #                      (view_type_name,))
 
-        for dock in self._docks:
-            if area is not None and dock.dock_area() != area:
-                continue
-            view = dock.view()
-            if view.__class__ == Type:
-                return view
+        # for dock in self._docks:
+        #     if area is not None and dock.dock_area() != area:
+        #         continue
+        #     view = dock.view()
+        #     if view.__class__ == Type:
+        #         return view
 
-        if create:
-            return self.add_view(view_type_name, area, *args, **kwargs)
-        else:
-            return None
+        # if create:
+        #     return self.add_view(view_type_name, area, *args, **kwargs)
+        # else:
+        #     return None
 
-    def dispatch_event(self, event_type, data):
-        if event_type == 'cluster_connection':
-            cluster_name = data['cluster_name']
-            self._set_title(cluster_name)
+    # def receive_event(self, event_type, data):
+    #     pass
+    #     if event_type == 'cluster_connection':
+    #         cluster_name = data['cluster_name']
+    #         self._set_title(cluster_name)
 
-        for T in self._view_types.values():
-            for view in T._VIEWS:
-                view.receive_event(event_type, data)
+    # def dispatch_event(self, event_type, data):
+    #     if event_type == 'cluster_connection':
+    #         cluster_name = data['cluster_name']
+    #         self._set_title(cluster_name)
+
+    #     for T in self._view_types.values():
+    #         for view in T._VIEWS:
+    #             view.receive_event(event_type, data)
+    
+    def get_layout_state(self):
+        return self.main_window.saveState()
+
+    def set_layout_state(self, state):
+        self.main_window.restoreState(state)
