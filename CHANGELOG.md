@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.1.0b1] - 2019-01-18
+
+### Changed
+
+issue #25 - Refactor View class hierarchy to be able to have Toolbar and Dialog views
+issue #26 - View management RFE
+issue #13 - Add an option in flow.Action.get_result() to force a "goto" in a new view
+
+- Added deprecation warnings (stdout printed) for view system changes. You should update
+your code as soon as possible.
+Once your code is updated, you should also update your install_requires with 'kabaret>=2.1'
+
+- Added a built-in 'SessionToolBar' view with user/session/cluster info and layout preset tools.
+The layout preset tools won't be useful without the upcoming 'Users' actor. Once this actor is
+built-in, the SessionToolBar will be added to the default Standalone GUI Session.
+
+### Fixed
+
+issue #23 - Dialog inside another Dialog
+
 ## [2.0.0b17] - 2019-01-07
 
 ### Changed
