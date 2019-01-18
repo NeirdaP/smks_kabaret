@@ -39,12 +39,21 @@ class KabaretStandaloneGUISession(KabaretSession):
         '''
         Subclasses can register view types and create defaults view here.
         Use:
-            self.main_window_manager.register()
-            and
-            self.main_window_manager.add_view()
+            type_name = self.register_view_type(MyViewType)
+        to register a view type.
+        
+        And optionally:
+            self.add_view(type_name)
+        to create a default view.
         '''
-        type_name = self.main_window_manager.register_view_type(FlowView)
-        self.main_window_manager.add_view(type_name)
+        type_name = self.register_view_type(FlowView)
+        self.add_view(type_name)
+
+    def _get_layout_state(self):
+        return self.main_window_manager.get_layout_state()
+
+    def _set_layout_state(self, state):
+        self.main_window_manager.set_layout_state(state)
 
     def _on_cluster_connected(self):
         '''
@@ -56,6 +65,7 @@ class KabaretStandaloneGUISession(KabaretSession):
             cluter_name=self._cluster_actor.get_cluster_name()
         )
 
-    def dispatch_event(self, event_type, **data):
-        if self.main_window_manager is not None:
-            self.main_window_manager.dispatch_event(event_type, data)
+    # def dispatch_event(self, event_type, **data):
+    #     if self.main_window_manager is not None:
+    #         self.main_window_manager.receive_event(event_type, data)
+    #     super(KabaretStandaloneGUISession, self).dispatch_event(event_type, **data)
