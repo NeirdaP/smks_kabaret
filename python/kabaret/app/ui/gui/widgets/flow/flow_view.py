@@ -428,13 +428,15 @@ class FlowContextView(FlowView):
     def view_type_name(cls):
         return 'Context'
 
+    #def __init__(self, session, view_id=None, hidden=False, area=None, oid=None, root_oid=None):
+
     def __init__(
-        self, session, main_window_manager, parent,
+        self, session, view_id=None, hidden=False, area=None,
     ):
         self._context_oid = self.get_context_oid()
         super(FlowContextView, self).__init__(
-            session, main_window_manager, parent,
-            self._context_oid, self._context_oid
+            session, view_id=view_id, hidden=hidden, area=area,
+            oid=self._context_oid, root_oid=self._context_oid
         )
 
         self.set_view_title("Kabaret Context")
