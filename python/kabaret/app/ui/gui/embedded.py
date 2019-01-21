@@ -47,9 +47,9 @@ class KabaretEmbeddedGUISession(KabaretSession):
             cluter_name=self._cluster_actor.get_cluster_name()
         )
 
-    def dispatch_event(self, event_type, **data):
-        if self.main_window_manager is not None:
-            self.main_window_manager.dispatch_event(event_type, data)
+    # def dispatch_event(self, event_type, **data):
+    #     if self.main_window_manager is not None:
+    #         self.main_window_manager.dispatch_event(event_type, data)
 
 
 class MayaEmbeddedSession(KabaretEmbeddedGUISession):
