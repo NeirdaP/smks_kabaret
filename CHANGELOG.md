@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.1.0b2] - 2019-02-05
+
+### Fixed
+
+python 3 compatibility
+
 ## [2.1.0b1] - 2019-01-18
 
 ### Changed

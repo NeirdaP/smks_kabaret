@@ -47,7 +47,7 @@ class DialogView(QtWidgets.QDialog, ViewMixin):
         '''
         return None
 
-class ToolBarView(QtWidgets.QToolBar, ViewMixin):
+class ToolBarView(ViewMixin, QtWidgets.QToolBar):
 
     def __init__(self, session, view_id=None, hidden=False, area=None):
         try:
@@ -58,8 +58,8 @@ class ToolBarView(QtWidgets.QToolBar, ViewMixin):
                     self.__class__.__name__
                 )
             )
-        QtWidgets.QToolBar.__init__(self, main_window)
         ViewMixin.__init__(self, session, view_id)
+        QtWidgets.QToolBar.__init__(self, main_window)
 
         # This is needed for layout state
         # Multi instance view types must use another policy
@@ -78,7 +78,7 @@ class ToolBarView(QtWidgets.QToolBar, ViewMixin):
         self.session.main_window_manager.main_window.removeToolBar(self)
         self.deleteLater()
 
-class DockedView(QtWidgets.QWidget, ViewMixin):
+class DockedView(ViewMixin, QtWidgets.QWidget):
 
     def __init__(self, session, view_id=None, hidden=False, area=None):
         try:
@@ -89,8 +89,8 @@ class DockedView(QtWidgets.QWidget, ViewMixin):
                     self.__class__.__name__
                 )
             )
-        QtWidgets.QWidget.__init__(self, parent)
         ViewMixin.__init__(self, session, view_id)
+        QtWidgets.QWidget.__init__(self, None)
 
         self._main_window_manager = session.main_window_manager
 

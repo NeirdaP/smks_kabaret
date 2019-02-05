@@ -72,7 +72,7 @@ class ScriptLine(QtWidgets.QWidget):
                 return call
 
         session = self.flow_view.session
-        oid = self.flow_view.page.current_oid()
+        oid = self.flow_view.flow_page.current_oid()
         text = call_text.strip()
         for cmd in [t.strip() for t in text.split(';')]:
             if not cmd:

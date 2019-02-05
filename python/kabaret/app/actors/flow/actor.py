@@ -163,7 +163,7 @@ class Is_Map(Cmd):
 @FlowCmds.cmd
 class Refs(Cmd):
     '''
-    Returns True if the given oid is a Map
+    Returns a list of oid referencing the given oid.
     '''
 
     def _decode(self, oid):
