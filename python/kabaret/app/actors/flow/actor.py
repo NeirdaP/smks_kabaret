@@ -504,11 +504,12 @@ class Get_Object_Actions(Cmd):
     Returns infos about the actions in the given oid.
     '''
 
-    def _decode(self, oid):
+    def _decode(self, oid, context=None):
         self.oid = oid
+        self.context = context
 
     @classmethod
-    def get_actions(cls, o, rel_path, without_dialog_only):
+    def get_actions(cls, o, rel_path, without_dialog_only, context):
         #print('GET ACTION FOR', o.oid())
         show_protected = False
         show_hidden = True
@@ -559,18 +560,23 @@ class Get_Object_Actions(Cmd):
 
     def _execute(self):
         o = self.actor().get_object(self.oid)
-        action_infos = self.get_actions(o, (), without_dialog_only=False)
+        action_infos = self.get_actions(
+            o, (),
+            without_dialog_only=False,
+            context=self.context
+        )
         return action_infos
 
 
 @FlowCmds.cmd
 class Get_Objects_Actions(Cmd):
     '''
-    Returns infos about the action commun to all oid in the given oid list.
+    Returns infos about the action common to all oids in the given oid list.
     '''
 
-    def _decode(self, oids):
+    def _decode(self, oids, context=None):
         self.oids = oids
+        self.context = context
 
     def _execute(self):
         actor = self.actor()
@@ -579,7 +585,9 @@ class Get_Objects_Actions(Cmd):
         for oid in self.oids:
             o = actor.get_object(oid)
             action_infos = Get_Object_Actions.get_actions(
-                o, (), without_dialog_only=True
+                o, (),
+                without_dialog_only=True,
+                context=self.context
             )
             for i, g, n, d in action_infos:
                 by_name[n].append((i, g, n, d))
