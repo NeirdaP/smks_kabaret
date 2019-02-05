@@ -6,11 +6,11 @@ from ...view import ViewMixin
 
 
 
-class DialogView(QtWidgets.QDialog, ViewMixin):
+class DialogView(ViewMixin, QtWidgets.QDialog):
 
     def __init__(self, session, view_id, parent_widget):
-        QtWidgets.QDialog.__init__(self, parent_widget)
         ViewMixin.__init__(self, session, view_id)
+        QtWidgets.QDialog.__init__(self, parent_widget)
 
         # This is needed for layout state
         # Multi instance view types must use another policy
