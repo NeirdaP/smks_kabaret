@@ -13,7 +13,7 @@ class ViewMixin(object):
         return cls.__name__
 
     def __init__(self, session, view_id=None):
-        super(ViewMixin, self).__init__()
+        object.__init__(self)
 
         self.session = session
         self._view_id = view_id or str(uuid.uuid4())
