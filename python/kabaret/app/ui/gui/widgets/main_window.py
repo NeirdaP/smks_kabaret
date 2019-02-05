@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import traceback
 
 from qtpy import QtWidgets, QtCore
@@ -161,27 +163,27 @@ class MainWindowManager(object):
             view.on_show()
 
     def register_view_type(self, Type):
-        print '!!! WARNING !!!'
-        print '!!! WARNING !!! session.main_window_manager.register_view_type() is deprecated !'
-        print '!!! WARNING !!! (You must use session.register_view_type() instead)'
-        print '!!! WARNING !!!'
+        print('!!! WARNING !!!')
+        print('!!! WARNING !!! session.main_window_manager.register_view_type() is deprecated !')
+        print('!!! WARNING !!! (You must use session.register_view_type() instead)')
+        print('!!! WARNING !!!')
         return self.session.register_view_type(Type)
 
     def add_view(self, type_name, area=None, visible=True, *view_args, **view_kwargs):
-        print '!!! WARNING !!!'
-        print '!!! WARNING !!! session.main_window_manager.add_view() is deprecated !'
-        print '!!! WARNING !!! (You must use session.add_view() instead)'
-        print '!!! WARNING !!!'
+        print('!!! WARNING !!!')
+        print('!!! WARNING !!! session.main_window_manager.add_view() is deprecated !')
+        print('!!! WARNING !!! (You must use session.add_view() instead)')
+        print('!!! WARNING !!!')
         if area is not None:
-            print '!!! WARNING !!!'
-            print '!!! WARNING !!! session.main_window_manager.add_view() is deprecated !'
-            print '!!! WARNING !!! The "area" kword is not supported anymore'
-            print '!!! WARNING !!!'
+            print('!!! WARNING !!!')
+            print('!!! WARNING !!! session.main_window_manager.add_view() is deprecated !')
+            print('!!! WARNING !!! The "area" kword is not supported anymore')
+            print('!!! WARNING !!!')
         if area is not None:
-            print '!!! WARNING !!!'
-            print '!!! WARNING !!! session.main_window_manager.add_view() is deprecated !'
-            print '!!! WARNING !!! The "visible" kword is not supported anymore'
-            print '!!! WARNING !!!'
+            print('!!! WARNING !!!')
+            print('!!! WARNING !!! session.main_window_manager.add_view() is deprecated !')
+            print('!!! WARNING !!! The "visible" kword is not supported anymore')
+            print('!!! WARNING !!!')
 
         return self.session.add_view(type_name, *view_args, **view_kwargs)
 
@@ -268,15 +270,15 @@ class MainWindowManager(object):
         using *args and **kwargs.
         If create is False, None is returned.
         '''
-        print '!!! WARNING !!!'
-        print '!!! WARNING !!! session.main_window_manager.find_view() is deprecated !'
-        print '!!! WARNING !!! (You must use session.find_view() instead)'
-        print '!!! WARNING !!!'
+        print('!!! WARNING !!!')
+        print('!!! WARNING !!! session.main_window_manager.find_view() is deprecated !')
+        print('!!! WARNING !!! (You must use session.find_view() instead)')
+        print('!!! WARNING !!!')
         if area is not None:
-            print '!!! WARNING !!!'
-            print '!!! WARNING !!! session.main_window_manager.find_view() is deprecated !'
-            print '!!! WARNING !!! The "area" kword is not supported anymore'
-            print '!!! WARNING !!!'
+            print('!!! WARNING !!!')
+            print('!!! WARNING !!! session.main_window_manager.find_view() is deprecated !')
+            print('!!! WARNING !!! The "area" kword is not supported anymore')
+            print('!!! WARNING !!!')
         return self.session.find_view(view_type_name, create=create, *create_args, **create_kwargs)
         # try:
         #     Type = self._view_types[view_type_name]

@@ -385,6 +385,6 @@ class KabaretSession(object):
         Sends an event to all views.
         '''
         #self.log('Event', event_type, data)
-        for view_id, view in self._views.iteritems():
+        for view_id, view in six.iteritems(self._views):
             view.receive_event(event_type, data)
 
