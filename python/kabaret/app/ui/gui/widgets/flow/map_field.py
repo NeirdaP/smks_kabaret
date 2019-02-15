@@ -401,7 +401,7 @@ class MapField(FlowField):
         tree = self.treeWidget()
 
         self._mapped_action_manager = ObjectActionMenuManager(
-            self.session, tree.show_action_dialog
+            self.session, tree.show_action_dialog, 'Flow.map'
         )
         self._mapped_action_menu = QtWidgets.QMenu(tree)
 
@@ -411,7 +411,7 @@ class MapField(FlowField):
         top_w.setLayout(top_lo)
 
         actions_menu = ObjectActionsMenu(
-            self.session, top_w, tree.show_action_dialog
+            self.session, top_w, tree.show_action_dialog, 'Flow.inline'
         )
         top_lo.addWidget(actions_menu)
 

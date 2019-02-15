@@ -100,12 +100,13 @@ class LS(Cmd):
 
     '''
 
-    def _decode(self, under, show_hidden=True, show_protected=False):
+    def _decode(self, under, show_hidden=True, show_protected=False, context=None):
         self.under_oid = under
         self.show_hidden = show_hidden
         self.show_protected = show_protected
+        self.context = context
 
-    def _get_relation_infos(self, relation):
+    def _get_relation_infos(self, o, relation):
         if not self.show_protected and relation.name.startswith('_'):
             return None
         if not self.show_hidden and relation.is_hidden():
@@ -118,8 +119,15 @@ class LS(Cmd):
             is_action = issubclass(relation.related_type, flow.Action)
             is_map = issubclass(relation.related_type, flow.MAP_TYPES)
 
-        if is_action and not relation.related_type.SHOW_IN_PARENT_DETAILS:
-            return None
+        if is_action:
+            action = getattr(o, relation.name)
+            allow = action.allow_context(self.context)
+            print('--->', allow, action.oid())
+            if allow is None:
+                if not relation.related_type.SHOW_IN_PARENT_DETAILS:
+                    return None
+            elif allow is False:
+                return None
 
         return (
             relation.name,
@@ -139,7 +147,7 @@ class LS(Cmd):
         o = actor.get_object(self.under_oid)
 
         related_info = [
-            self._get_relation_infos(relation)
+            self._get_relation_infos(o, relation)
             for relation in o._mng.relations()
         ]
         related_info = [i for i in related_info if i is not None]
@@ -525,11 +533,16 @@ class Get_Object_Actions(Cmd):
                 continue
 
             if issubclass(relation_related_type, flow.Action):
-                if not rel_path and not relation_related_type.SHOW_IN_PARENT_INLINE:
+                action = getattr(o, relation.name)
+                allow = action.allow_context(context)
+                if allow is False:
                     continue
+                if allow is None:
+                    if not rel_path and not relation_related_type.SHOW_IN_PARENT_INLINE:
+                        continue
 
                 if without_dialog_only:
-                    action = getattr(o, relation.name)
+                    #action = getattr(o, relation.name)
                     if action.needs_dialog():
                         continue
 
@@ -552,7 +565,8 @@ class Get_Object_Actions(Cmd):
                 action_infos.extend(
                     cls.get_actions(
                         getattr(o, relation.name), rel_path + (relation.name,),
-                        without_dialog_only=without_dialog_only
+                        without_dialog_only=without_dialog_only,
+                        context=str(context)+'>'
                     )
                 )
 
