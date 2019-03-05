@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.1.1] - 2019-03-05
+
+### Changed
+
+Dropped the beta status because why not.
+
+### Added
+
+#29 - Added context based GUI filtering for flow.Action
++ updated dev_studio.unittest_project.showcase with doc and examples.
+
 ## [2.1.0b3] - 2019-02-05
 
 ### Fixed
