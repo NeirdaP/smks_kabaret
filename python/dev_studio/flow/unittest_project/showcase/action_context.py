@@ -2,6 +2,11 @@
 
 from kabaret import flow
 
+USE_INGRID = True
+try:
+    from kabaret.ingrid.flow_objects import InGridConfig
+except ImportError:
+    USE_INGRID = False
 
 class DOAction(flow.Action):
 
@@ -84,6 +89,46 @@ class InGridCellAction(InGridAction):
     def allow_context(self, context):
         return context == 'InGrid.cell'
 
+class TestInGridConfig(InGridConfig):
+
+    _parent = flow.Parent()
+
+    def get_oid_with_actions(self):
+        return self._parent.oid()
+
+    def get_rows(self):
+        oid = self.get_oid_with_actions()
+        return [
+            dict(display=str(i), oid=oid)
+            for i in range(20)
+        ]
+
+    def get_columns(self):
+        oid = self.get_oid_with_actions()
+        return [
+            dict(display=c, oid=oid)
+            for c in 'ABCDEFGHIJKLMNOPQ'
+        ]
+
+    def get_cell(self, row, column):
+        oid = self.get_oid_with_actions()
+        return dict(
+            display='{}x{}'.format(row, column),
+            oid=oid,
+            bg=None,
+            fg=None,
+            icon=None,
+            ui=None,
+            align='center', # one of ['left', 'right', 'center']
+        )
+
+    # def get_actions(self, *row_column_pairs):
+    #     '''
+    #     Return a list of (label, action_oid) for the given list
+    #     of (row, cols)
+    #     '''
+    #     return []
+
 class InGridOnlyActions(flow.Object):
 
     label = flow.Label(
@@ -98,6 +143,11 @@ class InGridOnlyActions(flow.Object):
     ingrid_action = flow.Child(InGridAction)
 
     sep = flow.Separator()  # there's a layout bug, this is a workaround
+
+    _ingrid_config = flow.Child(TestInGridConfig)
+
+    def get_ingrid_config_oids(self):
+        return [self._ingrid_config.oid()]
 
 class ActionContextGroup(flow.Object):
 
