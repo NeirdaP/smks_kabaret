@@ -122,7 +122,6 @@ class LS(Cmd):
         if is_action:
             action = getattr(o, relation.name)
             allow = action.allow_context(self.context)
-            print('--->', allow, action.oid())
             if allow is None:
                 if not relation.related_type.SHOW_IN_PARENT_DETAILS:
                     return None
@@ -542,7 +541,6 @@ class Get_Object_Actions(Cmd):
                         continue
 
                 if without_dialog_only:
-                    #action = getattr(o, relation.name)
                     if action.needs_dialog():
                         continue
 
