@@ -9,10 +9,11 @@ from .ref_by import RefByWidget
 
 class ObjectActionMenuManager(object):
 
-    def __init__(self, session, action_callback):
+    def __init__(self, session, action_callback, context):
         super(ObjectActionMenuManager, self).__init__()
         self.session = session
         self.action_callback = action_callback
+        self.context = context
 
     def _update_menu(self, menu, actions, action_callback):
         last_group = None
@@ -34,8 +35,9 @@ class ObjectActionMenuManager(object):
                 else:
                     action.setIcon(icon)
 
-    def update_oid_menu(self, oid, menu):
-        actions_info = self.session.cmds.Flow.get_object_actions(oid)
+    def update_oid_menu(self, oid, menu, context=None):
+        context = context or self.context
+        actions_info = self.session.cmds.Flow.get_object_actions(oid, context)
         # =>  (
         #         relation.index,
         #         ui_group,
@@ -92,8 +94,9 @@ class ObjectActionMenuManager(object):
 
         return bool(actions)
 
-    def update_oids_menu(self, oids, menu):
-        actions_info = self.session.cmds.Flow.get_objects_actions(oids)
+    def update_oids_menu(self, oids, menu, context=None):
+        context = context or self.context
+        actions_info = self.session.cmds.Flow.get_objects_actions(oids, context)
 
         actions = []
         for index, group, path, data in actions_info:
@@ -123,10 +126,10 @@ class ObjectActionMenuManager(object):
 
 class ObjectActionsMenu(QtWidgets.QWidget):
 
-    def __init__(self, session, parent, action_callback):
+    def __init__(self, session, parent, action_callback, context):
         super(ObjectActionsMenu, self).__init__(parent)
         self._menu_manager = ObjectActionMenuManager(
-            session, action_callback
+            session, action_callback, context
         )
         self.session = session
 

@@ -84,6 +84,29 @@ class Action(Object):
 
         return ret
 
+    def allow_context(self, context):
+        '''
+        Override this to control where the action will be accessible.
+        Return True to allow the action in the given context, False to disallow it,
+        and None to fall back to legacy behavior (SHOW_IN_PARENT_* class attributes)
+
+        Default is to return None.
+
+        :param context: string. the context fetching the actions to show.
+        Usually the type name of the View, optionally followed by sub-categories.
+        The built-in Flow view will send:
+            Flow.details    the action's parent details representation
+            Flow.inline     the action's parent inline representation
+            Flow.indline>>> the inline representation of  (the number of '>' depicts the depth of the inline
+            action)
+        :return: True/False/None
+        '''
+        if context is None:
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.warning('Action.allow_context() with context=None ! {}'.format(self.oid()))
+        return None
+
     def needs_dialog(self):
         '''
         May be overriden by subclasses to return False if the action

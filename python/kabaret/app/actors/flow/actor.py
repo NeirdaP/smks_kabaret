@@ -100,12 +100,13 @@ class LS(Cmd):
 
     '''
 
-    def _decode(self, under, show_hidden=True, show_protected=False):
+    def _decode(self, under, show_hidden=True, show_protected=False, context=None):
         self.under_oid = under
         self.show_hidden = show_hidden
         self.show_protected = show_protected
+        self.context = context
 
-    def _get_relation_infos(self, relation):
+    def _get_relation_infos(self, o, relation):
         if not self.show_protected and relation.name.startswith('_'):
             return None
         if not self.show_hidden and relation.is_hidden():
@@ -118,8 +119,14 @@ class LS(Cmd):
             is_action = issubclass(relation.related_type, flow.Action)
             is_map = issubclass(relation.related_type, flow.MAP_TYPES)
 
-        if is_action and not relation.related_type.SHOW_IN_PARENT_DETAILS:
-            return None
+        if is_action:
+            action = getattr(o, relation.name)
+            allow = action.allow_context(self.context)
+            if allow is None:
+                if not relation.related_type.SHOW_IN_PARENT_DETAILS:
+                    return None
+            elif allow is False:
+                return None
 
         return (
             relation.name,
@@ -139,7 +146,7 @@ class LS(Cmd):
         o = actor.get_object(self.under_oid)
 
         related_info = [
-            self._get_relation_infos(relation)
+            self._get_relation_infos(o, relation)
             for relation in o._mng.relations()
         ]
         related_info = [i for i in related_info if i is not None]
@@ -504,11 +511,12 @@ class Get_Object_Actions(Cmd):
     Returns infos about the actions in the given oid.
     '''
 
-    def _decode(self, oid):
+    def _decode(self, oid, context=None):
         self.oid = oid
+        self.context = context
 
     @classmethod
-    def get_actions(cls, o, rel_path, without_dialog_only):
+    def get_actions(cls, o, rel_path, without_dialog_only, context):
         #print('GET ACTION FOR', o.oid())
         show_protected = False
         show_hidden = True
@@ -524,11 +532,15 @@ class Get_Object_Actions(Cmd):
                 continue
 
             if issubclass(relation_related_type, flow.Action):
-                if not rel_path and not relation_related_type.SHOW_IN_PARENT_INLINE:
+                action = getattr(o, relation.name)
+                allow = action.allow_context(context)
+                if allow is False:
                     continue
+                if allow is None:
+                    if not rel_path and not relation_related_type.SHOW_IN_PARENT_INLINE:
+                        continue
 
                 if without_dialog_only:
-                    action = getattr(o, relation.name)
                     if action.needs_dialog():
                         continue
 
@@ -551,7 +563,8 @@ class Get_Object_Actions(Cmd):
                 action_infos.extend(
                     cls.get_actions(
                         getattr(o, relation.name), rel_path + (relation.name,),
-                        without_dialog_only=without_dialog_only
+                        without_dialog_only=without_dialog_only,
+                        context=str(context)+'>'
                     )
                 )
 
@@ -559,18 +572,23 @@ class Get_Object_Actions(Cmd):
 
     def _execute(self):
         o = self.actor().get_object(self.oid)
-        action_infos = self.get_actions(o, (), without_dialog_only=False)
+        action_infos = self.get_actions(
+            o, (),
+            without_dialog_only=False,
+            context=self.context
+        )
         return action_infos
 
 
 @FlowCmds.cmd
 class Get_Objects_Actions(Cmd):
     '''
-    Returns infos about the action commun to all oid in the given oid list.
+    Returns infos about the action common to all oids in the given oid list.
     '''
 
-    def _decode(self, oids):
+    def _decode(self, oids, context=None):
         self.oids = oids
+        self.context = context
 
     def _execute(self):
         actor = self.actor()
@@ -579,7 +597,9 @@ class Get_Objects_Actions(Cmd):
         for oid in self.oids:
             o = actor.get_object(oid)
             action_infos = Get_Object_Actions.get_actions(
-                o, (), without_dialog_only=True
+                o, (),
+                without_dialog_only=True,
+                context=self.context
             )
             for i, g, n, d in action_infos:
                 by_name[n].append((i, g, n, d))
