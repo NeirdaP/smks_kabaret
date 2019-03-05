@@ -7,10 +7,10 @@ from setuptools import setup, find_packages
 #    (Major, Minor, [Micros]),
 #    [(releaselevel, serial)],
 # )
-#__version_info__ = ((1, 0, 0),)
+#__version_info__ = ((1, 0, 0), ())
 #__version_info__ = ((1, 0, 0),(rc,))
 #__version_info__ = ((1, 0, 0),(rc,1))
-__version_info__ = ((2, 1, 0), ('b', 3))
+__version_info__ = ((2, 1, 1), ())
 
 
 if 0:
@@ -45,12 +45,13 @@ setup(
     version=get_version(),
     description='VFX/Animation Studio Framework',
     long_description=long_description,
+    long_description_content_type="text/markdown",
     url='http://www.kabaretstudio.com',
     author='Damien dee Coureau',
     author_email='kabaret-dev@googlegroups.com',
     license='LGPLv3+',
     classifiers=[
-        'Development Status :: 4 - Beta',
+        'Development Status :: 5 - Production/Stable',
 
         'Topic :: Software Development :: Libraries :: Application Frameworks',
         'Topic :: Desktop Environment :: File Managers',
