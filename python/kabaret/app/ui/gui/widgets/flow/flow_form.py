@@ -55,7 +55,7 @@ class ObjectField(FlowField):
         w.setLayout(lo)
 
         actions_menu = ObjectActionsMenu(
-            self.session, w, tree.show_action_dialog
+            self.session, w, tree.show_action_dialog, 'Flow.inline'
         )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
@@ -371,7 +371,7 @@ class ObjectPreviewFied(FlowField):
         lo.addWidget(self._thumbnail, 100)
 
         self.actions_menu = ObjectActionsMenu(
-            self.session, w, tree.show_action_dialog
+            self.session, w, tree.show_action_dialog, 'Flow.inline'
         )
         w.layout().addWidget(self.actions_menu)
 
@@ -477,7 +477,8 @@ class ParentField(FlowField):
         if 0:
             # this is too many action everywhere, let's light it up.
             actions_menu = ObjectActionsMenu(
-                self.session, w, tree.show_action_dialog)
+                self.session, w, tree.show_action_dialog, 'Flow.inline'
+            )
             w.layout().addWidget(actions_menu)
             actions_menu.load_actions(self.oid)
 
@@ -590,7 +591,8 @@ class ConnectionField(ObjectField):
         w.layout().addWidget(self.b)
 
         actions_menu = ObjectActionsMenu(
-            self.session, w, tree.show_action_dialog)
+            self.session, w, tree.show_action_dialog, 'Flow.inline'
+        )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
@@ -643,7 +645,8 @@ class ActionField(FlowField):
         w.layout().addWidget(b, 100)
 
         actions_menu = ObjectActionsMenu(
-            self.session, w, tree.show_action_dialog)
+            self.session, w, tree.show_action_dialog, 'Flow.inline'
+        )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
@@ -713,7 +716,7 @@ class ParamField(FlowField):
         w.layout().addWidget(self._editor, stretch=100)
 
         actions_menu = ObjectActionsMenu(
-            self.session, w, tree.show_action_dialog
+            self.session, w, tree.show_action_dialog, 'Flow.inline'
         )
         w.layout().addWidget(actions_menu)
         w.layout().addStretch()
@@ -877,6 +880,7 @@ class FlowForm(FormTree):
             oid,
             show_hidden=self._config['show_hidden_relations'],
             show_protected=self._config['show_protected_relations'],
+            context='Flow.details'
         )
 
         last_group = None
