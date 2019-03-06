@@ -144,10 +144,12 @@ class Action(Object):
 
 class ConnectAction(Object):
     '''
-    Subclasses will want to overwrite:
-        - accept_label: return the label to show in GUI if the objects and urls are
-        acceptable, None otherwise.
-        - run: to do the job.
+    Subclasses will want to overwrite those methods:
+        - accept_label: 
+            return the label to show in GUI if the objects and urls are
+            acceptable, None otherwise.
+        - run: 
+            to do the job.
 
     The run method is guaranted to be called only if accept_label did not return None.
     '''
