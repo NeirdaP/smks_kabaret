@@ -21,7 +21,7 @@ cache your resources next to their usage code, just can keep calling
 You can inspect the available resources with :meth:`get_folder_names()`,
 :meth:`list_folder()` and :meth:`list_folder_paths()`
 
-.. alert::
+.. note::
 
     Files starting with an underscore ``_`` are ignored.
 
