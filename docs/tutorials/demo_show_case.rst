@@ -13,7 +13,7 @@ For this tutorial we assume you have installed kabaret in either options describ
 
 Kabaret uses various functionalities of `redis <https://redis.io>`_ and we will use a local redis-server to continue.
 You can download one from this `page <https://redis.io/download>`_
-(windows users can download `here <http://gitb.org/redis-for-windows/>`_) and start a server with the default configuration.
+(windows users can download `here <https://github.com/MicrosoftArchive/redis/releases>`_) and start a server with the default configuration.
 We will assume it is available at **localhost** on port **6379**.
 
 

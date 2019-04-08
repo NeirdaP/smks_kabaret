@@ -136,7 +136,7 @@ Now let's do something more interesting by subclassing the default style and reb
 .. code-block:: python
     :linenos:
 
-	from qtpy import QtGui
+    from qtpy import QtGui
     from kabaret.app.ui.gui.styles import dark
 
 
