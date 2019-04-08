@@ -66,94 +66,98 @@ class DetailAndInlineActions(flow.Object):
     action_3 = flow.Child(DAIAction)
 
 
-class InGridAction(flow.Action):
+if USE_INGRID:
 
-    def allow_context(self, context):
-        return context and context.startswith('InGrid')
+    class InGridAction(flow.Action):
 
-    def needs_dialog(self):
-        return False
+        def allow_context(self, context):
+            return context and context.startswith('InGrid')
 
-class InGridRowAction(InGridAction):
+        def needs_dialog(self):
+            return False
 
-    def allow_context(self, context):
-        return context == 'InGrid.row'
+    class InGridRowAction(InGridAction):
 
-class InGridColumnAction(InGridAction):
+        def allow_context(self, context):
+            return context == 'InGrid.row'
 
-    def allow_context(self, context):
-        return context == 'InGrid.column'
+    class InGridColumnAction(InGridAction):
 
-class InGridCellAction(InGridAction):
+        def allow_context(self, context):
+            return context == 'InGrid.column'
 
-    def allow_context(self, context):
-        return context == 'InGrid.cell'
+    class InGridCellAction(InGridAction):
 
-class TestInGridConfig(InGridConfig):
+        def allow_context(self, context):
+            return context == 'InGrid.cell'
 
-    _parent = flow.Parent()
+    class TestInGridConfig(InGridConfig):
 
-    def get_oid_with_actions(self):
-        return self._parent.oid()
+        _parent = flow.Parent()
 
-    def get_rows(self):
-        oid = self.get_oid_with_actions()
-        return [
-            dict(display=str(i), oid=oid)
-            for i in range(20)
-        ]
+        def get_oid_with_actions(self):
+            return self._parent.oid()
 
-    def get_columns(self):
-        oid = self.get_oid_with_actions()
-        return [
-            dict(display=c, oid=oid)
-            for c in 'ABCDEFGHIJKLMNOPQ'
-        ]
+        def get_rows(self):
+            oid = self.get_oid_with_actions()
+            return [
+                dict(display=str(i), oid=oid)
+                for i in range(20)
+            ]
 
-    def get_cell(self, row, column):
-        oid = self.get_oid_with_actions()
-        return dict(
-            display='{}x{}'.format(row, column),
-            oid=oid,
-            bg=None,
-            fg=None,
-            icon=None,
-            ui=None,
-            align='center', # one of ['left', 'right', 'center']
+        def get_columns(self):
+            oid = self.get_oid_with_actions()
+            return [
+                dict(display=c, oid=oid)
+                for c in 'ABCDEFGHIJKLMNOPQ'
+            ]
+
+        def get_cell(self, row, column):
+            oid = self.get_oid_with_actions()
+            return dict(
+                display='{}x{}'.format(row, column),
+                oid=oid,
+                bg=None,
+                fg=None,
+                icon=None,
+                ui=None,
+                align='center', # one of ['left', 'right', 'center']
+            )
+
+        # def get_actions(self, *row_column_pairs):
+        #     '''
+        #     Return a list of (label, action_oid) for the given list
+        #     of (row, cols)
+        #     '''
+        #     return []
+
+    class InGridOnlyActions(flow.Object):
+
+        label = flow.Label(
+            'Actions here are only visible inside a InGid view. '
+            'You will need to have <i>kabaret.ingrid</i> extension installed to test this.<br>'
+            '(Drop this group on a InGrid view to load it)<br>'
+            'Some are only visible in grid headers, some in grid cells.'
         )
+        row_only_action = flow.Child(InGridRowAction)
+        column_only_action = flow.Child(InGridColumnAction)
+        cell_action = flow.Child(InGridCellAction)
+        ingrid_action = flow.Child(InGridAction)
 
-    # def get_actions(self, *row_column_pairs):
-    #     '''
-    #     Return a list of (label, action_oid) for the given list
-    #     of (row, cols)
-    #     '''
-    #     return []
+        sep = flow.Separator()  # there's a layout bug, this is a workaround
 
-class InGridOnlyActions(flow.Object):
+        _ingrid_config = flow.Child(TestInGridConfig)
 
-    label = flow.Label(
-        'Actions here are only visible inside a InGid view. '
-        'You will need to have <i>kabaret.ingrid</i> extension installed to test this.<br>'
-        '(Drop this group on a InGrid view to load it)<br>'
-        'Some are only visible in grid headers, some in grid cells.'
-    )
-    row_only_action = flow.Child(InGridRowAction)
-    column_only_action = flow.Child(InGridColumnAction)
-    cell_action = flow.Child(InGridCellAction)
-    ingrid_action = flow.Child(InGridAction)
-
-    sep = flow.Separator()  # there's a layout bug, this is a workaround
-
-    _ingrid_config = flow.Child(TestInGridConfig)
-
-    def get_ingrid_config_oids(self):
-        return [self._ingrid_config.oid()]
+        def get_ingrid_config_oids(self):
+            return [self._ingrid_config.oid()]
 
 class ActionContextGroup(flow.Object):
 
     detail_only_actions = flow.Child(DetailOnlyActions)
     inline_only_actions = flow.Child(InlineOnlyActions)
     detail_and_inline_actions = flow.Child(DetailAndInlineActions)
-    ingrid_only_actions = flow.Child(InGridOnlyActions)
+    
+    if USE_INGRID:
+        ingrid_only_actions = flow.Child(InGridOnlyActions)
 
 
