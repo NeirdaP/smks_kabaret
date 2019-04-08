@@ -633,7 +633,7 @@ class KabaretSession(object):
 
         Every view will receive the event in their
         :meth:`receive_event` method.
-        
+
         :param event_type: the type of the event
         :param data: the data payload of the event
         '''
