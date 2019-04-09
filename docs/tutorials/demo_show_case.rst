@@ -13,7 +13,7 @@ For this tutorial we assume you have installed kabaret in either options describ
 
 Kabaret uses various functionalities of `redis <https://redis.io>`_ and we will use a local redis-server to continue.
 You can download one from this `page <https://redis.io/download>`_
-(windows users can download `here <http://gitb.org/redis-for-windows/>`_) and start a server with the default configuration.
+(windows users can download `here <https://github.com/MicrosoftArchive/redis/releases>`_) and start a server with the default configuration.
 We will assume it is available at **localhost** on port **6379**.
 
 
@@ -25,15 +25,7 @@ to package this code into a "studio" python package, as it will contain everythi
 Before learning how to do this in next tutorials, we will have a look at what kabaret looks like for the end user.
 
 In order to do so, we will run the 'dev_studio' that our developers use to test and showcase their functionalities.
-This python package should be available on PyPI but as for today it is not, so we will need to grab it from the source repository.
-
-Download `kabaret-master.zip <https://gitlab.com/kabaretstudio/kabaret/-/archive/master/kabaret-master.zip>`_ and locate this folder inside the archive:
-
-.. code-block:: shell
-    
-    kabaret-master.zip/kabaret-master/python/dev_studio
-
-Extract it somewhere and cd to the folder containing it (or add it to your PYTHONPATH). At this point you should be able to import both packages:
+This python package installs itself when you install kabaret so you should already be able to import both packages:
 
 .. code-block:: python
     :linenos:

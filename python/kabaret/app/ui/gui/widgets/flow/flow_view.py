@@ -4,7 +4,7 @@ from qtpy import QtWidgets, QtCore
 
 from ...icons import flow  # noqa # to be sure flow icons are registered.
 
-#!!from ..view import View
+# !!from ..view import View
 from ..widget_view import DockedView, DialogView
 
 from .. import event_filters
@@ -50,7 +50,7 @@ class FlowPage(QtWidgets.QWidget):
         self._source_view_id = None
         # self._dialogs = {}  # oid to dialg widget
 
-        #FIXME: wtf is this ?!? why isn't this in NavigationBar class ?!?
+        # FIXME: wtf is this ?!? why isn't this in NavigationBar class ?!?
         self.nav_bar.setAttribute(QtCore.Qt.WA_StyledBackground, True)
 
     def root_oid(self):
@@ -70,13 +70,13 @@ class FlowPage(QtWidgets.QWidget):
 
     def goto(self, oid):
         in_new_view = (
-            QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+                QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
         )
         self._navigator.goto(oid, in_new_view)
 
     def goto_connected(self, oid):
         in_new_view = (
-            QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+                QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
         )
         self._navigator.goto_parent_of(oid, in_new_view)
 
@@ -96,11 +96,11 @@ class FlowPage(QtWidgets.QWidget):
         #     return
 
         dialog = FlowDialogView(
-            self.session, 
-            view_id=None, 
-            source_view_id=self.view.view_id(), 
-            parent_widget=self.view, 
-            start_oid=action_oid, 
+            self.session,
+            view_id=None,
+            source_view_id=self.view.view_id(),
+            parent_widget=self.view,
+            start_oid=action_oid,
             root_oid=action_oid,
             form_config=self.form.config()
         )
@@ -140,7 +140,7 @@ class FlowPage(QtWidgets.QWidget):
                 target = self.view.view_id()
             view_type_name = result.get('goto_target_type', 'Flow')
             view = self.session.find_view(
-                view_type_name=view_type_name, 
+                view_type_name=view_type_name,
                 view_id=target
             )
             if view is None:
@@ -148,7 +148,7 @@ class FlowPage(QtWidgets.QWidget):
                 if target != '_NEW_':
                     new_view_id = target
                 view = self.session.add_view(
-                    view_type_name=view_type_name, 
+                    view_type_name=view_type_name,
                     view_id=new_view_id
                 )
             view.goto_request(goto_oid)
@@ -206,13 +206,13 @@ class FlowDialogView(DialogView):
         self.layout().addWidget(self.flow_page)
 
         sg = QtWidgets.QSizeGrip(self)
-        sg.setMinimumSize(5,5)
+        sg.setMinimumSize(5, 5)
         self.layout().addWidget(sg, 0, QtCore.Qt.AlignRight)
 
         self.installEventFilter(event_filters.EatEnterKeys())
         self.flow_page.form.viewport().installEventFilter(
             event_filters.MouseResizer(self)
-        )        
+        )
 
     def goto_request(self, oid):
         self.flow_page.goto(oid)
@@ -238,6 +238,7 @@ class FlowDialogView(DialogView):
 
     def on_action_result_close(self):
         self.accept()
+
 
 # class XX_FlowDialog(QtWidgets.QDialog):
 
@@ -335,7 +336,7 @@ class FlowView(DockedView):
     def get_view_state(self):
         self.setObjectName(self.view_id())
         self.dock_widget().setObjectName(self.view_id())
-        
+
         return dict(
             oid=self.flow_page.current_oid(),
             root_oid=self._root_oid,
@@ -352,7 +353,7 @@ class FlowView(DockedView):
 
         self._start_oid = oid
         self._root_oid = root_oid
-        self.flow_page._navigator._root_oid = root_oid # ugly !!! add a public api for that !
+        self.flow_page._navigator._root_oid = root_oid  # ugly !!! add a public api for that !
         self.flow_page.goto(oid)
 
     def set_show_references_relations(self, b):
@@ -418,6 +419,7 @@ class FlowView(DockedView):
     def goto_request(self, oid):
         self.flow_page.goto(oid)
 
+
 class FlowContextView(FlowView):
 
     @classmethod
@@ -428,10 +430,10 @@ class FlowContextView(FlowView):
     def view_type_name(cls):
         return 'Context'
 
-    #def __init__(self, session, view_id=None, hidden=False, area=None, oid=None, root_oid=None):
+    # def __init__(self, session, view_id=None, hidden=False, area=None, oid=None, root_oid=None):
 
     def __init__(
-        self, session, view_id=None, hidden=False, area=None,
+            self, session, view_id=None, hidden=False, area=None,
     ):
         self._context_oid = self.get_context_oid()
         super(FlowContextView, self).__init__(

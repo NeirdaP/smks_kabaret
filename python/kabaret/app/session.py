@@ -17,13 +17,72 @@ class SessionCmds(object):
         super(SessionCmds, self).__init__()
 
 class KabaretSession(object):
+    '''
+    This is the base class for all **kabaret** sessions.
+
+    You can use this class directly for headless sessions,
+    or use one of its subclasses (:class:`KabaretStandaloneGUISession`,
+    :class:`KabaretEmbeddedGuiSession`, :class:`MayaEmbeddedSession`, ...)
+
+    The session give access to commands provided by each Actors
+    in ``cmds.<ActorName>``:
+
+    .. code-block:: python
+
+        session.cmds.Cluster.connect(...)
+        session.cmds.Flow.ls(...)
+
+
+    If you want to use non-default Actors, you must subclass and
+    override the :meth:`_create_actors`.
+
+    .. note:: The logging api is a mess and will probably change.
+
+    .. automethod:: _create_actors
+    .. automethod:: _get_layout_state
+    .. automethod:: _set_layout_state
+
+    '''
 
     @staticmethod
     def parse_command_line_args(args):
         '''
-        Returns host, port, cluster_name found in the given args.
-        If -h is found or if parsing fails, a ValueError is raised with 
+        Returns session_name, host, port, cluster_name, database
+        number, password, debug mode, and remaining arguments
+        found in the given args.
+
+        If -h is found or if parsing fails, a ValueError is raised with
         usage description.
+
+        .. code-block:: python
+
+            if __name__ == '__main__':
+                # Parse command line arguments:
+                (
+                    session_name,
+                    host, port, cluster_name, db,
+                    password, debug,
+                    remaining_args
+                ) = KabaretSession.parse_command_line_args(argv[1:])
+
+                # Create the session and connect to cluster
+                session = SmksGuiSession(session_name=session_name, debug=debug)
+                session.cmds.Cluster.connect(
+                    host, port, cluster_name, db, password
+                )
+
+                # Have fun
+                do_something_awesome(session)
+
+        .. note::
+
+            This is subject for deprecation in favor of a more
+            versatile system where each Actor handles its command line
+            interface.
+
+            If you use this method, be sure to do it so you can
+            easily update in the future (DRY principle...)
+
         '''
         parser = argparse.ArgumentParser(
             description='Kabaret Session Arguments'
@@ -89,12 +148,14 @@ class KabaretSession(object):
 
     def add_log_file(self, filename, level=logging.INFO, mode="a", format=None, encoding="utf-8"):
         """
-        Add a log file which will store all logging message with the given level
-        :param filename
-        :param level
+        Add a log file which will store all logging messages with level ``level``
+
+        :param filename:
+        :param level:
         :param mode: "a" for appending or "w" for cleaning file before writing
-        :param encoding
-        :param format of the recording message, if None the default formatter is used
+        :param encoding:
+        :param format: format of the recording message, if None the default formatter is used
+
         :return: the created handler
         """
         handler = logging.FileHandler(filename, mode, encoding)
@@ -108,6 +169,13 @@ class KabaretSession(object):
         return handler
 
     def add_log_stream(self, level=logging.INFO, stream=None):
+        '''
+        Add a log stream for messages with level ``level``
+
+        :param level:
+        :param stream:
+        :return:
+        '''
         handler = logging.StreamHandler(stream)
         if format:
             formatter = logging.Formatter(format)
@@ -119,11 +187,20 @@ class KabaretSession(object):
         return handler
 
     def is_gui(self):
+        '''
+        Returns True if this session has a graphical user
+        interface.
+
+        :return: bool
+        '''
         return False
 
     def add_ticked(self, callable):
         '''
-        Register a callable with no args to be called periodically.
+        Register a callable with no args to be called in the
+        :meth:`tick` method.
+
+        Actors can use this to setup *periodic* calls.
         '''
         try:
             self._ticked.remove(callable)
@@ -132,6 +209,15 @@ class KabaretSession(object):
         self._ticked.append(callable)
 
     def tick(self):
+        '''
+        Trigger all ticked function (see :meth:`add_ticked`)
+
+        The **Cluster** actor relies on this for event processing.
+
+        GUI sessions should setup a timer to periodically call
+        this. Headless sessions should call this at key moments.
+
+        '''
         for ticked in self._ticked:
             try:
                 ticked()
@@ -148,16 +234,45 @@ class KabaretSession(object):
 
     def _create_actors(self):
         '''
-        Instanciate the session actors.
-        Subclasses can override this to install customs actors or
-        replace default ones.
+        Instantiates the session actors.
+
+        Subclasses can override this to install customs Actors.
+
+        If you do not want to get ride of the default Actors,
+        you should call the base implementation:
+
+        .. code-block:: python
+
+            def _create_actors(self):
+                # Ensure default actors are created:
+                super(MySession, self)._create_actors()
+
+                # Add custom actors:
+                MyAwesomeActor(self)
+                SomeDopeExtensionActor(self)
+
+
         '''
         Flow(self)
 
     def session_name(self):
+        '''
+        Returns the session name, typically displayed in GUI.
+
+        :return: string
+        '''
         return self._session_name
 
     def session_uid(self):
+        '''
+        Returns a unique identifier for this session.
+
+        The value is built using the current user, the session name,
+        the session process id and the computer network name.
+
+        :return: string
+        '''
+
         return '%s:%s-%r@%s' % (
             getpass.getuser(),
             self._session_name,
@@ -166,6 +281,12 @@ class KabaretSession(object):
         )
 
     def _register_actor(self, actor):
+        '''
+        This is used upon Actor creation to bind them to the session.
+
+        :param actor: the actor to register
+        :return: None
+        '''
         actor_name = actor.actor_name
         self.log(
             self._session_name,
@@ -176,9 +297,31 @@ class KabaretSession(object):
         setattr(self.cmds, actor_name, actor.cmds)
 
     def get_actor_names(self):
+        '''
+        Returns the name of each Actor in this session.
+
+        :return: list of strings
+        '''
         return sorted(self._actors.keys())
 
     def get_actor(self, actor_name):
+        '''
+        Returns the actore with name ``actor_name``
+
+        .. warning::
+
+            This is intended for actor dependency, for example
+            when a *Schedule* actor needs to access a *Users* actor.
+
+            The right way to *use* actors is by call its commands,
+            available in ``session.cmds.<ActorName>.<command_name>()``
+
+            This method is a weakness in the design of kabaret and may
+            disappear in the future.
+
+        :param actor_name: name of the Actor to return
+        :return: :class:`kabaret.app._actor.Actor` subclass instance.
+        '''
         return self._actors[actor_name]
 
     #
@@ -186,35 +329,77 @@ class KabaretSession(object):
     #
     def register_view_types(self):
         '''
-        Subclasses can register view types and create defaults view here.
-        Use:
-            type_name = self.register_view_type(MyViewType)
-        to register a view type.
-        
-        And optionally:
-            view = self.add_view(type_name)
-        to create a default view.
+        Register all the view types available in the session.
+
+        Subclasses can override this to install customs Views.
+        (This is automatically called by GUI sessions)
+
+        If you do not want to get ride of the default Views,
+        you should call the base implementation:
+
+        .. code-block:: python
+
+            def register_view_types(self):
+                # Ensure default views are registered/created:
+                super(MySession, self).register_view_types()
+
+                # Add custom views:
+                type_name = self.register_view_type(MyAwesomeView)
+                default_view = self.add_view(type_name)
+
         '''
         pass
 
     def register_view_type(self, ViewType):
+        '''
+        Registers a View type so that the session can create
+        this kind of View with :meth:`add_view`.
+
+        You should not need to call this outside :meth:`register_view_types`
+        (but who am I to judge ;) ).
+
+        :param ViewType: the :class:`kabaret.app.ui.view.View` subclass to register.
+        :return: string: the registration name.
+        '''
         view_type_name = ViewType.view_type_name()
         self._view_types[view_type_name] = ViewType
         return view_type_name
 
     def declare_view(self, view):
         '''
-        This must be called by view instances uppon creation
+        This is called by every View at initialization and should
+        not be used for anything else.
         '''
         self._views[view.view_id()] = view
 
     def forget_view(self, view):
         '''
-        This must be called by view instances uppon desctruction
+        This is called by View instances upon destruction and should
+        not be used for anything else.
         '''
         self._views.pop(view.view_id())
 
     def add_view(self, view_type_name, view_id=None, *view_args, **view_kwargs):
+        '''
+        Adds a view to the session.
+
+        The ``view_type_name`` must have already been registered by a call
+        to :meth:`register_view_type`
+
+        The ``view_id`` is optional. If not **None**, the value can be
+        used to find a specific view with :meth:`find_view`.
+
+        All extra arguments and keyword arguments are passed to the view
+        constructor, notably the ``hidden`` and ``area`` arguments
+        available for most GUI Views.
+
+        :param view_type_name: value returned by :meth:`register_view_type`
+        :param view_id: optional id to set on the view.
+        :param view_args: passed to the view constructor.
+        :param view_kwargs: passed to the view constructor.
+
+        :return: the created View.
+        '''
         try:
             ViewType = self._view_types[view_type_name]
         except KeyError:
@@ -225,6 +410,12 @@ class KabaretSession(object):
         return view
 
     def view_type_count(self, view_type_name):
+        '''
+        Returns the number of existing views with the given ``view_type_name``
+
+        :param view_type_name: value returned by :meth:`register_view_type`
+        :return: int
+        '''
         return len([
             v for v in self._views.values()
             if v.view_type_name() == view_type_name
@@ -232,13 +423,16 @@ class KabaretSession(object):
 
     def find_view(self, view_type_name=None, view_id=None, create=False, *args, **kwargs):
         '''
-        Returns the first view with the specified view_type_name and/or the specified view_id.
-        The view_id may be None to match any view_id.
+        Returns the first view with ``view_type_name`` and/or ``view_id``.
 
-        If create is True and no existsing view in found, create one in the given area
-        using view_id, *args and **kwargs.
+        If ``view_id`` is **None**, any ``view_id`` will match.
 
-        If create is False, None is returned.
+        If ``create`` is **True** and no existing view is found,
+        a new ``view_type_name`` view in created with ``view_id``,
+        ``*args`` and ``**kwargs`` by a call to :meth:`add_view`.
+
+        If no existing view is found and create is **False**, **None** is returned.
+
         '''
         if view_type_name is not None:
             try:
@@ -264,21 +458,32 @@ class KabaretSession(object):
     def _get_layout_state(self):
         '''
         Subclasses with GUI must override this to return a state valid
-        for self._set_layout_state(state)
+        for :meth:`_set_layout_state`.
+        (:class:`KabaretStandaloneGUISession` does.)
+
+        :return: a json serializable object describing the current UI state.
         '''
         return None
 
     def _set_layout_state(self, state):
         '''
         Subclasses with GUI must implement this to restore the GUI
-        state.
+        state described by ``state``.
+        (:class:`KabaretStandaloneGUISession` does.)
 
-        The state argument is the return value of a call to 
-        self._get_layout_state()
+        The ``state`` argument is the return value of a call to
+        :meth:`_get_layout_state`
         '''
         raise NotImplementedError()
 
     def get_views_state(self):
+        '''
+        Returns the state of all views.
+
+        The return value can be used as argument for
+        :meth:`set_views_state` to restore all the views
+        to this state.
+        '''
         views = []
         for view_id, view in six.iteritems(self._views):
             view_state = view.get_view_state()
@@ -294,6 +499,12 @@ class KabaretSession(object):
         return state
 
     def set_views_state(self, state):
+        '''
+        Restores the views to the state described by ``state``
+
+        The ``state`` value must be one returned by
+        :meth:`get_views_state`
+        '''
         for view in self._views.values():
             view.delete_view()
         self._views.clear()
@@ -341,28 +552,53 @@ class KabaretSession(object):
         self.logger.log(level, message, *args, extra=extra, **kwargs)
 
     def close(self):
+        '''
+        Kills all actors by calling their ``die()`` method
+
+        '''
         for actor in self._actors.values():
             actor.die()
 
     def _on_cluster_connected(self):
+        '''
+        Called by the Cluster actor when the connection is
+        first established.
+
+        This method will notify all actors by calling their
+        :meth:`on_session_connected` method.
+
+        You should not need to call nor to override this.
+        '''
         for actor in self._actors.values():
             actor.on_session_connected()
 
     def channels_subscribe(self, **channels_callbacks):
         '''
         Register some handlers for the given channels.
-        The handlers will be called with one arg, the message.
+
+        Views use this to subscribe to events emitted by actors
+        (from this session or any session in the cluster)
+
+        The handlers will be called with one arg: ``message``.
+
         The message is a dict like:
+
+        .. code-block:: python
+
             {
                 'channel': channel_name',
                 'type': subscription_type  # 'subscribe' or 'psubscribe'
                 'data': message_data,
 
             }
+
         Beware that if a string was sent as data, message_data will be the 
         byte encoded string. You need to decode it with:
-            message_data.decode('utf8')
-        Returns a callable w/o arg that will unregister those handlers.
+        ``message_data.decode('utf8')``
+
+        Returns a callable without argument that will unregister those handlers
+        when called.
+
         '''
         # WARNING: should'nt we use cmds only on actors ?!?
         # -> No, this it not to be used by the client code (cli, ui, gui...),
@@ -371,11 +607,22 @@ class KabaretSession(object):
         return self._cluster_actor.channels_subscribe(**channels_callbacks)
 
     def broadcast(self, *words):
+        '''
+        Broadcasts a messages to all session in the cluster.
+
+        :param words: the words of the message.
+        '''
         # FIXME: Clarify if this should use the Cluster cmd or not. If clients
         # (cli, gui, ...) have a need for the command, etc...
         self._cluster_actor.broadcast(*words)
 
     def publish(self, **channels_messages):
+        '''
+        Published messages to channels
+
+        :param channels_messages: a map of ``{channel:message}``
+
+        '''
         # FIXME: Clarify if this should use the Cluster cmd or not. If clients
         # (cli, gui, ...) have a need for the command, etc...
         self._cluster_actor.publish(**channels_messages)
@@ -383,6 +630,12 @@ class KabaretSession(object):
     def dispatch_event(self, event_type, **data):
         '''
         Sends an event to all views.
+
+        Every view will receive the event in their
+        :meth:`receive_event` method.
+
+        :param event_type: the type of the event
+        :param data: the data payload of the event
         '''
         #self.log('Event', event_type, data)
         for view_id, view in six.iteritems(self._views):

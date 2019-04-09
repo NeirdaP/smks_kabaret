@@ -14,6 +14,16 @@ The **kabaret.script_view** `package <https://pypi.org/project/kabaret.script_vi
 
 A geek tool for the mass, a must have for the Geeks :D
 
+InGrid Objects and View
+-----------------------
+.. note:: This is a work in progress. API is not finalized.
+
+The **kabaret.ingrid** `package <https://pypi.org/project/kabaret.ingrid/>`_ is a Flow and GUI extension. 
+It contains Flow objects that let you configure a *Grid* of Flow object, and a new View to visualise and edit them.
+
+The uses will be able to drop Object on InGrid views to discover and load configurations, as well as 
+use Action in the Flow that opens new InGrid views with a specific configuration.
+
 Gantt Objects and View
 ----------------------
 .. note:: This is a work in progress and may not be available at the time you read it.
