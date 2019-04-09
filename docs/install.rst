@@ -1,19 +1,27 @@
 Installation
 ============
 
+**kabaret** will run with most python versions (2.7+, 3.3+).
 
 You will need **pip** to install kabaret.
-If you don't have it yet:
+Recent versions of python have it pre-installed, you can test its availability by importing it:
 
+.. code-block:: python
+    :linenos:
+
+    import pip
+
+If nothing happens, you're good to go. But if an `ImportError` is raised, you will need to install **pip**.
 Download the file `get-pip.py <https://bootstrap.pypa.io/get-pip.py>`_ then run
-the following::
+the following:
+::
 	python get-pip.py
 
-That's it.
+That's it, **pip** is now installed.
 If you want to know more about pip you can read its 
 `documentation <https://pip.pypa.io/en/stable/installing/>`_
 
-As any other package, **Kabaret** can be installed in your python's 
+As any other package, **kabaret** can be installed in your python's 
 site-package and then used after a simple "`import kabaret`".
 
 This is convenient if you have administrator privileges on your python 
@@ -35,6 +43,10 @@ The local installation is the most straightforward and can be used to discover K
 ::
 	python -m pip install -U kabaret
 
+If you don't have a Qt wrapper installed, you can install PySide2 (or any other one available for your python version):
+::
+	python -m pip install PySide2
+
 You can now follow the  `first <./tutorials/demo_show_case.html>`_ tutorial.
 
 Shared
@@ -44,6 +56,10 @@ A shared installation puts **kabaret** and all its dependencies in a folder of y
 ::
 	mkdir ./KABARET_INSTALL
 	pip install --install-option="--prefix=./KABARET_INSTALL" -U kabaret
+
+Depending on your setup, you may want to install a Qt wrapper there too:
+::
+	pip install --install-option="--prefix=./KABARET_INSTALL" PySide2
 
 In order to use this installation, you will need to either configure your 
 PYTHONPATH environment variable::
@@ -60,4 +76,40 @@ create a separate shared installation for each one to avoid issues regarding com
 
 Dev
 ---
-clone the repo, follow instructions in cmds/README.txt
+Clone the repo, follow instructions in cmds/README.txt (might be outdated).
+
+Don't forget to join us on the `discord <https://www.kabaretstudio.com/support>`_, that's where the help is ! 
+
+
+Dependencies
+------------
+
+Automatic
+^^^^^^^^^
+
+When installing kabaret with pip, those packages will automatically be installed as 
+dependecies:
+    - redis (<3.0.0)
+    - qtpy
+    - six
+
+Manual
+^^^^^^
+
+You will need a pre-installed Qt Wrapper: PyQt4, PyQt5, PySide or PySide2. 
+If you don't know which one you to use, you can go with PySide2:
+::
+	python -m pip install PySide2
+
+Extra
+^^^^^
+
+Kabaret uses various functionalities of `redis <https://redis.io>`_.
+You can download one from this `page <https://redis.io/download>`_
+(windows users can download `here <https://github.com/MicrosoftArchive/redis/releases>`_) and start a server with the default configuration, it will be far enough for testing.
+
+You can also get a free online redis instance at `redislab.com <https://redislabs.com/>`_.
+
+When deploying kabaret into production, we recommand getting acquainted with redis management, 
+most notably with the `persistence <https://redis.io/topics/persistence>`_ options.
+The bare minimum is probably to ensure your server dumps to a file that you backup every now and then.

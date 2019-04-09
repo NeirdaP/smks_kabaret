@@ -136,6 +136,7 @@ Now let's do something more interesting by subclassing the default style and reb
 .. code-block:: python
     :linenos:
 
+    from qtpy import QtGui
     from kabaret.app.ui.gui.styles import dark
 
 
@@ -145,10 +146,10 @@ Now let's do something more interesting by subclassing the default style and reb
             super(MyStyle, self).apply(widget)
 
             palette = widget.palette()
-            palette.setColor(palette.Window, '#556')
-            palette.setColor(palette.Base, '#335')
-            palette.setColor(palette.Highlight, '#002')
-            palette.setColor(palette.HighlightedText, '#88D')
+            palette.setColor(palette.Window, QtGui.QColor('#556'))
+            palette.setColor(palette.Base, QtGui.QColor('#335'))
+            palette.setColor(palette.Highlight, QtGui.QColor('#002'))
+            palette.setColor(palette.HighlightedText, QtGui.QColor('#88D'))
             widget.setPalette(palette)
 
 
