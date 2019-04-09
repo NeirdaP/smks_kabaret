@@ -98,13 +98,13 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         stylesheet = ""
         if 'header_color' in style:
             stylesheet += \
-                'QHeaderView::section {'\
-                '   background-color: rgb(%d,%d,%d);'\
+                'QHeaderView::section {' \
+                '   background-color: rgb(%d,%d,%d);' \
                 '}' % style.get('header_color')
         if 'background_color' in style:
             stylesheet += \
-                'QTreeView[table = "true"] {'\
-                '   background-color: rgb(%d,%d,%d);'\
+                'QTreeView[table = "true"] {' \
+                '   background-color: rgb(%d,%d,%d);' \
                 '}' % style.get('background_color')
         if stylesheet:
             self.setStyleSheet(stylesheet)
@@ -161,7 +161,7 @@ class MapFieldTree(QtWidgets.QTreeWidget):
             event.ignore()
             return
         if self.session.cmds.Flow.can_handle_mime_formats(
-            event.mimeData().formats()
+                event.mimeData().formats()
         ):
             event.acceptProposedAction()
         else:
@@ -169,7 +169,7 @@ class MapFieldTree(QtWidgets.QTreeWidget):
 
     def dragMoveEvent(self, event):
         if self.session.cmds.Flow.can_handle_mime_formats(
-            event.mimeData().formats()
+                event.mimeData().formats()
         ):
             event.acceptProposedAction()
         else:
@@ -182,13 +182,13 @@ class MapFieldTree(QtWidgets.QTreeWidget):
         oids, urls = self.session.cmds.Flow.from_mime_data(md)
 
         if not oids and not urls:
-            return False    # let the event propagate up
+            return False  # let the event propagate up
 
         connection_targets = self.session.cmds.Flow.get_connection_targets(
             self.field.oid, oids, urls
         )
         if not connection_targets:
-            return False    # let the event propagate up
+            return False  # let the event propagate up
 
         if len(connection_targets) == 1:
             target_oid, label, icon = connection_targets[0]
@@ -202,10 +202,10 @@ class MapFieldTree(QtWidgets.QTreeWidget):
             a = m.addAction(label)
             a.triggered.connect(
                 lambda
-                toggled=None,
-                target_oid=target_oid,
-                oids=oids,
-                urls=urls: self.field.do_connect(
+                    toggled=None,
+                    target_oid=target_oid,
+                    oids=oids,
+                    urls=urls: self.field.do_connect(
                     target_oid, oids, urls)
             )
             icon = self.field._get_icon(icon_name)
@@ -225,7 +225,7 @@ class MapFieldTree(QtWidgets.QTreeWidget):
             self.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
             self.customContextMenuRequested.emit(e.pos())
             self.setContextMenuPolicy(QtCore.Qt.DefaultContextMenu)
-            
+
     def mouseMoveEvent(self, e):
         if not e.buttons() & QtCore.Qt.LeftButton:
             e.ignore()
@@ -313,7 +313,6 @@ class MapField(FlowField):
         self._mapped_action_manager = None
         self._mapped_action_menu = None
         self._map_tree = None
-        self._lock = False
         super(MapField, self).__init__(parent, session, oid, ui_config)
 
     def goto(self):
@@ -426,9 +425,7 @@ class MapField(FlowField):
         self.show_may_have_children()
 
     def _on_mapped_double_clicked(self, item, col):
-        if not self._lock:  # avoid double goto
-            self.treeWidget().goto(item.oid)
-            self._lock = True
+        self.treeWidget().goto(item.oid)
 
     def _on_mapped_context_menu(self, point):
         if self._map_tree:
@@ -460,7 +457,7 @@ class MapField(FlowField):
                 )
 
     def do_connect(self, target_oid, source_oids, source_urls):
-        #print("Connecting", target_oid, source_oids, source_urls)
+        # print("Connecting", target_oid, source_oids, source_urls)
         self.session.cmds.Flow.connect(
             target_oid, source_oids, source_urls
         )
