@@ -8,6 +8,7 @@ Documentation minor improvements: issue #36 #38 #39 #40
 
 ### Fixed
 
+issue #24 - Ctrl+Click on map item works only once.
 issue #37 - dev_studio UnittestProject wouldn't work without kabaret.ingrid installed.
 
 ## [2.1.1] - 2019-03-05
