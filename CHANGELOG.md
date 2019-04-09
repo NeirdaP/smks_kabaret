@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.1.2] - 2019-04-09
+
+### Changed
+
+Documentation minor improvements: issue #36 #38 #39 #40
+
+### Fixed
+
+issue #37 - dev_studio UnittestProject wouldn't work without kabaret.ingrid installed.
+
 ## [2.1.1] - 2019-03-05
 
 ### Changed
