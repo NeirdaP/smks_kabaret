@@ -96,9 +96,10 @@ class DynamicMap(Object):
 
         The _style value in the row must be a dict with those optional keys:
             - icon: the icon in first column
-            - <col_name>_icon: the icon in column <col_name>
             - background-color: the whole row background-color
+            - foreground-color: the row font color
 
+            - <col_name>_<property>: set the <property> style in column <col_name> (example: 'name_icon')
         '''
         # TODO: implement another method for 'thumbnail' view
         # TODO: sort rows
@@ -135,10 +136,12 @@ class DynamicMap(Object):
         The 'row' dict contains values for all columns and may be used to decide
         of the style but not to be edited.
 
-        Potential keys are:
+        The _style value in the row must be a dict with those optional keys:
             - icon: the icon in first column
-            - <col_name>_icon: the icon in column <col_name>
             - background-color: the whole row background-color
+            - foreground-color: the row font color
+
+            - <col_name>_<property>: set the <property> style in column <col_name> (example: 'name_icon')
         '''
         pass
 
@@ -507,9 +510,10 @@ class OLD_HASH_Map(Object):
 
         The _style value in the row must be a dict with those optional keys:
             - icon: the icon in first column
-            - <col_name>_icon: the icon in column <col_name>
             - background-color: the whole row background-color
+            - foreground-color: the row font color
 
+            - <col_name>_<property>: set the <property> style in column <col_name> (example: 'name_icon')
         '''
         # TODO: implement another method for 'thumbnail' view
         page_num = self.current_page_num()
@@ -544,10 +548,12 @@ class OLD_HASH_Map(Object):
         The 'row' dict contains values for all columns and may be used to decide
         of the style but not to be edited.
 
-        Potential keys are:
+        The _style value in the row must be a dict with those optional keys:
             - icon: the icon in first column
-            - <col_name>_icon: the icon in column <col_name>
             - background-color: the whole row background-color
+            - foreground-color: the row font color
+
+            - <col_name>_<property>: set the <property> style in column <col_name> (example: 'name_icon')
         '''
         pass
 
