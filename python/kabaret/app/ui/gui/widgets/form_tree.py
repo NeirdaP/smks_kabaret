@@ -198,6 +198,7 @@ class FormField(FormItem):
             tree.setFirstItemColumnSpanned(self, True)
         self.setTextAlignment(col, alignment)
 
+
 class FormTree(QtWidgets.QTreeWidget):
 
     def __init__(self, parent):
