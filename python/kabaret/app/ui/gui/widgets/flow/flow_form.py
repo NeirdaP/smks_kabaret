@@ -937,7 +937,7 @@ class FlowForm(FormTree):
                 )
 
             # update gui at each child creation
-            yield related_oid
+            yield
 
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
@@ -956,7 +956,7 @@ class FlowForm(FormTree):
         if len(maps) == 1:
             # Find a better way to implement the default expand in the map
             maps[0].setExpanded(True)
-        yield oid
+        yield
 
     def _build_step(self):
         if self._builder:
