@@ -833,6 +833,10 @@ class FlowForm(FormTree):
         )
 
         self.setDragEnabled(True)
+        self._builder = None
+        self._build_timer = QtCore.QTimer()
+        self._build_timer.setSingleShot(True)
+        self._build_timer.timeout.connect(self._build_step)
 
     def configure(
         self,
@@ -873,7 +877,7 @@ class FlowForm(FormTree):
 
         return mime_data
 
-    def _build(self, oid, parent_item):
+    def _build_generator(self, oid, parent_item):
         session = self.page.session
 
         relations, mapped_names = session.cmds.Flow.ls(
@@ -888,8 +892,8 @@ class FlowForm(FormTree):
         create_groups = self._config.get('group_relations', False)
         maps = []
         for (
-            relation_name, relation_type,
-            is_action, is_map, ui_config,
+                relation_name, relation_type,
+                is_action, is_map, ui_config,
         ) in relations:
             related_oid = oid + '/' + relation_name
             if create_groups:
@@ -933,7 +937,7 @@ class FlowForm(FormTree):
                 )
 
             # update gui at each child creation
-            QtWidgets.QApplication.processEvents()
+            yield related_oid
 
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
@@ -952,6 +956,22 @@ class FlowForm(FormTree):
         if len(maps) == 1:
             # Find a better way to implement the default expand in the map
             maps[0].setExpanded(True)
+        yield oid
+
+    def _build_step(self):
+        if self._builder:
+            try:
+                self._builder.next()
+            except StopIteration:
+                self._builder = None
+            else:
+                self._build_timer.start(60)
+
+    def _build(self, oid, parent_item):
+        if self._build_timer.isActive():
+            self._build_timer.stop()
+        self._builder = self._build_generator(oid, parent_item)
+        self._build_timer.start(30)
 
     def open(self, oid):
         self.page.open(oid)
