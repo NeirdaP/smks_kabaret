@@ -833,7 +833,7 @@ class FlowForm(FormTree):
         )
 
         self.setDragEnabled(True)
-        self._builder = None
+        self._builders = []
         self._build_timer = QtCore.QTimer()
         self._build_timer.setSingleShot(True)
         self._build_timer.timeout.connect(self._build_step)
@@ -959,18 +959,17 @@ class FlowForm(FormTree):
         yield
 
     def _build_step(self):
-        if self._builder:
+        if self._builders:
             try:
-                self._builder.next()
+                self._builders[-1].next()
             except StopIteration:
-                self._builder = None
-            else:
-                self._build_timer.start(60)
+                self._builders.pop(-1)
+            self._build_timer.start(60)
 
     def _build(self, oid, parent_item):
         if self._build_timer.isActive():
             self._build_timer.stop()
-        self._builder = self._build_generator(oid, parent_item)
+        self._builders.append(self._build_generator(oid, parent_item))
         self._build_timer.start(30)
 
     def open(self, oid):
