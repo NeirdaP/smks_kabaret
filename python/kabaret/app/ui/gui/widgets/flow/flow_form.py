@@ -969,6 +969,8 @@ class FlowForm(FormTree):
     def _build(self, oid, parent_item):
         if self._build_timer.isActive():
             self._build_timer.stop()
+        if parent_item is self:
+            self._builders = []
         self._builders.append(self._build_generator(oid, parent_item))
         self._build_timer.start(30)
 
