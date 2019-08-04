@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.1.3] - 2019-07-15
+
+### Fixed
+
+issue #43 - MapField summary refresh after touch()
+
 ## [2.1.2] - 2019-04-09
 
 ### Changed
