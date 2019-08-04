@@ -54,7 +54,7 @@ class ToolBarView(ViewMixin, QtWidgets.QToolBar):
             main_window = session.main_window_manager.main_window
         except AttributeError:
             raise TypeError(
-                'The "%s" view cannont be used in a session without a main_window'%(
+                'The "%s" view cannont be used in a session without a main_window' % (
                     self.__class__.__name__
                 )
             )
@@ -78,6 +78,7 @@ class ToolBarView(ViewMixin, QtWidgets.QToolBar):
         self.session.main_window_manager.main_window.removeToolBar(self)
         self.deleteLater()
 
+
 class DockedView(ViewMixin, QtWidgets.QWidget):
 
     def __init__(self, session, view_id=None, hidden=False, area=None):
@@ -96,7 +97,8 @@ class DockedView(ViewMixin, QtWidgets.QWidget):
 
         # Menu
         self.menubar = QtWidgets.QMenuBar(self)
-        self.view_menu = self.menubar.addMenu(self.view_title())
+        self.view_menu = QtWidgets.QMenu(self.view_title())
+        self.menubar.addMenu(self.view_menu)
 
         # Tools
         self._header_tools = {}
