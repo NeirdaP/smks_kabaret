@@ -566,6 +566,7 @@ class ConnectionField(ObjectField):
             self.delete_all_children()
             self.ensure_children_built()
             self.setExpanded(True)
+        self._summary.load_summary(self.oid)
 
     def build(self):
         # we may have 0 buttons, so ensure a default minimum size:
@@ -596,9 +597,9 @@ class ConnectionField(ObjectField):
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
-        summary = ObjectSummary(self.session, w)
-        summary.load_summary(self.oid)
-        w.layout().addWidget(summary)
+        self._summary = ObjectSummary(self.session, w)
+        self._summary.load_summary(self.oid)
+        w.layout().addWidget(self._summary)
 
         w.layout().addStretch(100)
 

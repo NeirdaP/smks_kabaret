@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.3] - 2019-07-15
+
+### Fixed
+
+issue #43 - MapField summary refresh after touch().
+
+issue #44 - Maya lose QMenu reference when using QMenu.addMenu.
+
+### Added
+
+Support per row as well as per column color properties in Map row style (see !73)
+
 ## [2.1.2] - 2019-04-09
 
 ### Changed
