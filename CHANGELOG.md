@@ -4,7 +4,9 @@
 
 ### Fixed
 
-issue #43 - MapField summary refresh after touch()
+issue #43 - MapField summary refresh after touch().
+
+issue #44 - Maya lose QMenu reference when using QMenu.addMenu.
 
 ## [2.1.2] - 2019-04-09
 
