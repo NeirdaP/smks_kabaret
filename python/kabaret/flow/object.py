@@ -510,10 +510,20 @@ class _Relation(object):
     def is_hidden(self):
         return self._ui.get('hidden', False)
 
-    def get_ui(self):
+    def get_ui(self, of=None):
+        '''
+
+        :param of: the parent of the related object. If not None, the related
+        Object._fill_ui(ui) is used instead of the default value set on the
+        relation.
+        :return: dict with keys icon, editor_type, editable, label, hidden, tooltip
+        '''
         ui = self._ui.copy()
         if not ui.get('icon') and self.related_type is not None:
             ui['icon'] = self.related_type.ICON
+        if of is not None:
+            related = self.get_related(of)
+            related._fill_ui(ui)
         return ui
 
     def set_related_type(self, related_type):
@@ -743,6 +753,19 @@ class Object(six.with_metaclass(ObjectType, object)):
         '''
         raise NotImplementedError(
             'missing compute_child_value(child_value) in %s (child name: %r)' % (self.oid(), child_value.name()))
+
+    def _fill_ui(self, ui):
+        '''
+        Override this to dynamically alter the ui option set on the
+        relation holding this Object:
+            icon, editor_type, editable, label, hidden, tooltip
+
+        Default is to keep all default value.
+
+        :param ui: the ui info set on the relation holding this Object.
+        :return: None
+        '''
+        pass
 
 #---OLD #FIXME: replace this by a _summary child or a Summary relation...
     def summary(self):
