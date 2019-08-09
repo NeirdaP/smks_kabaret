@@ -330,7 +330,16 @@ class FlowField(FormField):
         return False
 
     def _dispatch_touch_event(self, oid):
-        if oid.startswith(self.oid + '/'):
+        # We use to prevent event propagation when the event
+        # did not point to an oid under this field, so that
+        # propagation stop quickly.
+        # But using DynamicMap to display items that are not
+        # children of the map, or having Ref showing children
+        # that are not children of the Ref (but children of the
+        # target), is not compatible with this optimisation.
+        # As this optimisation is not essential, we now just
+        # dispatch everywhere:
+        if 1 or oid.startswith(self.oid + '/'):
             # print('  Child OTE', self.oid)
             for i in range(self.childCount()):
                 c = self.child(i)

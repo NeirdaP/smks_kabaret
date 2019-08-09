@@ -43,6 +43,8 @@ class MyChild(Object):
 
 class Option(Object):
 
+    param = Param('This param is inside the Connection target !')
+
     @classmethod
     def get_source_display(cls, oid):
         '''
@@ -70,7 +72,7 @@ class ConnectionExample(Object):
     option_maya = Child(Option1)
     option_3ds = Child(Option2)
     current = Connection(Option)
-
+    other = Connection(Option)
 
 class RelationsGroup(Object):
 
