@@ -10,6 +10,7 @@ from kabaret.flow import (
     Label,
 )
 
+from .map_as_view import MapAsViewGroup
 
 class MyDynamicItem(Object):
 
@@ -210,3 +211,4 @@ class MapsGroup(Object):
     managed_map = Child(MyMap)
     sorted_map = Child(LongMap).ui(sort_by="Name", show_filter=True)
     bounded_map = Child(OuichMap).ui(default_height=150, auto_fit=False, columns_width=(30, 70))
+    map_view = Child(MapAsViewGroup)

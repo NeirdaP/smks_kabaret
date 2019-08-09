@@ -106,7 +106,13 @@ class LS(Cmd):
         self.show_protected = show_protected
         self.context = context
 
-    def _get_relation_infos(self, o, relation):
+    def _get_relation_infos(self, parent, relation):
+        # We used to avoid accessing the related object here to have
+        # a late as possible lazy instantiation. But Action.allow_context()
+        # broke the rule, and we want a way to get the ui infos
+        # from the Object so:
+        related = getattr(parent, relation.name)
+
         if not self.show_protected and relation.name.startswith('_'):
             return None
         if not self.show_hidden and relation.is_hidden():
@@ -120,7 +126,7 @@ class LS(Cmd):
             is_map = issubclass(relation.related_type, flow.MAP_TYPES)
 
         if is_action:
-            action = getattr(o, relation.name)
+            action = related #getattr(o, relation.name)
             allow = action.allow_context(self.context)
             if allow is None:
                 if not relation.related_type.SHOW_IN_PARENT_DETAILS:
@@ -133,7 +139,7 @@ class LS(Cmd):
             relation.relation_type_name(),
             is_action,
             is_map,
-            relation.get_ui(),
+            relation.get_ui(parent),
         )
 
     def _get_mapped_names(self, o):
@@ -153,6 +159,25 @@ class LS(Cmd):
         mapped_names = self._get_mapped_names(o)
         return related_info, mapped_names
 
+@FlowCmds.cmd
+class Get_Object_UI(Cmd):
+    '''
+    Returns the ui dict for the given oid
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        parent = o._mng.parent
+        if isinstance(parent, flow.MAP_TYPES):
+            return {}
+        if parent is o.root():
+            return {}
+        relation = getattr(parent.__class__, o.name())
+        ui = relation.get_ui()#of=parent)
+        return ui
 
 @FlowCmds.cmd
 class Is_Map(Cmd):
@@ -544,7 +569,7 @@ class Get_Object_Actions(Cmd):
                     if action.needs_dialog():
                         continue
 
-                ui_config = relation.get_ui()
+                ui_config = relation.get_ui(action)
                 group = ui_config.get('group')
                 action_infos.append((
                     relation.index,
