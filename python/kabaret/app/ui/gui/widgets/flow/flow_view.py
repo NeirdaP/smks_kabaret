@@ -1,5 +1,7 @@
 import os
+import traceback
 import six
+
 from qtpy import QtWidgets, QtCore
 
 from ...icons import flow  # noqa # to be sure flow icons are registered.
@@ -19,6 +21,137 @@ from .navigation_control import (
 from .script_line import ScriptLine
 
 
+class CustomPageWidget(QtWidgets.QWidget):
+
+    def __init__(self, parent, session):
+        super(CustomPageWidget, self).__init__(parent)
+        self.session = session
+        self.oid = None
+
+    def set_oid(self, oid):
+        self.oid = oid
+        self.build()
+
+    def build(self):
+        '''
+        Will be called once self.oid is set.
+        Use self.session.cmds.Flow and self.oid to access
+        the Object to show/edit.
+
+        :return: None
+        '''
+        pass
+
+    def on_touch_event(self, oid):
+        '''
+        Will be called to receive flow touch events.
+        It's up to you do react on not, depending on the oid.
+
+        :param oid: oid of the touched Object
+        :return: None
+        '''
+
+    def die(self):
+        '''
+        Will be called when navigating away from the Object.
+        :return: None
+        '''
+        pass
+
+class MessagePageWidget(CustomPageWidget):
+
+    def set_message(self, message):
+        self._message = message
+
+    def build(self):
+        title = QtWidgets.QLabel(
+            '<H1>Error:</H1>'
+        )
+        self.txt = QtWidgets.QTextEdit(self)
+        self.txt.setReadOnly(True)
+        self.txt.setText(self._message)
+
+        self.setLayout(QtWidgets.QVBoxLayout())
+        self.layout().addWidget(title)
+        self.layout().addWidget(self.txt)
+
+class CustomPageHost(QtWidgets.QWidget):
+
+    def __init__(self, page):
+        super(CustomPageHost, self).__init__(page)
+        self.page = page
+        self._hosted = None
+        self.setLayout(QtWidgets.QVBoxLayout())
+
+    def unhost(self):
+        self.hide()
+        if self._hosted is not None:
+            self._hosted.die()
+
+        # Clear all layout items (including spacing stuff)
+        li = self.layout().takeAt(0)
+        while li is not None:
+            w = li.widget()
+            if w is not None:
+                w.deleteLater()
+            li = self.layout().takeAt(0)
+
+        if self._hosted is not None:
+            self._hosted.deleteLater()
+        self._hosted = None
+
+    def _create_error_report(self, message):
+        w = MessagePageWidget(self, self.page.session)
+        w.set_message(message)
+        return w
+
+    def _create_hosted(self, qualified_type_name):
+        # NB: str it because json tend to send unicodes here :/
+        chunks = str(qualified_type_name).rsplit('.', 1)
+        type_name = chunks.pop(-1)
+
+        module_path = chunks[0]
+        leaf_module_name = module_path.rsplit('.', 1)[-1]
+        try:
+            module = __import__(module_path, None, None, leaf_module_name, 0)
+        except ImportError as err:
+            return self._create_error_report(
+                'Error while importing module for custom page {}:\n'
+                '{}\nTrace:\n{}'.format(
+                    qualified_type_name,
+                    err,
+                    traceback.format_exc()
+                )
+            )
+
+        try:
+            cls = getattr(module, type_name)
+        except AttributeError as err:
+            return self._create_error_report(
+                'Error while creating custom page {}:\n'
+                '{}\nTrace:\n{}'.format(
+                    qualified_type_name,
+                    err,
+                    traceback.format_exc()
+                )
+            )
+
+        w = cls(self, self.page.session)
+        return w
+
+    def host(self, oid, custom_page_str):
+        if self._hosted is not None:
+            self.unhost()
+        self._hosted = self._create_hosted(custom_page_str)
+        self.show()
+        self._hosted.set_oid(oid)
+        self.layout().addWidget(self._hosted)
+        self.layout().addStretch(100)
+
+    def dispatch_touch_event(self, oid):
+        if self._hosted is not None:
+            self._hosted.on_touch_event(oid)
+
 class FlowPage(QtWidgets.QWidget):
 
     def __init__(self, parent, view, start_oid, root_oid):
@@ -36,6 +169,8 @@ class FlowPage(QtWidgets.QWidget):
         self.nav_ctrl = self.nav_bar.nav_ctrl
         self.nav_oid = self.nav_bar.nav_oid
 
+        self.custom_page_host = CustomPageHost(self)
+        self.custom_page_host.hide()
         self.form = FlowForm(self, self)
 
         lo = QtWidgets.QVBoxLayout()
@@ -44,6 +179,7 @@ class FlowPage(QtWidgets.QWidget):
         lo.setSpacing(0)
         self.setLayout(lo)
         lo.addWidget(self.form, 100)
+        lo.addWidget(self.custom_page_host, 100)
 
         self._navigator.add_on_current_changed(self.refresh)
 
@@ -174,12 +310,21 @@ class FlowPage(QtWidgets.QWidget):
         self.nav_oid.update()
         self.nav_ctrl.update()
 
-        self.form.build_roots(oid)
+        ui = self.session.cmds.Flow.get_object_ui(oid)
+        custom_page = ui.get('custom_page')
+        if custom_page:
+            self.custom_page_host.host(oid, custom_page)
+            self.form.hide()
+        else:
+            self.custom_page_host.unhost()
+            self.form.show()
+            self.form.build_roots(oid)
 
     def receive_event(self, event, data):
         # print('   --- FlowPage got event', event, data)
         if event == 'flow_touched':
             oid = data['oid']
+            self.custom_page_host.dispatch_touch_event(oid)
             root = self.form.invisibleRootItem()
             for i in range(root.childCount()):
                 item = root.child(i)

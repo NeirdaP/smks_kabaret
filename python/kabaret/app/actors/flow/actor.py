@@ -159,6 +159,25 @@ class LS(Cmd):
         mapped_names = self._get_mapped_names(o)
         return related_info, mapped_names
 
+@FlowCmds.cmd
+class Get_Object_UI(Cmd):
+    '''
+    Returns the ui dict for the given oid
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        o = self.actor().get_object(self.oid)
+        parent = o._mng.parent
+        if isinstance(parent, flow.MAP_TYPES):
+            return {}
+        if parent is o.root():
+            return {}
+        relation = getattr(parent.__class__, o.name())
+        ui = relation.get_ui()#of=parent)
+        return ui
 
 @FlowCmds.cmd
 class Is_Map(Cmd):
