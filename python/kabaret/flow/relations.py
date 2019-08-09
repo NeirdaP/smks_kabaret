@@ -64,6 +64,17 @@ class Parent(_Relation):
         super(Parent, self).__init__(None)
         self.nb_levels = nb_levels
 
+    def get_ui(self, of=None):
+        '''
+        Overridden to return the ui of the parented Object.
+        See the `_Relation.get_ui()` class in `flow.object`.
+        '''
+        ui = super(Parent, self).get_ui(None)
+        if of is not None:
+            related = self.__get__(of)
+            related._fill_ui(ui)
+        return ui
+
     def __get__(self, o, t=None):
         if o is None:
             return self

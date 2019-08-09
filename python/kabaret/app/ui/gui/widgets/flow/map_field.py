@@ -48,15 +48,27 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
             else:
                 self.setIcon(0, icon)
 
-        background = style.get('background-color')
-        if background:
-            for i in range(self.columnCount()):
-                self.setBackground(i, QtGui.QBrush(QtGui.QColor(*background)))
+        for name in ('background-color', 'background_color'):
+            background = style.get('background-color')
+            if background:
+                if isinstance(background, basestring):
+                    brush = QtGui.QBrush(QtGui.QColor(background))
+                else:
+                    brush = QtGui.QBrush(QtGui.QColor(*background))
+                for i in range(self.columnCount()):
+                    self.setBackground(i, brush)
+                break
 
-        foreground = style.get('foreground-color')
-        if foreground:
-            for i in range(self.columnCount()):
-                self.setForeground(i, QtGui.QBrush(QtGui.QColor(*foreground)))
+        for name in ('foreground-color', 'foreground_color'):
+            foreground = style.get(name)
+            if foreground:
+                if isinstance(foreground, basestring):
+                    brush = QtGui.QBrush(QtGui.QColor(foreground))
+                else:
+                    brush = QtGui.QBrush(QtGui.QColor(*foreground))
+                for i in range(self.columnCount()):
+                    self.setForeground(i, brush)
+                break
 
         for i, col in enumerate(columns):
             icon = style.get(col + '_icon')
@@ -74,13 +86,25 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
                 else:
                     self.setIcon(i, icon)
 
-            background = style.get(col + '_background-color')
-            if background:
-                self.setBackground(i, QtGui.QBrush(QtGui.QColor(*background)))
+            for suffix in ('_background-color', '_background_color'):
+                background = style.get(col + suffix)
+                if background:
+                    if isinstance(background, basestring):
+                        brush = QtGui.QBrush(QtGui.QColor(background))
+                    else:
+                        brush = QtGui.QBrush(QtGui.QColor(*background))
+                    self.setBackground(i, brush)
+                    break
 
-            foreground = style.get(col + '_foreground-color')
-            if foreground:
-                self.setForeground(i, QtGui.QBrush(QtGui.QColor(*foreground)))
+            for suffix in ('_foreground-color', '_foreground_color'):
+                foreground = style.get(col + suffix)
+                if foreground:
+                    if isinstance(foreground, basestring):
+                        brush = QtGui.QBrush(QtGui.QColor(foreground))
+                    else:
+                        brush = QtGui.QBrush(QtGui.QColor(*foreground))
+                    self.setForeground(i, brush)
+                    break
 
             self.setText(i, str(row.get(col, '!')))
 
