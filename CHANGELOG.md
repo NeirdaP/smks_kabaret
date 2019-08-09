@@ -1,5 +1,33 @@
 # Changelog
 
+## [2.1.4] - 2019-08-09
+
+### Added
+
+#12 - Dynamic UI Properties
+
+Any property set on a `Relation.ui()` can now be overridden per Object instance by overridding `Object._fill_ui(ui)`
+This has been a long request, especially to have dynamic value for the `icon` and `hidden` properties.
+
+#48 - Custom UI Page
+
+It is now possible to provide an arbitrary widget to display/edit an Object in the Flow view.
+
+This can be specified at the relation's level with `Relation(...).ui(custom_page='my_module.MyWidget').
+Or at the Object level by overridding `Object._fill_ui(ui)`.
+
+See `dev_studio.flow.unittest_project.UnittestProject` "Custom Page" for details and example.
+
+### Fixed
+
+issue #12 - When expanding a Connection relation in GUI, sub fields don't update.
+issue #12 - (correlated) When showing not-child item in DynamicMap (a.k.a Map as View), items don't update.
+
+issue #47 - Fix Map item styling consistency
+
+The `style` dict in `Map._fill_row_style` now accepts 'foreground_color' as well as 'foreground-color' etc... And
+the value may be in the form (255,255,255) as well as '#FFFFFF'
+
 ## [2.1.3] - 2019-07-15
 
 ### Fixed
