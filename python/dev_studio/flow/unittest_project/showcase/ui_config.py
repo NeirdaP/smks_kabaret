@@ -37,16 +37,16 @@ class MapExample(flow.DynamicMap):
     def _fill_row_style(self, style, item, row):
         statuses = resources.list_folder('icons.gui')
         status = random.choice(statuses)
-        bg = (255, 127, 0)
-        fg = (0, 127, 127)
+        bg = '#FF8800' # may also be like (255, 127, 0)
+        fg = '#008888'
         if int(row['Col2'])%3:
-            bg = (0,255,0)
-            fg = (0,64, 0)
+            bg = '#00FF00'
+            fg = '#004400'
         status2 = random.choice(statuses)
         style.update({
             'icon':('icons.gui', status),
-            'Col1_foreground-color':fg,
-            'Col1_background-color':bg,
+            'Col1_foreground_color':fg,
+            'Col1_background_color':bg,
             'Col2_icon':('icons.gui', status2),
         })
 
@@ -128,7 +128,7 @@ class UIConfigGroup(flow.Object):
         '''
         <hr><h3>The Map items can be styles with icons and colors. There are many 
         option, please refer to the docstring of `DynamicMap.rows()` method.</h3>
-        (refresh to see new random colors/icons
+        (refresh to see new random colors/icons)
         '''
     )
     map_example = flow.Child(MapExample)
