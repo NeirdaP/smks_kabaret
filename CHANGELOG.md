@@ -13,7 +13,7 @@ This has been a long request, especially to have dynamic value for the `icon` an
 
 It is now possible to provide an arbitrary widget to display/edit an Object in the Flow view.
 
-This can be specified at the relation's level with `Relation(...).ui(custom_page='my_module.MyWidget').
+This can be specified at the relation's level with `Relation(...).ui(custom_page='my_module.MyWidget')`.
 Or at the Object level by overridding `Object._fill_ui(ui)`.
 
 See `dev_studio.flow.unittest_project.UnittestProject` "Custom Page" for details and example.
