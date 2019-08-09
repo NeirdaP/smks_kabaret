@@ -11,6 +11,8 @@ from kabaret.flow import (
 from .icon_browser import IconBrowserGroup
 from .showcase import ValuesGroup, MapsGroup, EditorsGroup, RelationsGroup, ActionsGroup
 
+from .showcase.custom_page import CustomPageGroup
+
 
 class UnittestProject(Object):
 
@@ -19,5 +21,5 @@ class UnittestProject(Object):
     relations = Child(RelationsGroup)
     editors = Child(EditorsGroup)
     actions = Child(ActionsGroup)
-
+    custom_page = Child(CustomPageGroup)
     icons = Child(IconBrowserGroup)
