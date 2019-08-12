@@ -171,12 +171,20 @@ class Get_Object_UI(Cmd):
     def _execute(self):
         o = self.actor().get_object(self.oid)
         parent = o._mng.parent
-        if isinstance(parent, flow.MAP_TYPES):
-            return {}
-        if parent is o.root():
-            return {}
-        relation = getattr(parent.__class__, o.name())
-        ui = relation.get_ui()#of=parent)
+        root = o.root()
+        if (
+            parent is None                          # means o is a Root
+            or parent is root                       # means o is a Project
+            or isinstance(parent, flow.MAP_TYPES)   # means o is a Mapped Item
+        ):
+            # Those object have no parent relation
+            # so there is no default ui values:
+            ui = {}
+            o._fill_ui(ui)
+        else:
+            # Use the relation to have default values in ui
+            relation = getattr(parent.__class__, o.name())
+            ui = relation.get_ui(of=parent)
         return ui
 
 @FlowCmds.cmd
