@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.1.5] - 2019-08-14
+
+### Fixed
+
+#49 - Custom Page not usage on Custome Home
+ 
 ## [2.1.4] - 2019-08-09
 
 ### Added
