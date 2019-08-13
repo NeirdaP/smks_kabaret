@@ -2,7 +2,7 @@ import os
 import traceback
 import six
 
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtGui, QtCore # those import are also to ease custom page dev
 
 from ...icons import flow  # noqa # to be sure flow icons are registered.
 
@@ -23,8 +23,9 @@ from .script_line import ScriptLine
 
 class CustomPageWidget(QtWidgets.QWidget):
 
-    def __init__(self, parent, session):
-        super(CustomPageWidget, self).__init__(parent)
+    def __init__(self, host, session):
+        super(CustomPageWidget, self).__init__(host)
+        self.page = host.page
         self.session = session
         self.oid = None
 
