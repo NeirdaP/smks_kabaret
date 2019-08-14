@@ -465,6 +465,7 @@ class MapField(FlowField):
         top_lo.addStretch()
 
         actions_menu.load_actions(self.oid)
+        self.setIcon(0, self._get_config_icon())
         self.setText(0, self._label)
         self.setItemWidget(1, top_w)
         self.show_may_have_children()
