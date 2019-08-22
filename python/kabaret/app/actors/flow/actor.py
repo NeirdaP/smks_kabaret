@@ -531,7 +531,7 @@ class Get_Navigable_Oids(Cmd):
             ret.extend(
                 (object_name + '/' + r.name, get_related_oid(oid, r.name))
                 for r in relations
-                if allow_relation(r)
+                if allow_relation(r, parent)
             )
 
         return ret
