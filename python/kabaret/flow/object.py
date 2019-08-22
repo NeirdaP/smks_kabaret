@@ -507,8 +507,9 @@ class _Relation(object):
             self._ui.update(editor_options)
         return self
 
-    def is_hidden(self):
-        return self._ui.get('hidden', False)
+    def is_hidden(self, of=None):
+        ui = self.get_ui(of)
+        return ui.get('hidden', False)
 
     def get_ui(self, of=None):
         '''
