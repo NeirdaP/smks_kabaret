@@ -115,7 +115,7 @@ class LS(Cmd):
 
         if not self.show_protected and relation.name.startswith('_'):
             return None
-        if not self.show_hidden and relation.is_hidden():
+        if not self.show_hidden and relation.is_hidden(parent):
             return None
 
         is_action = False
@@ -455,10 +455,7 @@ class Get_Parent_Oid(Cmd):
 @FlowCmds.cmd
 class Get_Navigable_Oids(Cmd):
     '''
-    Drop all the Flow projects so they can (should :p) be
-    garbage collected.
-    Next attemp to access a project will reload its sources
-    before instanciatin it.
+    Returns a list of oids
     '''
 
     def _decode(self, from_oid, full_oid):
@@ -466,7 +463,7 @@ class Get_Navigable_Oids(Cmd):
         self._full_oid = full_oid
 
     def _execute(self):
-        # FIXME: this code from old kabarer should be cleaned.
+        # FIXME: this code from old kabaret should be cleaned.
         from_oid = self._from_oid
         full_oid = self._full_oid
 
@@ -474,12 +471,13 @@ class Get_Navigable_Oids(Cmd):
         if object is None:
             return [from_oid]
 
-        def allow_relation(r):
+        def allow_relation(r, of):
+            # FIXME: hidding hidden and protected relation should be optional
             return (
                 # not r.name == object.name()
                 not r.name.startswith('_')
                 and r.related_type
-                and not r.is_hidden()
+                and not r.is_hidden(of)
                 and not issubclass(r.related_type, flow.Action)
                 and not issubclass(r.related_type, flow.values.Value)
             )
@@ -515,7 +513,7 @@ class Get_Navigable_Oids(Cmd):
                     get_related_oid(parent_oid, r.name) + subs
                 )
                 for r in relations
-                if allow_relation(r)
+                if allow_relation(r, parent)
             ]
 
         # children oids:
@@ -558,7 +556,7 @@ class Get_Object_Actions(Cmd):
         for relation in o._mng.relations():
             if not show_protected and relation.name.startswith('_'):
                 continue
-            if not show_hidden and relation.is_hidden():
+            if not show_hidden and relation.is_hidden(o):
                 continue
             relation_related_type = relation.related_type
             if relation.related_type is None:

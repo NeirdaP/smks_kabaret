@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.1.7] - 2019-08-22
+
+#51 - Could not hide a relation by setting `ui['hidden'] = True` in Ojbect._fill_ui()
+
 ## [2.1.6] - 2019-08-14
 
 ### Fixed
