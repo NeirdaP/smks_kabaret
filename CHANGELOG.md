@@ -1,6 +1,14 @@
 # Changelog
 
+## [2.1.8] - 2019-08-25
+
+### Fixed
+
+fixed missing CHANGELOG.md in distribution.
+
 ## [2.1.7] - 2019-08-22
+
+### Fixed
 
 #51 - Could not hide a relation by setting `ui['hidden'] = True` in Ojbect._fill_ui()
 
