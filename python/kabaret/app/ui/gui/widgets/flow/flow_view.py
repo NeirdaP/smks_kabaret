@@ -576,10 +576,8 @@ class FlowContextView(FlowView):
     def view_type_name(cls):
         return 'Context'
 
-    # def __init__(self, session, view_id=None, hidden=False, area=None, oid=None, root_oid=None):
-
     def __init__(
-            self, session, view_id=None, hidden=False, area=None,
+        self, session, view_id=None, hidden=False, area=None,
     ):
         self._context_oid = self.get_context_oid()
         super(FlowContextView, self).__init__(
