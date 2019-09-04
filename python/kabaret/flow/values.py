@@ -430,14 +430,11 @@ class Ref(Value):
     def resolve_refs(object):
         max = 10
         nb = 0
-        #print('?', object.oid(), object)
         while isinstance(object, Ref):
             object = object.get()
-            # print('  ->', object.oid(), object)
             nb += 1
             if nb > max:
-                1 / 0
-        #print('=', object.oid(), object)
+                raise RuntimeError('Maximum recursion exceeded')
         return object
 
     def __init__(self, parent, name):
@@ -445,10 +442,8 @@ class Ref(Value):
         self.source_object = None
 
     def get(self):
-        # print('GET SOURCE FOR', self.oid())
-        # print('   >', self.get_source_oid())
-        if self.source_object is None:
-            source_oid = self.get_source_oid()
+        source_oid = self.get_source_oid()
+        if self.source_object is None or self.source_object.oid() != source_oid:
             if source_oid is None:
                 return None
             try:
