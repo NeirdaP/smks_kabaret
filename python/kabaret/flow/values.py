@@ -528,3 +528,9 @@ class Ref(Value):
         raise WIPException('I think this is obsolete')
         #print('----->source_value_changed', self.oid(), old_value, new_value)
         self._mng._on_value_changed(old_value, new_value)
+
+    def summary(self):
+        source_object = self.get()
+        if source_object:
+            return source_object.summary()
+        return None
