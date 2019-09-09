@@ -47,9 +47,6 @@ class LabelEditor(QtWidgets.QLabel, Editor_Interface):
             self.setText(self.forced_text)
         else:
             self.setText(self.fetch_value())
-        if self.parentWidget():
-            self.parentWidget().adjustSize()
-        self.setAlignment(QtCore.Qt.AlignTop)
         self._on_updated()
 
     def _show_clean(self):
