@@ -412,6 +412,9 @@ class MapField(FlowField):
             self._map_tree.set_columns(self.session.cmds.Flow.get_mapped_columns(self.oid))
             self._map_tree.set_items(self.session.cmds.Flow.get_mapped_rows(self.oid))
 
+    def update_height(self, w):
+        self.treeWidget().scheduleDelayedItemsLayout()
+
     def build(self):
         # self.setTextAlignment(0, QtCore.Qt.AlignCenter|QtCore.Qt.AlignRight)
         self.setFlags(QtCore.Qt.ItemIsEnabled)  # not selectable

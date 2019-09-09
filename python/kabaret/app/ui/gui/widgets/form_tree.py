@@ -126,6 +126,7 @@ class FormField(FormItem):
     def update_height(self, w):
         size = QtCore.QSize(32, 32).expandedTo(w.sizeHint())
         self.setSizeHint(1, size)
+        self.treeWidget().scheduleDelayedItemsLayout()
 
     def show_may_have_children(self):
         if self._children_built:
