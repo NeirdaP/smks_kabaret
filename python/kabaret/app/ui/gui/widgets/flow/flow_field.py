@@ -288,6 +288,10 @@ class FlowField(FormField):
             self.setExpanded(True)
         else:
             super(FormField, self).auto_expand()
+            
+    def show_may_have_children(self):
+        if self.ui_config.get('expandable', True):
+            super(FlowField, self).show_may_have_children()
 
     def _get_icon(self, icon_name, resource_folder='icons.flow'):
         if isinstance(icon_name, six.string_types):
