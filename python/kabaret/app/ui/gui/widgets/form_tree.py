@@ -36,9 +36,6 @@ class FormItem(QtWidgets.QTreeWidgetItem):
             expanded = self.__class__._LAST_EXPANDED_STATES[self._pref_id()]
         except KeyError:
             expanded = self.__class__._DEFAULT_EXPANDED_STATE
-
-        if expanded:
-            self.ensure_children_built()
         self.setExpanded(expanded)
 
     #FIXME: this triplet setExpanded/expanded/collapsed should be reduced to setExpanded only.

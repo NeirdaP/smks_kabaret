@@ -283,6 +283,12 @@ class FlowField(FormField):
 
         super(FlowField, self).__init__(parent)
 
+    def auto_expand(self):
+        if self.ui_config.get("expanded") and self._pref_id() not in self.__class__._LAST_EXPANDED_STATES:
+            self.setExpanded(True)
+        else:
+            super(FormField, self).auto_expand()
+
     def _get_icon(self, icon_name, resource_folder='icons.flow'):
         if isinstance(icon_name, six.string_types):
             icon_ref = (resource_folder, icon_name)
