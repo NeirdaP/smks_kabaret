@@ -479,6 +479,8 @@ class _Relation(object):
         group=None,
         hidden=None,
         tooltip=None,
+        expanded=None,
+        expandable=None,
         **editor_options
     ):
         '''
@@ -503,6 +505,10 @@ class _Relation(object):
             self._ui['hidden'] = hidden and True or False
         if tooltip is not None:
             self._ui['tooltip'] = tooltip
+        if expanded is not None:
+            self._ui['expanded'] = bool(expanded)
+        if expandable is not None:
+            self._ui['expandable'] = bool(expandable)
         if editor_options:
             self._ui.update(editor_options)
         return self
