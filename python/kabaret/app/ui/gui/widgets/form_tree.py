@@ -20,7 +20,7 @@ class FormItem(QtWidgets.QTreeWidgetItem):
         p = self.parent()
         if p is None:
             return 0
-        return p+1
+        return p.level()+1
 
     def _pref_id(self):
         """ Returns an id used to manage preferences """
