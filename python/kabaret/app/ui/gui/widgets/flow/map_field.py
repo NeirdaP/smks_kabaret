@@ -313,9 +313,12 @@ class MapFieldTree(QtWidgets.QTreeWidget):
     def eventFilter(self, *args, **kwargs):
         event = args[1]
         if event.type() == QtCore.QEvent.Wheel:
-            event.accept()
-            super(MapFieldTree, self).eventFilter(*args, **kwargs)
+            event.ignore()
             if self.verticalScrollBar().isVisible():
+                event.accept()
+                degrees = event.delta() / 8
+                scroll_bar = self.verticalScrollBar()
+                scroll_bar.setValue(scroll_bar.value() - scroll_bar.singleStep() * degrees / 15)
                 return True
             return False
         return super(MapFieldTree, self).eventFilter(*args, **kwargs)
