@@ -348,6 +348,7 @@ class FlowDialogView(DialogView):
         self.flow_page = FlowPage(self, self, start_oid, root_oid)
         self.flow_page.set_source_view_id(source_view_id)
         self.flow_page.form.configure(**form_config)
+        self.flow_page.form.form_build_ended.connect(self.fitSize)
 
         self.layout().addWidget(self.flow_page)
 

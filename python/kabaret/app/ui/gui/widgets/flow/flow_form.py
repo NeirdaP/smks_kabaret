@@ -819,6 +819,34 @@ class GroupField(FlowField):
         return False
 
 
+class Signal(object):
+    def __init__(self):
+        super(Signal, self).__init__()
+        self.callbacks = []
+        self._disabled = []
+
+    def connect(self, func):
+        self.callbacks.append(func)
+
+    def disconnect(self, func):
+        self.callbacks.remove(func)
+
+    def disable(self):
+        self._disabled.append(True)
+
+    def enable(self):
+        self._disabled.pop()
+
+    def __call__(self, *args, **kwargs):
+        if self._disabled:
+            return
+        for callback in self.callbacks:
+            try:
+                callback(*args, **kwargs)
+            except TypeError:
+                callback()
+
+
 class FlowForm(FormTree):
 
     def __init__(self, page, parent):
@@ -833,6 +861,7 @@ class FlowForm(FormTree):
 
         self.setDragEnabled(True)
         self._builders = []
+        self.form_build_ended = Signal()
         self._build_timer = QtCore.QTimer()
         self._build_timer.setSingleShot(True)
         self._build_timer.timeout.connect(self._build_step)
@@ -963,6 +992,8 @@ class FlowForm(FormTree):
                 self._builders[-1].next()
             except StopIteration:
                 self._builders.pop(-1)
+                if not self._builders:
+                    self.form_build_ended()
             self._build_timer.start(60)
 
     def _build(self, oid, parent_item):
