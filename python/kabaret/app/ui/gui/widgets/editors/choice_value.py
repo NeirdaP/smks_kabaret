@@ -45,6 +45,8 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         Visual cue show also be given to the user.
         '''
         self.setEnabled(b)
+        if b:
+            self.currentIndexChanged.connect(self._on_select)
 
     def apply_options(self, options):
         '''
@@ -58,6 +60,7 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.
         '''
+        self.blockSignals(True)
         value, choices = self.fetch_value()  # this is because needs_choices() returns True
 
         if self._sorted:
@@ -81,11 +84,12 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         self.setCurrentIndex(0)
 
         self._on_updated()
+        self.blockSignals(False)
 
     def minimumSizeHint(self):
         return QtCore.QSize(25, 25)
 
-    def _on_select(self, choice):
+    def _on_select(self):
         self.apply()
 
     def get_edited_value(self):
@@ -131,4 +135,4 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         self.setProperty('error', True)
         self.style().polish(self)
         msg = '/!\\ ERROR: ' + error_message
-        self.setText(msg)
+        self.setToolTip(msg)
