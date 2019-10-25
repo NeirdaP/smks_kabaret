@@ -346,7 +346,8 @@ class DialogPage(FlowPage):
         lo.setSpacing(0)
         self.setLayout(lo)
 
-        lo.addWidget(self.form, 85)
+        lo.addStretch(10)
+        lo.addWidget(self.form, 70)
         lo.addStretch(5)
         lo.addWidget(self.buttons, 10)
 
@@ -403,7 +404,7 @@ class DialogPage(FlowPage):
         for button in buttons:
             b = self.buttons.addButton(button.title(), QtWidgets.QDialogButtonBox.ActionRole)
             b.clicked.connect(
-                lambda checked=None, btn_text=button: self._on_button(btn_text)
+                lambda checked=None, btn_text=button: self._on_button(oid, btn_text)
             )
             icon = self._get_icon_for(button)
             if icon is not None:
@@ -427,8 +428,8 @@ class DialogPage(FlowPage):
         first_word = text.split(' ', 1)[0]
         return self._get_icon(first_word.upper(), resource_folder)
 
-    def _on_button(self, button):
-        self.run_action(self.oid, button)
+    def _on_button(self, oid, button):
+        self.run_action(oid, button)
 
     def resizeEvent(self, event):
         super(DialogPage, self).resizeEvent(event)

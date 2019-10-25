@@ -1023,6 +1023,8 @@ class FlowForm(FormTree):
     def fitSize(self):
         height = 0
         width = 0
+        margins = self.contentsMargins()
+        margin = 1
         for i in range(self.columnCount()):
             self.resizeColumnToContents(i)
             width = width + self.columnWidth(i)
@@ -1035,4 +1037,4 @@ class FlowForm(FormTree):
                     height = height + self.visualItemRect(child.child(j)).height()
                 height = height + widget.frameGeometry().height()
                 width = max(width, widget.sizeHint().width())
-        self.setMinimumSize(width * 1.1, height * 1.1)
+        self.setMinimumSize(width + margins.left() + margins.left(), height + margins.top() + margins.bottom())
