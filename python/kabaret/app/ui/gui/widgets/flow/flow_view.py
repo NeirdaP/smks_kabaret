@@ -429,6 +429,7 @@ class DialogPage(FlowPage):
         return self._get_icon(first_word.upper(), resource_folder)
 
     def _on_button(self, oid, button):
+        self.form.apply_all_edits()
         self.run_action(oid, button)
 
     def resizeEvent(self, event):

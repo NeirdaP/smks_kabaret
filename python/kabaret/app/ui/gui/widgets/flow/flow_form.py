@@ -1024,7 +1024,6 @@ class FlowForm(FormTree):
         height = 0
         width = 0
         margins = self.contentsMargins()
-        margin = 1
         for i in range(self.columnCount()):
             self.resizeColumnToContents(i)
             width = width + self.columnWidth(i)
