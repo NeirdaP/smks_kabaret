@@ -16,9 +16,9 @@ class DialogView(ViewMixin, QtWidgets.QDialog):
         # Multi instance view types must use another policy
         self.setObjectName(self.view_type_name())
 
-
-        if view_id is not None:
-            self.setWindowTitle(root_oid)
+        # FIXME: root_oid does not exist
+        # if view_id is not None:
+        #     self.setWindowTitle(self.root_oid)
 
         self.setProperty("dialog", True)
 

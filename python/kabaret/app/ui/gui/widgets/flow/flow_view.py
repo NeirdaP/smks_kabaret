@@ -326,6 +326,127 @@ class FlowPage(QtWidgets.QWidget):
             #     page.receive_event(event, data)
 
 
+class DialogPage(FlowPage):
+
+    def __init__(self, parent, view, start_oid, root_oid):
+        super(FlowPage, self).__init__(parent)
+
+        self.view = view
+        self.session = view.session
+        self._root_oid = root_oid
+        self._current_oid = start_oid
+        self._source_view_id = None
+
+        self.form = FlowForm(self, self)
+        self.form.form_build_ended.connect(self._remove_form_action_buttons)
+        self.buttons = QtWidgets.QDialogButtonBox()
+
+        lo = QtWidgets.QVBoxLayout()
+        lo.setContentsMargins(0, 0, 0, 0)
+        lo.setSpacing(0)
+        self.setLayout(lo)
+
+        lo.addWidget(self.form, 85)
+        lo.addStretch(5)
+        lo.addWidget(self.buttons, 10)
+
+    def _remove_form_action_buttons(self):
+        from .flow_form import ActionButtonsField
+
+        root_item = self.form.invisibleRootItem()
+        last_child = root_item.child(root_item.childCount() - 1)
+        if isinstance(last_child, ActionButtonsField):
+            root_item.removeChild(last_child)
+
+    def root_oid(self):
+        return self._root_oid
+
+    def current_oid(self):
+        return self._current_oid
+
+    def set_source_view_id(self, source_view_id):
+        self._source_view_id = source_view_id
+
+    def goto(self, oid):
+        in_new_view = (
+                QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+        )
+        if in_new_view:
+            self.view.create_view(oid)
+            return
+        self._current_oid = oid
+        self.refresh()
+
+    def goto_connected(self, oid):
+        in_new_view = (
+                QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+        )
+        if in_new_view:
+            self.view.create_view(oid)
+            return
+        self._current_oid = oid
+        self.refresh()
+
+    def refresh(self):
+        oid = self.current_oid()
+        view_title = self.session.cmds.Flow.get_source_display(oid)
+        self.view.set_view_title(view_title)
+
+        self.clear()
+
+        self.form.show()
+        self.form.build_roots(oid)
+
+        # build new buttons
+        buttons = self.session.cmds.Flow.get_action_buttons(oid)
+        self.buttons.clear()
+        for button in buttons:
+            b = self.buttons.addButton(button.title(), QtWidgets.QDialogButtonBox.ActionRole)
+            b.clicked.connect(
+                lambda checked=None, btn_text=button: self._on_button(btn_text)
+            )
+            icon = self._get_icon_for(button)
+            if icon is not None:
+                b.setIcon(icon)
+
+    def _get_icon(self, icon_name, resource_folder='icons.flow'):
+        from kabaret.app import resources
+        if isinstance(icon_name, six.string_types):
+            icon_ref = (resource_folder, icon_name)
+        else:
+            icon_ref = icon_name
+        try:
+            icon = resources.get_icon(icon_ref, self)
+        except resources.NotFoundError as err:
+            return None
+        return icon
+
+    def _get_icon_for(self, text, resource_folder='icons.status'):
+        if text is None:
+            return None
+        first_word = text.split(' ', 1)[0]
+        return self._get_icon(first_word.upper(), resource_folder)
+
+    def _on_button(self, button):
+        self.run_action(self.oid, button)
+
+    def resizeEvent(self, event):
+        super(DialogPage, self).resizeEvent(event)
+        btn_size = self.width() / len(self.buttons.buttons())
+        btn_size /= 1.5
+        for button in self.buttons.buttons():
+            button.setMinimumWidth(btn_size)
+
+    def receive_event(self, event, data):
+        # print('   --- FlowPage got event', event, data)
+        if event == 'flow_touched':
+            oid = data['oid']
+            root = self.form.invisibleRootItem()
+            for i in range(root.childCount()):
+                item = root.child(i)
+                item.on_touch_event(oid=oid)
+
+
 class FlowDialogView(DialogView):
 
     def __init__(self, session, view_id, parent_widget, source_view_id, start_oid, root_oid, form_config):
@@ -336,7 +457,7 @@ class FlowDialogView(DialogView):
         self.setLayout(QtWidgets.QVBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
 
-        self.flow_page = FlowPage(self, self, start_oid, root_oid)
+        self.flow_page = DialogPage(self, self, start_oid, root_oid)
         self.flow_page.set_source_view_id(source_view_id)
         self.flow_page.form.configure(**form_config)
         self.flow_page.form.form_build_ended.connect(self.fitSize)
@@ -381,43 +502,6 @@ class FlowDialogView(DialogView):
     def on_action_result_close(self):
         self.accept()
 
-
-# class XX_FlowDialog(QtWidgets.QDialog):
-
-#     def __init__(self, master_page, parent, view, start_oid, root_oid):
-#         super(FlowDialog, self).__init__(parent)
-
-#         self.setWindowTitle(root_oid)
-
-#         self.setLayout(QtWidgets.QVBoxLayout())
-#         self.layout().setContentsMargins(0, 0, 0, 0)
-
-#         self.flow_page = FlowPage(self, view, start_oid, root_oid)
-#         self.flow_page.set_master_page(master_page)
-#         self.flow_page.form.configure(**master_page.form.config())
-
-#         self.layout().addWidget(self.flow_page)
-
-#         sg = QtWidgets.QSizeGrip(self)
-#         sg.setMinimumSize(5,5)
-#         self.layout().addWidget(sg, 0, QtCore.Qt.AlignRight)
-
-#         self.installEventFilter(event_filters.EatEnterKeys())
-#         self.flow_page.form.viewport().installEventFilter(
-#             event_filters.MouseResizer(self)
-#         )
-
-#         self.setProperty("dialog", True)
-
-#     def fitSize(self):
-#         self.flow_page.form.fitSize()
-#         self.flow_page.adjustSize()
-#         self.adjustSize()
-
-#     def show(self):
-#         super(FlowDialog, self).show()
-#         self.flow_page.refresh()
-#         self.fitSize()
 
 class FlowView(DockedView):
 
