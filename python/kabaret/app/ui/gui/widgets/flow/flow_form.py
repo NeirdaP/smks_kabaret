@@ -989,7 +989,7 @@ class FlowForm(FormTree):
     def _build_step(self):
         if self._builders:
             try:
-                self._builders[-1].next()
+                next(self._builders[-1])
             except StopIteration:
                 self._builders.pop(-1)
                 if not self._builders:
