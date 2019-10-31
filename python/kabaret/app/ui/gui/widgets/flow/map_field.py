@@ -30,13 +30,15 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
         self.update_row(row)
 
     def update_row(self, row):
+        from six import string_types as basestring
+
         tree = self.treeWidget()
         columns = tree.columns
 
         style = row.get('_style', {})
         icon = style.get('icon')
         if icon:
-            if isinstance(icon, six.string_types):
+            if isinstance(icon, basestring):
                 icon_ref = ('icons.flow', icon)
             else:
                 icon_ref = icon
