@@ -51,7 +51,7 @@ class PythonValueEditor(QtWidgets.QLineEdit, Editor_Interface):
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.
         '''
-        self.setText(str(self.fetch_value()))
+        self.setText(self.fetch_value())
         self._on_updated()
 
     def get_edited_value(self):
