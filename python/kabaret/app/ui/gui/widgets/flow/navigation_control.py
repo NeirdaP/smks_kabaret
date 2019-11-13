@@ -1,9 +1,116 @@
 import six
+from six import string_types as basestring
 from qtpy import QtWidgets, QtGui, QtCore
 import qtpy
 
 from kabaret.app import resources
 from ..flow_layout import FlowLayout
+
+
+class PopupMenuItem(QtWidgets.QListWidgetItem):
+
+    def __init__(self, text, action):
+        super(PopupMenuItem, self).__init__(text)
+        self._action = action
+
+
+class PopupMenu(QtWidgets.QDialog):
+
+    def __init__(self, parent):
+        super(PopupMenu, self).__init__(parent)
+        self.setWindowFlags(QtCore.Qt.Popup)
+        self.setStyleSheet("QDialog{border: 1px solid palette(text);}")
+        layout = QtWidgets.QVBoxLayout(self)
+        layout.setContentsMargins(15, 5, 10, 5)
+        layout.setSpacing(0)
+
+        self.setLayout(layout)
+
+        self._list = QtWidgets.QListWidget(self)
+        self._configure_list()
+
+        layout.addWidget(self._list, 1)
+
+    def addAction(self, *args, **kwargs):
+        text = ""
+        callback = None
+        if len(args) >= 1 and isinstance(args[0], basestring):
+            text = args[0]
+        if len(args) >= 2 and callable(args[1]):
+            callback = args[1]
+        action = QtWidgets.QAction(self)
+        item = PopupMenuItem(text, action)
+        item.setData(QtCore.Qt.UserRole, text)
+        self._list.addItem(item)
+        if callback:
+            action.triggered.connect(callback)
+        if kwargs.get('bold', False):
+            font = item.font()
+            font.setPointSize(font.pointSize() * 1.2)
+            font.setBold(True)
+            item.setFont(font)
+        if kwargs.get('icon', None):
+            item.setIcon(kwargs['icon'])
+        return action
+
+    def addSeparator(self):
+        item = QtWidgets.QListWidgetItem()
+        item.setFlags(QtCore.Qt.NoItemFlags)
+        frame = QtWidgets.QFrame(self._list)
+        frame.setFrameStyle(QtWidgets.QFrame.HLine | QtWidgets.QFrame.Plain)
+        self._list.addItem(item)
+        self._list.setItemWidget(item, frame)
+
+    def addMenu(self):
+        margins = self._list.contentsMargins()
+        list_size = self._list.count() * (self._list.sizeHintForRow(0) + self._list.spacing()*2) \
+                    + margins.bottom() + margins.top()
+        self._list.setMinimumHeight(min(list_size, 400))
+        self._list.setMaximumHeight(min(list_size, 500))
+
+        layout = self.layout()
+        frame = QtWidgets.QFrame(self)
+        frame.setMaximumHeight(5)
+        frame.setFrameStyle(QtWidgets.QFrame.HLine | QtWidgets.QFrame.Plain)
+        layout.addWidget(frame)
+        self._list = QtWidgets.QListWidget(self)
+        self._configure_list()
+        layout.addWidget(self._list, 1)
+
+    def _configure_list(self):
+        self._list.setSpacing(3)
+        self._list.setStyleSheet("QListWidget{"
+                                 "background: palette(window);"
+                                 "border: none;"
+                                 "}"
+                                 )
+        self._list.itemClicked.connect(self._onItemClicked)
+
+    def clear(self):
+        layout = self.layout()
+        list = layout.takeAt(0)
+        while list:
+            widget = list.widget()
+            if isinstance(widget, QtWidgets.QListWidget):
+                list.widget().clear()
+            list = layout.takeAt(0)
+            widget.deleteLater()
+        self._list = QtWidgets.QListWidget(self)
+        self._configure_list()
+        layout.addWidget(self._list, 1)
+
+    def popup(self, pos):
+        margins = self._list.contentsMargins()
+        list_size = self._list.count() * (self._list.sizeHintForRow(0) + self._list.spacing()*2) \
+                    + margins.bottom() + margins.top()
+        self._list.setMinimumHeight(min(list_size, 500))
+        self._list.setMaximumHeight(max(self._list.sizeHint().height(), 600))
+        self.move(pos)
+        self.show()
+
+    def _onItemClicked(self, item):
+        item._action.trigger()
+        self.setVisible(False)
 
 
 class NavigationButton(QtWidgets.QToolButton):
@@ -26,7 +133,7 @@ class NavigationButton(QtWidgets.QToolButton):
 
         self.clicked.connect(self._goto)
 
-        self._menu = QtWidgets.QMenu(self)
+        self._menu = PopupMenu(self)
 
     def _goto_oid(self, oid):
         self.nav_widget._goto(oid)
@@ -35,6 +142,7 @@ class NavigationButton(QtWidgets.QToolButton):
         self.nav_widget._goto(self.oid)
 
     def _show_navigables_menu(self, full_oid):
+        import functools
         self._menu.clear()
 
         m = self._menu
@@ -55,20 +163,21 @@ class NavigationButton(QtWidgets.QToolButton):
             raise
 
         m.clear()
-        i = 0
+        m.addAction("Copy", lambda: QtWidgets.QApplication.clipboard().setText(self.oid), icon=resources.get_icon(('icons.gui', 'copy')))
+        m.addAction("Paste", lambda: self._goto_oid(QtWidgets.QApplication.clipboard().text()), icon=resources.get_icon(('icons.gui', 'paste')))
+        m.addMenu()
         for entry in navigatable_entries:
-            i += 1
-            if not i % 20:
-                m = m.addMenu('More...')
             if entry is None:
-                m.addSeparator()
+                m.addMenu()
             else:
                 label, oid = entry
+                bold = False
                 if oid == self.oid:
-                    label = '<%s>' % (label,)
+                    bold = True
                 m.addAction(
-                    label, lambda oid=oid: self._goto_oid(oid)
+                    label, functools.partial(self._goto_oid, oid), bold=bold
                 )
+        m.popup(QtGui.QCursor.pos())
 
         # self.setMenu(None)
         # m.deleteLater()
