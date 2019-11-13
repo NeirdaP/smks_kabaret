@@ -151,7 +151,7 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         if self.model().rowCount() == 0:
             return QtCore.QSize(self.width(), 0)
 
-        return QtCore.QSize(self.width(), (self.model().rowCount() + 0.3) * self.sizeHintForRow(0))
+        return QtCore.QSize(self.sizeHintForColumn(0), min((self.model().rowCount() + 0.2) * self.sizeHintForRow(0), 400))
 
     def sizeHint(self, *args, **kwargs):
         if self._default_height is not None:
@@ -160,7 +160,7 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         if self.model().rowCount() == 0:
             return QtCore.QSize(self.width(), 0)
 
-        return QtCore.QSize(self.width(), (self.model().rowCount() + 0.4) * self.sizeHintForRow(0))
+        return QtCore.QSize(self.sizeHintForColumn(0), min((self.model().rowCount() + 0.4) * self.sizeHintForRow(0), 500))
 
     def _on_item_activate(self, item):
         checked = item.checkState()
