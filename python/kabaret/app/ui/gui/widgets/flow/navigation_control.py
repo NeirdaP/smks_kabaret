@@ -161,11 +161,6 @@ class NavigationButton(QtWidgets.QToolButton):
             raise
 
         m.clear()
-        m.addAction("Copy", callback=lambda: QtWidgets.QApplication.clipboard().setText(self.oid),
-                    icon=resources.get_icon(('icons.gui', 'copy-document')))
-        m.addAction("Paste", callback=lambda: self._goto_oid(QtWidgets.QApplication.clipboard().text()),
-                    icon=resources.get_icon(('icons.gui', 'paste-from-clipboard')))
-        m.addMenu()
         for entry in navigatable_entries:
             if entry is None:
                 m.addMenu()
@@ -181,6 +176,12 @@ class NavigationButton(QtWidgets.QToolButton):
                     m.addAction(
                         label, callback=functools.partial(self._goto_oid, oid)
                     )
+        m.addMenu()
+        m.addAction("Copy", callback=lambda: QtWidgets.QApplication.clipboard().setText(self.oid),
+                    icon=resources.get_icon(('icons.gui', 'copy-document')))
+        m.addAction("Paste", callback=lambda: self._goto_oid(QtWidgets.QApplication.clipboard().text()),
+                    icon=resources.get_icon(('icons.gui', 'paste-from-clipboard')))
+
         m.popup(QtGui.QCursor.pos())
 
         # self.setMenu(None)
