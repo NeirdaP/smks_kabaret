@@ -63,6 +63,27 @@ class AlteredIconValue(flow.values.Value):
         ui['editable'] = self.EDITABLE
         self.EDITABLE = not self.EDITABLE
 
+
+class ExpandedObject(flow.Object):
+
+    message = flow.Label(
+        """<h2>Please Don't fold me !</h2>
+        <h3>The "expanded" property override the default expanded state, set it to <b>True</b> to expand automatically 
+        an Object when it appear for the first time<h3>"""
+    )
+
+
+class NotExpandableObject(flow.Object):
+
+    message = flow.Label(
+        """
+        <h2>Thanks for coming but there is nothing to see here :/</h2>
+        <h2>Have a nice day !</h2>
+        """
+    )
+    parent = flow.Parent().ui("Go Back")
+
+
 class UIConfigGroup(flow.Object):
 
     doc = flow.Label(
@@ -132,3 +153,11 @@ class UIConfigGroup(flow.Object):
         '''
     )
     map_example = flow.Child(MapExample)
+
+    expanded_example = flow.Child(ExpandedObject).ui(expanded=True)
+
+    expandable_doc = flow.Label(
+        "<hr><h3>You can set the `expandable` property to forbid the expanding of an Object, "
+        "forcing the user to display it in a new page (by double clicking)</h3>"
+    )
+    not_expandable = flow.Child(NotExpandableObject).ui(expandable=False)
