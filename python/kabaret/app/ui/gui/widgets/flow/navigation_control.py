@@ -1,6 +1,7 @@
 import six
 from qtpy import QtWidgets, QtGui, QtCore
 import qtpy
+import functools
 
 from kabaret.app import resources
 from ..flow_layout import FlowLayout
@@ -35,7 +36,6 @@ class NavigationButton(QtWidgets.QToolButton):
         self.nav_widget._goto(self.oid)
 
     def _show_navigables_menu(self, full_oid):
-        import functools
         self._menu.clear()
 
         m = self._menu
