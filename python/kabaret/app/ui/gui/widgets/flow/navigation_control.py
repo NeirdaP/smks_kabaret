@@ -1,5 +1,4 @@
 import six
-from six import string_types as basestring
 from qtpy import QtWidgets, QtGui, QtCore
 import qtpy
 
