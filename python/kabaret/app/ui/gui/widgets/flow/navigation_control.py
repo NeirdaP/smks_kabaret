@@ -1,6 +1,7 @@
 import six
 from qtpy import QtWidgets, QtGui, QtCore
 import qtpy
+import functools
 
 from kabaret.app import resources
 from ..flow_layout import FlowLayout
@@ -40,9 +41,9 @@ class NavigationButton(QtWidgets.QToolButton):
         m = self._menu
 
         m.addAction('Loading...')
+        m.popup(QtGui.QCursor.pos())
         # self.setMenu(m)
         # self.showMenu()
-        m.popup(QtGui.QCursor.pos())
 
         session = self.nav_widget._navigator.session
         try:
@@ -55,20 +56,24 @@ class NavigationButton(QtWidgets.QToolButton):
             raise
 
         m.clear()
-        i = 0
-        for entry in navigatable_entries:
-            i += 1
-            if not i % 20:
-                m = m.addMenu('More...')
+        root = m
+        for i, entry in enumerate(navigatable_entries, 1):
             if entry is None:
                 m.addSeparator()
             else:
+                if i % 20 == 0:
+                    m = m.addMenu("More...")
                 label, oid = entry
                 if oid == self.oid:
-                    label = '<%s>' % (label,)
-                m.addAction(
-                    label, lambda oid=oid: self._goto_oid(oid)
-                )
+                    m.addAction("> %s <" % label)
+                else:
+                    m.addAction(label, functools.partial(self._goto_oid, oid))
+
+        root.addSeparator()
+        root.addAction(resources.get_icon(('icons.gui', 'copy-document')), "Copy",
+                    lambda: QtWidgets.QApplication.clipboard().setText(self.oid))
+        root.addAction(resources.get_icon(('icons.gui', 'paste-from-clipboard')), "Paste",
+                    lambda: self._goto_oid(QtWidgets.QApplication.clipboard().text()))
 
         # self.setMenu(None)
         # m.deleteLater()
