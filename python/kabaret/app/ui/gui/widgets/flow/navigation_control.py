@@ -1,114 +1,11 @@
 import six
 from qtpy import QtWidgets, QtGui, QtCore
 import qtpy
+import functools
 
 from kabaret.app import resources
 from ..flow_layout import FlowLayout
-
-
-class PopupMenuItem(QtWidgets.QListWidgetItem):
-
-    def __init__(self, text, action=None):
-        super(PopupMenuItem, self).__init__(text)
-        self._action = action
-
-
-class PopupMenuListWidget(QtWidgets.QListWidget):
-
-    def sizeHint(self):
-        s = QtCore.QSize()
-        margins = self.contentsMargins()
-        count = self.count()
-        list_size = count * (self.sizeHintForRow(0)+self.spacing()*2) + margins.top() + margins.bottom()
-        s.setHeight(list_size)
-        s.setWidth(self.sizeHintForColumn(0) + margins.left() + margins.right())
-        return s
-
-
-class PopupMenu(QtWidgets.QDialog):
-
-    def __init__(self, parent):
-        super(PopupMenu, self).__init__(parent)
-        self.setWindowFlags(QtCore.Qt.Popup)
-        layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(15, 5, 10, 5)
-        layout.setSpacing(0)
-
-        palette = self.palette()
-        palette.setColor(QtGui.QPalette.Base, palette.color(QtGui.QPalette.Window))
-        self.setPalette(palette)
-
-        self.setLayout(layout)
-
-        self._lists = []
-        self._add_new_list()
-
-    def addAction(self, text, icon=None, callback=None):
-        action = QtWidgets.QAction(self)
-        item = PopupMenuItem(text, action)
-        item.setData(QtCore.Qt.UserRole, text)
-        self._lists[-1].addItem(item)
-        if callback:
-            action.triggered.connect(callback)
-        if icon:
-            item.setIcon(icon)
-        return action
-
-    def addItem(self, text, icon=None):
-        item = PopupMenuItem(text)
-        item.setData(QtCore.Qt.UserRole, text)
-        self._lists[-1].addItem(item)
-        if icon:
-            item.setIcon(icon)
-        return item
-
-    def addSeparator(self):
-        item = QtWidgets.QListWidgetItem()
-        item.setFlags(QtCore.Qt.NoItemFlags)
-        frame = QtWidgets.QFrame(self._list)
-        frame.setFrameStyle(QtWidgets.QFrame.HLine | QtWidgets.QFrame.Plain)
-        self._lists[-1].addItem(item)
-        self._lists[-1].setItemWidget(item, frame)
-
-    def addMenu(self):
-        if not self._lists[-1].count():
-            return
-        frame = QtWidgets.QFrame(self)
-        frame.setFrameStyle(QtWidgets.QFrame.HLine | QtWidgets.QFrame.Plain)
-        self.layout().addWidget(frame)
-        self._add_new_list()
-
-    def _add_new_list(self):
-        list = PopupMenuListWidget(self)
-        list.setSpacing(3)
-        list.itemClicked.connect(self._onItemClicked)
-
-        self._lists.append(list)
-        self.layout().addWidget(list, 1)
-
-    def clear(self):
-        layout = self.layout()
-        child = layout.takeAt(0)
-        while child:
-            widget = child.widget()
-            if isinstance(widget, QtWidgets.QListWidget):
-                child.widget().clear()
-            child = layout.takeAt(0)
-            widget.deleteLater()
-        self._lists = []
-        self._add_new_list()
-
-    def popup(self, pos):
-        for list in self._lists:
-            list.setMaximumHeight(list.sizeHint().height())
-        self.move(pos)
-        self.show()
-        self.adjustSize()
-
-    def _onItemClicked(self, item):
-        if item._action:
-            item._action.trigger()
-            self.setVisible(False)
+from ..popup_menu import PopupMenu
 
 
 class NavigationButton(QtWidgets.QToolButton):
@@ -159,7 +56,8 @@ class NavigationButton(QtWidgets.QToolButton):
             raise
 
         m.clear()
-        for entry in navigatable_entries:
+        root = m
+        for i, entry in enumerate(navigatable_entries, 1):
             if entry is None:
                 m.addMenu()
             else:
@@ -172,14 +70,14 @@ class NavigationButton(QtWidgets.QToolButton):
                     font.setBold(True)
                     item.setFont(font)
                 else:
-                    m.addAction(
-                        label, callback=lambda oid=oid: self._goto_oid(oid)
-                    )
-        m.popup(QtGui.QCursor.pos())
+                    m.addAction(label, callback=functools.partial(self._goto_oid, oid))
 
-        # self.setMenu(None)
-        # m.deleteLater()
-        # return m
+        root.addMenu()
+        root.addAction("Copy", icon=resources.get_icon(('icons.gui', 'copy-document')),
+                       callback=lambda: QtWidgets.QApplication.clipboard().setText(self.oid))
+        root.addAction("Paste", icon=resources.get_icon(('icons.gui', 'paste-from-clipboard')),
+                       callback=lambda: self._goto_oid(QtWidgets.QApplication.clipboard().text()))
+        m.popup(QtGui.QCursor.pos())
 
     def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.RightButton:

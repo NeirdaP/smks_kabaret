@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.1.9] - XXX-XX-XX
+
+### Added
+
+issue #55 - Popup menus in Navigation bar now has Copy and Paste items.
+  
 ## [2.1.8] - 2019-08-25
 
 ### Fixed
@@ -10,30 +16,30 @@ fixed missing CHANGELOG.md in distribution.
 
 ### Fixed
 
-#51 - Could not hide a relation by setting `ui['hidden'] = True` in Ojbect._fill_ui()
+issue #51 - Could not hide a relation by setting `ui['hidden'] = True` in Ojbect._fill_ui()
 
 ## [2.1.6] - 2019-08-14
 
 ### Fixed
 
-#50 - GUI does not show any icon on Map fields
+issue #50 - GUI does not show any icon on Map fields
  
 ## [2.1.5] - 2019-08-14
 
 ### Fixed
 
-#49 - Custom Page not usage on Custome Home
+issue #49 - Custom Page not usable on Custom Home
 
 ## [2.1.4] - 2019-08-09
 
 ### Added
 
-#12 - Dynamic UI Properties
+issue #12 - Dynamic UI Properties
 
 Any property set on a `Relation.ui()` can now be overridden per Object instance by overridding `Object._fill_ui(ui)`
 This has been a long request, especially to have dynamic value for the `icon` and `hidden` properties.
 
-#48 - Custom UI Page
+issue #48 - Custom UI Page
 
 It is now possible to provide an arbitrary widget to display/edit an Object in the Flow view.
 
@@ -83,7 +89,7 @@ Dropped the beta status because why not.
 
 ### Added
 
-#29 - Added context based GUI filtering for flow.Action
+issue #29 - Added context based GUI filtering for flow.Action
 + updated dev_studio.unittest_project.showcase with doc and examples.
 
 ## [2.1.0b3] - 2019-02-05

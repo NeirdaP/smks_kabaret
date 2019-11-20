@@ -744,15 +744,22 @@ QTabBar::tab:!selected:hover
 {
     background-color: palette(midlight);
 }
+
+
 /*
-QTabBar::tab:first:!selected:hover
-{
-    border-bottom: 4px solid palette(highlight);
-    border-top-left-radius: 10px;
-}
-QTabBar::tab:last:!selected:hover
-{
-    border-bottom: 4px solid palette(highlight);
-    border-top-right-radius: 10px;
-}
+#############################################
+		PopupMenu
+#############################################
 */
+PopupMenu {
+    border: 1px solid palette(text);
+}
+
+PopupMenu QListWidget {
+    background: palette(window);
+}
+
+PopupMenu QListWidget::item:hover {
+    background: palette(highlight);
+    color: palette(highlighted-text);
+}
