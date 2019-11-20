@@ -236,8 +236,32 @@ class NavigationBar(QtWidgets.QWidget):
     def __init__(self, parent, navigator):
         super(NavigationBar, self).__init__(parent)
         layout = QtWidgets.QHBoxLayout(self)
+        self._navigator = navigator
         self.nav_ctrl = NavigationHistoryControls(self, navigator)
         self.nav_oid = NavigationOIDControls(self, navigator)
         layout.addWidget(self.nav_ctrl, 10, alignment=QtCore.Qt.AlignVCenter)
         layout.addWidget(self.nav_oid, 90, alignment=QtCore.Qt.AlignVCenter)
         self.setLayout(layout)
+        self.setAcceptDrops(True)
+
+    def dragEnterEvent(self, event):
+        source = event.source()
+        if source is not None:
+            children = self.findChildren(type(source), source.objectName())
+            if children and source in children:  # the drop come from one of its children
+                return
+
+        if event.mimeData().hasFormat("text/plain"):
+            oid = event.mimeData().text()
+            try:
+                self._navigator.session.cmds.Flow.resolve_path(oid)
+            except:
+                pass
+            else:
+                event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        oid = event.mimeData().text()
+        oid = self._navigator.session.cmds.Flow.resolve_path(oid)
+        self._navigator.goto(oid)
+        event.acceptProposedAction()
