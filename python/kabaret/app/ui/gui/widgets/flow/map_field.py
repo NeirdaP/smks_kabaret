@@ -442,7 +442,6 @@ class MapField(FlowField):
             self._map_tree.set_items(self.session.cmds.Flow.get_mapped_rows(self.oid))
         self._summary.load_summary(self.oid)
 
-
     def update_height(self, w):
         self.treeWidget().scheduleDelayedItemsLayout()
 

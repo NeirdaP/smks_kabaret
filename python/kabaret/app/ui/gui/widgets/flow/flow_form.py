@@ -620,6 +620,28 @@ class ConnectionField(ObjectField):
             tree.build_children(self, self.source_oid)
 
 
+class MirrorField(ConnectionField):
+
+    def __init__(self, parent, session, oid, ui_config=None):
+        super(MirrorField, self).__init__(parent, session, oid, ui_config)
+        self._summary = None
+
+    def build(self):
+        super(MirrorField, self).build()
+        self.b.setVisible(False)
+        self.show_may_have_children()
+
+        widget = self.treeWidget().itemWidget(self, 1)
+        self._summary = ObjectSummary(self.session, widget)
+        self._summary.load_summary(self.source_oid)
+        widget.layout().insertWidget(1, self._summary)
+
+    def auto_expand(self):
+        if "expanded" not in self.ui_config:
+            self.ui_config["expanded"] = True
+        super(MirrorField, self).auto_expand()
+
+
 class ActionField(FlowField):
 
     def show_action_dialog(self):
@@ -958,7 +980,8 @@ class FlowForm(FormTree):
 
             elif relation_type == 'Connection':
                 ConnectionField(parent_item, session, related_oid, ui_config)
-
+            elif relation_type == 'Mirror':
+                MirrorField(parent_item, session, related_oid, ui_config)
             else:
                 raise ValueError(
                     'Unsupported relation %r under %r' % (relation_type, oid)
@@ -1023,17 +1046,22 @@ class FlowForm(FormTree):
     def fitSize(self):
         height = 0
         width = 0
+
         margins = self.contentsMargins()
         for i in range(self.columnCount()):
             self.resizeColumnToContents(i)
             width = width + self.columnWidth(i)
+
         for i in range(self.invisibleRootItem().childCount()):
             child = self.invisibleRootItem().child(i)
-            widget = self.itemWidget(child, 0) or self.itemWidget(child, 1)
+            widget = self.itemWidget(child, 1) or self.itemWidget(child, 0)
             if widget:
                 widget.update()
+            if child.isExpanded():
                 for j in range(child.childCount()):
-                    height = height + self.visualItemRect(child.child(j)).height()
-                height = height + widget.frameGeometry().height()
-                width = max(width, widget.sizeHint().width())
-        self.setMinimumSize(width + margins.left() + margins.left(), height + margins.top() + margins.bottom())
+                    size = self.visualItemRect(child.child(j))
+                    height = height + size.height()
+            size = self.visualItemRect(child)
+            height = height + size.height()
+            width = max(width, size.width() + self.indentation())
+        self.setMinimumSize(width + margins.left() + margins.right(), height + margins.top() + margins.bottom())

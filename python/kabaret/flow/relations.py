@@ -50,7 +50,7 @@ from .values import (
     Value, SessionValue,
     IntValue, BoolValue, FloatValue, StringValue, DictValue,
     OrderedStringSetValue, HashValue,
-    ComputedValue, Ref
+    ComputedValue, MirroredRef
 )
 
 
@@ -355,3 +355,22 @@ class PipelineConnection(Connection):
         super(PipelineConnection, self).__init__(related_type, ref_type)
         # a PipelineConnection is just a not GUI editable connection
         self._ui['editable'] = False
+
+
+class Mirror(Connection):
+
+    _RELATION_TYPE_NAME = 'Mirror'
+
+    def __init__(self, related_type=None, ref_type=None):
+        super(Mirror, self).__init__(related_type, ref_type)
+
+    def _create_object(self, parent):
+        value = MirroredRef(parent, self.name)
+        return value
+
+    def get_ui(self, of=None):
+        ui = super(Mirror, self).get_ui(of)
+        mirror = self.get_related(of)
+        if not mirror.get():
+            ui['hidden'] = True
+        return ui

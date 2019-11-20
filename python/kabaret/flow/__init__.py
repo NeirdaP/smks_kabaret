@@ -71,7 +71,7 @@ from .relations import (
     IntParam, BoolParam, FloatParam, StringParam,
     DictParam, OrderedStringSetParam, HashParam,
     Computed,
-    Connection
+    Connection, Mirror
 )
 from . import values
 from .value_store import AbstractValueStore, MemoryValueStore
