@@ -425,28 +425,6 @@ class ObjectPreviewFied(FlowField):
 
 class ParentField(FlowField):
 
-    def __init__(self, parent, session, oid, ui_config=None):
-        self._dont_build = True  # Ouch :/ uggly
-        super(ParentField, self).__init__(parent, session, oid, ui_config)
-
-        # all this uggly trick is to have the ParentFields
-        # at the top of the relation list.
-        # TODO: maybe this should be handled by the relation indices.
-        # (so that CLI does not need to deal with this too)
-        self._dont_build = False
-        try:
-            parent = parent.invisibleRootItem()
-        except:
-            # this means parent is not the tree but an item.
-            # cool.
-            pass
-
-        index = parent.indexOfChild(self)
-        i = parent.takeChild(index)
-        # FIXME: 0 should be "index of last ParentFiled":
-        parent.insertChild(0, i)
-        self.build()
-
     def get_icon(self):
         # TODO: use a cmd to get the actual icon ?
         return self._get_icon('parent')
@@ -455,9 +433,6 @@ class ParentField(FlowField):
         self.treeWidget().goto(self.oid)
 
     def build(self):
-        if self._dont_build:
-            return
-
         self.setFlags(QtCore.Qt.ItemIsEnabled)  # not selectable
 
         tree = self.treeWidget()
@@ -887,6 +862,17 @@ class FlowForm(FormTree):
         last_group = None
         group_items = {None: parent_item}
         create_groups = self._config.get('group_relations', False)
+
+        # Process Parent first so that layout is built top to bottom
+        if oid == self.page.current_oid():
+            for (
+                relation_name, relation_type,
+                is_action, is_map, ui_config,
+            ) in relations:
+                if relation_type == 'Parent':
+                    related_oid = oid + '/' + relation_name
+                    ParentField(parent_item, session, related_oid, ui_config)
+
         maps = []
         for (
             relation_name, relation_type,
@@ -921,9 +907,7 @@ class FlowForm(FormTree):
                 ObjectField(parent_item, session, related_oid, ui_config)
 
             elif relation_type == 'Parent':
-                if oid != self.page.current_oid():
-                    continue
-                ParentField(parent_item, session, related_oid, ui_config)
+                pass
 
             elif relation_type == 'Connection':
                 ConnectionField(parent_item, session, related_oid, ui_config)
