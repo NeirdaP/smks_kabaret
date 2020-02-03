@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.10] - 2020-02-03
+
+### Fixed
+
+issue #50 - FlowView: Map is expanded when there's only one Map in the current oid
+
+This is intended and used to be cool. But now that we have 'expanded' and 'expandable' options on Relation.ui() it is annoying.
+
 ## [2.1.9] - 2020-02-03
 
 ### Fixed
