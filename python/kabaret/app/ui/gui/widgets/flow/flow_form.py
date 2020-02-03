@@ -23,7 +23,7 @@ class ObjectField(FlowField):
     def activated(self, col):
         if not super(ObjectField, self).activated(col):
             # It it did not open another window:
-            if col == 0:
+            if col == 0 or not self.ui_config.get("expandable", True):
                 self.goto()
             else:
                 if not self.isExpanded():
