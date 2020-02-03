@@ -1,9 +1,17 @@
 # Changelog
 
-## [2.1.9] - XXX-XX-XX
+## [2.1.9] - 2020-02-03
+
+### Fixed
+
+issue #58 - Flow page messed up layout 
+
+Parent relations were causing horizontal alignment glitchs in FlowView
+with PyQt5 and PySide2.
 
 ### Added
 
+issue #7  - Support an "expandable" and "expanded" option on Relation.ui()
 issue #55 - Popup menus in Navigation bar now has Copy and Paste items.
   
 ## [2.1.8] - 2019-08-25
