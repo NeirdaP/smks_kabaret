@@ -12,6 +12,7 @@ with PyQt5 and PySide2.
 ### Added
 
 issue #7  - Support an "expandable" and "expanded" option on Relation.ui()
+
 issue #55 - Popup menus in Navigation bar now has Copy and Paste items.
   
 ## [2.1.8] - 2019-08-25
