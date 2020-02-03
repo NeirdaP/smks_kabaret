@@ -873,7 +873,6 @@ class FlowForm(FormTree):
                     related_oid = oid + '/' + relation_name
                     ParentField(parent_item, session, related_oid, ui_config)
 
-        maps = []
         for (
             relation_name, relation_type,
             is_action, is_map, ui_config,
@@ -894,7 +893,7 @@ class FlowForm(FormTree):
                 ActionField(parent_item, session, related_oid, ui_config)
 
             elif is_map:
-                maps.append(MapField(parent_item, session, related_oid, ui_config))
+                MapField(parent_item, session, related_oid, ui_config)
 
             elif relation_type in ('Param', 'Computed'):
                 field = ParamField(parent_item, session,
@@ -933,10 +932,6 @@ class FlowForm(FormTree):
         if self._config['show_reference_relations']:
             ReferencesField(parent_item, session.cmds.Flow.refs(
                 oid), self.goto_connected, self.goto)
-
-        if len(maps) == 1:
-            # Find a better way to implement the default expand in the map
-            maps[0].setExpanded(True)
 
     def open(self, oid):
         self.page.open(oid)
