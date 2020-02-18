@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.11] - 2020-02-18
+
+### Fixed
+
+issue #62 - Failling "computed value" showcase in dev_studio.flow.unittest_project.UnittestProject
+
+fixing DarkStyle css not showing the error background for Computed value fields.
+
 ## [2.1.10] - 2020-02-03
 
 ### Fixed
