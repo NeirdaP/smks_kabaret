@@ -1,4 +1,4 @@
-
+from __future__ import print_function
 
 import time
 import math
@@ -46,6 +46,9 @@ class ComputedExample(Object):
 
     value = Computed().watched()
     compute_count = IntParam(0)
+
+    def child_value_changed(self, value):
+        print('Value Changed:', value.oid())
 
     def compute_child_value(self, child_value):
         # FIXME: this is call twice for each GUI page load :/
