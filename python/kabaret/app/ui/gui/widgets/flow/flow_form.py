@@ -178,14 +178,21 @@ class ImageSequenceViewer(QtWidgets.QLabel):
             else:
                 p = self.path % (self.curr,)
             px = QtGui.QPixmap(p)
-            h = self.height()
-            # pxh = px.height()
-            height = h  # min(h, pxh)
-            px = px.scaledToHeight(height)
-            self._px_cache[self.curr] = px
-
-        if self.aspect_ratio is None:
-            self.aspect_ratio = px.width() / (px.height() * 1.0)
+            if px.isNull():
+                h = self.height()
+                w = h*(self.aspect_ratio or 1)
+                px = QtGui.QPixmap(w, h)
+                px.fill()
+            else:
+                h = self.height()
+                # pxh = px.height()
+                height = h  # min(h, pxh)
+                px = px.scaledToHeight(height)
+                self._last_width = px.width()
+                self._px_cache[self.curr] = px
+            
+                if self.aspect_ratio is None:
+                    self.aspect_ratio = px.width() / (px.height() * 1.0)
         self.setPixmap(px)
 
     def toggle_play(self):
