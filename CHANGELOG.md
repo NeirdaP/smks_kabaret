@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.12] - 2020-02-28
+
+### Fixed
+
+issue #64 - Thumbnail Sequence player fails when image is missing
+
+
 ## [2.1.11] - 2020-02-18
 
 ### Fixed
