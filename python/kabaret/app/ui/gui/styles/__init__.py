@@ -5,6 +5,7 @@ from qtpy import QtWidgets
 
 import kabaret.app.resources as resources
 
+
 class Style(object):
 
     def __init__(self, name):
@@ -38,6 +39,7 @@ class Style(object):
 
     def get_property(self, name, default=None):
         return self._properties.get(name, default)
+
 
 class StylesManager(object):
 
