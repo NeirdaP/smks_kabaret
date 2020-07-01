@@ -157,7 +157,7 @@ QToolBar QToolButton {
 QCheckBox {
     border-color: palette(dark);
 }
-E
+
 QCheckBox::indicator {
     width: 15px;
     height: 15px;
