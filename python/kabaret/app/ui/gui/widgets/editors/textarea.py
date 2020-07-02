@@ -2,6 +2,8 @@ from .interface import Editor_Interface
 
 from qtpy import QtWidgets, QtCore
 
+from six import text_type as unicode
+
 from ..event_filters import IgnoreMouseButton
 
 
@@ -78,7 +80,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.
         '''
-        txt = str(self.fetch_value() or '')
+        txt = unicode(self.fetch_value() or '')
         if not self._te.acceptRichText():
             self._te.setPlainText(txt)
         else:
