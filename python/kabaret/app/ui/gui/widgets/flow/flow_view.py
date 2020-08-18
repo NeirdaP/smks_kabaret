@@ -253,16 +253,6 @@ class FlowPage(QtWidgets.QWidget):
         dialog.show()
 
     def run_action(self, action_oid, button):
-        # if from_dialog and self._master_page is not None:
-        #     self._master_page.run_action(action_oid, button)
-        #     return
-
-        # if from_dialog:
-        #     dialog = self._dialogs[action_oid]
-        #     page = dialog.flow_page
-        # else:
-        #     dialog = None
-        #     page = self
 
         result = self.session.cmds.Flow.run_action(action_oid, button)
         result = result or {}
@@ -295,7 +285,7 @@ class FlowPage(QtWidgets.QWidget):
             self.goto(next_oid)
             return
 
-        if result.get('close', True):
+        if action_oid == self.current_oid() and result.get('close', True):
             self.view.on_action_result_close()
 
     def clear(self):
