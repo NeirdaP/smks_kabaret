@@ -2,6 +2,7 @@ import sys, os
 import logging
 import platform
 import getpass
+import re
 import traceback
 import argparse
 
@@ -272,9 +273,11 @@ class KabaretSession(object):
 
         :return: string
         '''
-
+        # User name with non-word char and non std ascii replaced by underscores:
+        user_slug = re.sub('(\W|[^\x00-\x7f])+', '_', getpass.getuser())
+        
         return '%s:%s-%r@%s' % (
-            getpass.getuser(),
+            user_slug,
             self._session_name,
             os.getpid(),
             platform.node(),
