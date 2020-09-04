@@ -575,7 +575,7 @@ class Get_Object_Actions(Cmd):
                     if action.needs_dialog():
                         continue
 
-                ui_config = relation.get_ui(action)
+                ui_config = relation.get_ui(o)
                 group = ui_config.get('group')
                 action_infos.append((
                     relation.index,
