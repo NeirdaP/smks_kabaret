@@ -367,6 +367,10 @@ class FlowDialogView(DialogView):
         self.flow_page.refresh()
         self.fitSize()
 
+    def delete_view(self):
+        self.flow_page.form.stop_building()
+        super(FlowDialogView, self).delete_view()
+
     def receive_event(self, event, data):
         # print('   --- FlowDialogView got event', event, data)
         if event == 'flow_touched':
@@ -469,6 +473,10 @@ class FlowView(DockedView):
         self.build_top(top_parent, top_layout, header_parent, header_layout)
         self.build_page(main_parent)
 
+    def delete_view(self):
+        self.flow_page.form.stop_building()
+        super(FlowView, self).delete_view()
+
     def get_view_state(self):
         self.setObjectName(self.view_id())
         self.dock_widget().setObjectName(self.view_id())
@@ -566,10 +574,8 @@ class FlowContextView(FlowView):
     def view_type_name(cls):
         return 'Context'
 
-    # def __init__(self, session, view_id=None, hidden=False, area=None, oid=None, root_oid=None):
-
     def __init__(
-            self, session, view_id=None, hidden=False, area=None,
+        self, session, view_id=None, hidden=False, area=None,
     ):
         self._context_oid = self.get_context_oid()
         super(FlowContextView, self).__init__(

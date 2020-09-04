@@ -719,9 +719,7 @@ class ParamField(FlowField):
 
     def update_content(self):
         self._editor.update()
-        if self._label:
-            self.setSizeHint(1, self._editor.sizeHint() * 1.1)
-            self.update_height(self._editor)
+        self.update_height(self._editor)
 
     def apply_edit(self):
         if self._editor.is_edited():
@@ -816,6 +814,10 @@ class FlowForm(FormTree):
         )
 
         self.setDragEnabled(True)
+        self._builders = []
+        self._build_timer = QtCore.QTimer()
+        self._build_timer.setSingleShot(True)
+        self._build_timer.timeout.connect(self._build_step)
 
     def configure(
         self,
@@ -856,7 +858,7 @@ class FlowForm(FormTree):
 
         return mime_data
 
-    def _build(self, oid, parent_item):
+    def _build_generator(self, oid, parent_item):
         session = self.page.session
 
         relations, mapped_names = session.cmds.Flow.ls(
@@ -881,8 +883,8 @@ class FlowForm(FormTree):
                     ParentField(parent_item, session, related_oid, ui_config)
 
         for (
-            relation_name, relation_type,
-            is_action, is_map, ui_config,
+                relation_name, relation_type,
+                is_action, is_map, ui_config,
         ) in relations:
             related_oid = oid + '/' + relation_name
             if create_groups:
@@ -924,7 +926,7 @@ class FlowForm(FormTree):
                 )
 
             # update gui at each child creation
-            QtWidgets.QApplication.processEvents()
+            yield
 
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
@@ -939,6 +941,22 @@ class FlowForm(FormTree):
         if self._config['show_reference_relations']:
             ReferencesField(parent_item, session.cmds.Flow.refs(
                 oid), self.goto_connected, self.goto)
+
+    def _build_step(self):
+        if self._builders:
+            try:
+                next(self._builders[-1])
+            except StopIteration:
+                self._builders.pop(-1)
+            self._build_timer.start(60)
+
+    def _build(self, oid, parent_item):
+        if self._build_timer.isActive():
+            self._build_timer.stop()
+        if parent_item is self:
+            self._builders = []
+        self._builders.append(self._build_generator(oid, parent_item))
+        self._build_timer.start(30)
 
     def open(self, oid):
         self.page.open(oid)
