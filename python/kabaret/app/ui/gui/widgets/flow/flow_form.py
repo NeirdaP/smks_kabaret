@@ -521,8 +521,6 @@ class ConnectionButton(QtWidgets.QPushButton):
             return False    # let the event propagate up
 
         self.session.cmds.Flow.connect(self.oid, oids, urls)
-        return True
-
 
 class ConnectionField(ObjectField):
 
