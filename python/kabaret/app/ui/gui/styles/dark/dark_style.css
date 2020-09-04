@@ -242,15 +242,10 @@ QLineEdit {
 QLineEdit[edited="true"]{ background-color: #000044; }
 QLineEdit[applying="true"]{ background-color: #440044; }
 QLineEdit[error="true"]{ background-color: #440000; }
-QLineEdit[error="true"]:read-only{
-	background-color: #440000; 
-	border: 1px solid palette(dark);
-}
 QLineEdit:read-only{
 	background-color: palette(window);
 	border: 1px solid palette(dark);
 }
-
 QSpinBox {
 	border: 2px solid palette(dark);
 }
@@ -757,11 +752,17 @@ QTabBar::tab:!selected:hover
 #############################################
 */
 PopupMenu {
-    border: 1px solid palette(text);
+    border: 1px solid palette(dark);
 }
 
 PopupMenu QListWidget {
-    background: palette(window);
+	background: palette(window);
+	border : none;
+}
+
+PopupMenu QListWidget:focus
+{
+    border: none;
 }
 
 PopupMenu QListWidget::item:hover {
