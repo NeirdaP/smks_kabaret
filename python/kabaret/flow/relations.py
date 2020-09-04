@@ -320,10 +320,12 @@ class Connection(Child):
         # default for Connection is editable:
         self._ui['editable'] = True
         self._watched = False
+        self._allow_cross_project = False
 
     def _create_object(self, parent):
         value = self.related_type(parent, self.name)
         value.set_watched(self._watched)
+        value.set_allow_cross_project(self._allow_cross_project)
         return value
 
     def watched(self, b=True):
@@ -332,6 +334,16 @@ class Connection(Child):
         Watched value call their parent's child_value_changed() when changed.
         '''
         self._watched = b
+        return self
+    
+    def allow_cross_project(self, b=True):
+        '''
+        Configures the related Ref to accept a source belonging to another project.
+        This is forbidden by default and you should be aware of the consequences
+        before usign this (Hint: it related to your ability to backup/archive projects
+        separately)
+        '''
+        self._allow_cross_project = b
         return self
 
 #---OLD
