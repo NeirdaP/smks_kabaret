@@ -51,7 +51,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
         for name in ('background-color', 'background_color'):
             background = style.get('background-color')
             if background:
-                if isinstance(background, basestring):
+                if isinstance(background, six.string_types):
                     brush = QtGui.QBrush(QtGui.QColor(background))
                 else:
                     brush = QtGui.QBrush(QtGui.QColor(*background))
@@ -62,7 +62,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
         for name in ('foreground-color', 'foreground_color'):
             foreground = style.get(name)
             if foreground:
-                if isinstance(foreground, basestring):
+                if isinstance(foreground, six.string_types):
                     brush = QtGui.QBrush(QtGui.QColor(foreground))
                 else:
                     brush = QtGui.QBrush(QtGui.QColor(*foreground))
@@ -89,7 +89,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
             for suffix in ('_background-color', '_background_color'):
                 background = style.get(col + suffix)
                 if background:
-                    if isinstance(background, basestring):
+                    if isinstance(background, six.string_types):
                         brush = QtGui.QBrush(QtGui.QColor(background))
                     else:
                         brush = QtGui.QBrush(QtGui.QColor(*background))
@@ -99,7 +99,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
             for suffix in ('_foreground-color', '_foreground_color'):
                 foreground = style.get(col + suffix)
                 if foreground:
-                    if isinstance(foreground, basestring):
+                    if isinstance(foreground, six.string_types):
                         brush = QtGui.QBrush(QtGui.QColor(foreground))
                     else:
                         brush = QtGui.QBrush(QtGui.QColor(*foreground))
@@ -310,15 +310,22 @@ class MapFieldTree(QtWidgets.QTreeWidget):
             item.setHidden(not matched)
             it += 1
 
-    def eventFilter(self, *args, **kwargs):
-        event = args[1]
+    def eventFilter(self, source, event):
         if event.type() == QtCore.QEvent.Wheel:
-            event.accept()
-            super(MapFieldTree, self).eventFilter(*args, **kwargs)
+            event.ignore()
             if self.verticalScrollBar().isVisible():
+                event.accept()
+                try:
+                    # Qt4
+                    degrees = event.delta() / 8
+                except AttributeError:
+                    # Qt5
+                    degrees = event.angleDelta().y() / 8
+                scroll_bar = self.verticalScrollBar()
+                scroll_bar.setValue(scroll_bar.value() - scroll_bar.singleStep() * degrees / 15)
                 return True
             return False
-        return super(MapFieldTree, self).eventFilter(*args, **kwargs)
+        return super(MapFieldTree, self).eventFilter(source, event)
 
 
 class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
