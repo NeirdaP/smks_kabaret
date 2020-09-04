@@ -5,7 +5,8 @@ from .interface import Editor_Interface
 
 from qtpy import QtWidgets, QtGui, QtCore
 
-class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
+
+class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
     '''
     This editor lets you choose one items in a choice list.
 
@@ -27,17 +28,12 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
         return editor_type_name in ('choice', 'choices')  # Flow1 used choices... :/
 
     def __init__(self, parent, options):
-        QtWidgets.QToolButton.__init__(self, parent)
+        QtWidgets.QComboBox.__init__(self, parent)
         Editor_Interface.__init__(self, parent)
         self.apply_options(options)
-
-        self.setPopupMode(self.InstantPopup)
-        self.setArrowType(QtCore.Qt.NoArrow)
-        self._menu = QtWidgets.QMenu(self)
-        self.setMenu(self._menu)
-
-        self._current_value = None
         self._sorted = False
+
+        self.activated.connect(self._on_select)
 
     def needs_choices(self):
         '''
@@ -57,7 +53,7 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        pass
+        self._sorted = options.get('sorted', False)
 
     def update(self):
         '''
@@ -65,47 +61,33 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
         Your code should call self._on_updated() at the end.
         '''
         value, choices = self.fetch_value()  # this is because needs_choices() returns True
-        self._current_value = value
-
         if self._sorted:
             choices.sort()
 
-        label = str(value)
-        self.setText(label)
-        icon = self.get_icon_for(label)
-        if icon is not None:
-            self.setIcon(icon)
-        else:
-            self.setIcon(QtGui.QIcon())
-
-        self._menu.clear()
-
-        for choice in choices or []:
+        self.clear()
+        for i, choice in enumerate(choices):
             if choice is None:
                 label = ''
             else:
                 label = str(choice)
-            action = self._menu.addAction(
-                label, lambda choice=choice: self._on_select(choice))
             icon = self.get_icon_for(label)
             if icon is not None:
-                action.setIcon(icon)
+                self.addItem(icon, label)
+            else:
+                self.addItem(label)
+            if choice == value:
+                self.setCurrentIndex(i)
 
         self._on_updated()
 
-    def mousePressEvent(self, *args, **kwargs):
-        self.menu().setFixedWidth(self.width() + 50)
-        super(ChoiceValueEditor, self).mousePressEvent(*args, **kwargs)
-
-    def _on_select(self, choice):
-        self._current_value = choice
+    def _on_select(self):
         self.apply()
 
     def get_edited_value(self):
         '''
         Must be implemented to return the value currently displayed.
         '''
-        return self._current_value
+        return self.currentText()
 
     def _show_edited(self):
         '''
@@ -128,7 +110,6 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
         you can call update here.
         '''
         self.setProperty('applying', True)
-        self.setText('Applying...')
 
     def _show_clean(self):
         '''
@@ -145,5 +126,4 @@ class ChoiceValueEditor(QtWidgets.QToolButton, Editor_Interface):
         '''
         self.setProperty('error', True)
         self.style().polish(self)
-        msg = '/!\\ ERROR: ' + error_message
-        self.setText(msg)
+        self.setToolTip('/!\\ ERROR: %s' % error_message)
