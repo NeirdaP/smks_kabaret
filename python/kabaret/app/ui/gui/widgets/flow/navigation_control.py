@@ -5,6 +5,7 @@ import functools
 
 from kabaret.app import resources
 from ..flow_layout import FlowLayout
+from ..popup_menu import PopupMenu
 
 
 class NavigationButton(QtWidgets.QToolButton):
@@ -27,7 +28,7 @@ class NavigationButton(QtWidgets.QToolButton):
 
         self.clicked.connect(self._goto)
 
-        self._menu = QtWidgets.QMenu(self)
+        self._menu = PopupMenu(self)
 
     def _goto_oid(self, oid):
         self.nav_widget._goto(oid)
@@ -41,7 +42,6 @@ class NavigationButton(QtWidgets.QToolButton):
         m = self._menu
 
         m.addAction('Loading...')
-        m.popup(QtGui.QCursor.pos())
         # self.setMenu(m)
         # self.showMenu()
 
@@ -59,25 +59,25 @@ class NavigationButton(QtWidgets.QToolButton):
         root = m
         for i, entry in enumerate(navigatable_entries, 1):
             if entry is None:
-                m.addSeparator()
+                m.addMenu()
             else:
-                if i % 20 == 0:
-                    m = m.addMenu("More...")
                 label, oid = entry
                 if oid == self.oid:
-                    m.addAction("> %s <" % label)
+                    item = m.addItem(
+                        '> %s <' % label
+                    )
+                    font = item.font()
+                    font.setBold(True)
+                    item.setFont(font)
                 else:
-                    m.addAction(label, functools.partial(self._goto_oid, oid))
+                    m.addAction(label, callback=functools.partial(self._goto_oid, oid))
 
-        root.addSeparator()
-        root.addAction(resources.get_icon(('icons.gui', 'copy-document')), "Copy",
-                    lambda: QtWidgets.QApplication.clipboard().setText(self.oid))
-        root.addAction(resources.get_icon(('icons.gui', 'paste-from-clipboard')), "Paste",
-                    lambda: self._goto_oid(QtWidgets.QApplication.clipboard().text()))
-
-        # self.setMenu(None)
-        # m.deleteLater()
-        # return m
+        root.addMenu()
+        root.addAction("Copy", icon=resources.get_icon(('icons.gui', 'copy-document')),
+                       callback=lambda: QtWidgets.QApplication.clipboard().setText(self.oid))
+        root.addAction("Paste", icon=resources.get_icon(('icons.gui', 'paste-from-clipboard')),
+                       callback=lambda: self._goto_oid(QtWidgets.QApplication.clipboard().text()))
+        m.popup(QtGui.QCursor.pos())
 
     def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.RightButton:
