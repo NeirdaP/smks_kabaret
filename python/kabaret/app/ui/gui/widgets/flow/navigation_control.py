@@ -105,10 +105,6 @@ class NavigationButton(QtWidgets.QToolButton):
         pixmap = QtGui.QPixmap(self.size())
         self.render(pixmap)
 
-        # The cursor pixmap cant be wider thant 100 pixels
-        if pixmap.width() > 100:
-            pixmap = pixmap.scaled(100, 100, QtCore.Qt.KeepAspectRatio)
-
         # below makes the pixmap half transparent
         painter = QtGui.QPainter(pixmap)
         painter.setCompositionMode(painter.CompositionMode_DestinationIn)
