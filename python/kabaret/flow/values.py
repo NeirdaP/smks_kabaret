@@ -440,6 +440,10 @@ class Ref(Value):
     def __init__(self, parent, name):
         super(Ref, self).__init__(parent, name)
         self.source_object = None
+        self._allow_cross_project = False
+    
+    def set_allow_cross_project(self, b):
+        self._allow_cross_project = b
 
     def get(self):
         source_oid = self.get_source_oid()
@@ -472,7 +476,7 @@ class Ref(Value):
             return True
 
     def _assert_source_compatible(self, object):
-        if object.root() is not self.root():
+        if not self._allow_cross_project and object.root() is not self.root():
             raise ValueError('Cannot connect to another flow!')
 
     def _validate_source_object(self, source_object):
