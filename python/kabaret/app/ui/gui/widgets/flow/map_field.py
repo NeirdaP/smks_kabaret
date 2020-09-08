@@ -29,9 +29,19 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
         self.oid = oid
         self.update_row(row)
 
+    def get_activate_oid(self, col):
+        column_name = self.treeWidget().column_name(col)
+        k = column_name+'_activate_oid'
+        style = self._row['_style']
+        try:
+            return style[k]
+        except KeyError:
+            return style.get('activate_oid', None)
+
     def update_row(self, row):
         tree = self.treeWidget()
         columns = tree.columns
+        self._row = row
 
         style = row.get('_style', {})
         icon = style.get('icon')
@@ -151,6 +161,9 @@ class MapFieldTree(QtWidgets.QTreeWidget):
                 '}' % style.get('background_color')
         if stylesheet:
             self.setStyleSheet(stylesheet)
+
+    def column_name(self, col):
+        return self.columns[col]
 
     def column_id(self, column_text):
         for i, col in enumerate(self.columns):
@@ -481,8 +494,12 @@ class MapField(FlowField):
         self.show_may_have_children()
 
     def _on_mapped_double_clicked(self, item, col):
-        self.treeWidget().goto(item.oid)
-
+        activate_oid = item.get_activate_oid(col)
+        if activate_oid is None:
+            self.treeWidget().goto(item.oid)
+        else:
+            self.treeWidget().show_action_dialog(activate_oid)
+            
     def _on_mapped_context_menu(self, point):
         if self._map_tree:
             selected = self._map_tree.selectedItems()
