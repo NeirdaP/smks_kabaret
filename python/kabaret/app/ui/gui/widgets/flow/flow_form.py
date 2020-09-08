@@ -18,6 +18,46 @@ from .flow_field import FlowField, ObjectSummary, ObjectActionsMenu, ReferencesF
 from .map_field import MapField
 
 
+class ErrorField(FlowField):
+    '''
+    Use this field to display an error instead of a relation in a flow form.
+    '''
+    def activated(self, col):
+        pass
+
+    def build(self):
+        self.setSizeHint(1, QtCore.QSize(32, 32))
+
+        self.setFlags(
+            QtCore.Qt.ItemIsEnabled
+        )
+
+        self.setText(0, self._label)
+        icon = self._get_icon(
+            'exclamation-sign', resource_folder='icons.gui'
+        )
+        self.setIcon(0, icon)
+
+        tree = self.treeWidget()
+        w = QtWidgets.QWidget(tree)
+        lo = QtWidgets.QHBoxLayout()
+        lo.setContentsMargins(2, 2, 2, 2)
+        w.setLayout(lo)
+        self.message_label = QtWidgets.QLabel()
+        self.message_label.setProperty('error', True)
+        w.layout().addWidget(self.message_label)
+        w.layout().addStretch(100)
+        self.setItemWidget(1, w)
+
+    def set_message(self, message):
+        self.message_label.setText(message)
+
+    def update_content(self):
+        pass
+
+    def build_children(self):
+        pass
+
 class ObjectField(FlowField):
 
     def activated(self, col):
@@ -599,7 +639,6 @@ class ConnectionField(ObjectField):
             tree = self.treeWidget()
             tree.build_children(self, self.source_oid)
 
-
 class ActionField(FlowField):
 
     def show_action_dialog(self):
@@ -873,7 +912,7 @@ class FlowForm(FormTree):
         # Process Parent first so that layout is built top to bottom
         if oid == self.page.current_oid():
             for (
-                relation_name, relation_type,
+                related_oid, relation_name, relation_type,
                 is_action, is_map, ui_config,
             ) in relations:
                 if relation_type == 'Parent':
@@ -881,10 +920,9 @@ class FlowForm(FormTree):
                     ParentField(parent_item, session, related_oid, ui_config)
 
         for (
-                relation_name, relation_type,
-                is_action, is_map, ui_config,
+            related_oid, relation_name, relation_type,
+            is_action, is_map, ui_config,
         ) in relations:
-            related_oid = oid + '/' + relation_name
             if create_groups:
                 group = ui_config.get('group')
                 if group != last_group:
@@ -912,12 +950,22 @@ class FlowForm(FormTree):
             elif relation_type == 'Child':
                 ObjectField(parent_item, session, related_oid, ui_config)
 
+            elif relation_type == 'Relative':
+                # cmds.Flow.LS only lists Relative fields when the relation
+                # could not be resolved. Let's show it as an error:
+                field = ErrorField(parent_item, session, related_oid, ui_config)
+                field.set_message(
+                    'Invalid oid for Relative "{}": {}'.format(
+                        relation_name,
+                        related_oid
+                    )
+                )
+                
             elif relation_type == 'Parent':
                 pass
 
             elif relation_type == 'Connection':
                 ConnectionField(parent_item, session, related_oid, ui_config)
-
             else:
                 raise ValueError(
                     'Unsupported relation %r under %r' % (relation_type, oid)

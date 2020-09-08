@@ -328,7 +328,10 @@ class FlowField(FormField):
         tree.build_children(self)
 
     def on_touch_event(self, oid):
-        if self._inspect_touch_event(oid):
+        # Since an object can appear in several pages using the `Relative`
+        # relation, we cant stop propagating once the event is handlded
+        # so the return value is not used here:
+        if self._inspect_touch_event(oid) and False:
             return True
         return self._dispatch_touch_event(oid)
 
@@ -360,7 +363,10 @@ class FlowField(FormField):
                     pass
                 else:
                     handled = c.on_touch_event(oid)
-                    if handled:
+                    # Since an object can appear in several pages using the `Relative`
+                    # relation, we cant stop propagating once the event is handlded
+                    # so this is disabled:
+                    if 0 and handled:
                         return True
         return False
 

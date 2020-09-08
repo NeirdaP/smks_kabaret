@@ -11,6 +11,10 @@
                         3 -> parent's parent's parent
                         etc...
 
+        Relative:   Returns another Object in the flow.
+                    The related Object is NOT a child of this Object, it must 
+                    exist as a Child of another Object.
+
         Child:      Declares a Child in the Object. The Object will be the parent
                     of the created child.
 
@@ -43,7 +47,10 @@
 
 '''
 import logging
-from .exceptions import WIPException
+from .exceptions import (
+    WIPException, 
+    MissingChildError, MissingRelationError, 
+)
 
 from .object import _Relation
 from .values import (
@@ -86,6 +93,62 @@ class Parent(_Relation):
             parent = parent._mng.parent
         return parent
 
+class Relative(_Relation):
+    '''
+    The Relative relation gives access to an Object which is not a child of the
+    owner of the relation.
+    GUI will display the Related object as a child though.
+    
+    The related object is selected by giving an oid relative to the relation owner.
+    (an absolute oid can also be used, but pointing to the project iteself will fail)
+
+    You can also subclass `Relative.get_relative_oid()` to programatically select
+    the related Object, but beware: GUI wont update when the related oid changes unless
+    the user refresh the page(s) displaying the Relative relation.
+    
+    You can use `Relative(...).ui(...)` to change the icon, editor, group, tooltip etc...
+    of the related Object, but hidden=True will not work.
+    You must use None as relative_oid to hide the relation in the GUI.
+    '''
+
+    _RELATION_TYPE_NAME = 'Relative'
+
+    def __init__(self, relative_oid):
+        '''
+        The `relative_oid` is an oid relative to the relation owner.
+        (An absolute oid is valide too)
+        If None is used, the relation will be hidden.
+        '''
+        super(Relative, self).__init__(None)
+        self._relative_oid = relative_oid
+
+    def get_relative_oid(self, owner):
+        '''
+        Returns the relative oid given in the constructor.
+
+        Subclasses can override this to programaticaly set
+        the related Object (beware that GUI will not update
+        when the return value changes though)
+
+        If the return value is None, the relation will be
+        hidden.
+
+        The owner parameter is the Object owning this relation.
+        You may use it to access other Objects in the flow when
+        building the return value.
+        '''
+        return self._relative_oid
+
+    def get_related(self, of):
+        relative_oid = self.get_relative_oid(of)
+        if relative_oid is None:
+            return None
+
+        try:
+            related = of._mng.get_object(relative_oid)
+        except (MissingChildError, MissingRelationError) as err:
+            return None
+        return related
 
 class Child(_Relation):
     '''
