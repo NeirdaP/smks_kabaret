@@ -3,6 +3,7 @@ from __future__ import print_function
 import six
 
 import sys
+import os
 import traceback
 import logging
 from collections import defaultdict
@@ -88,7 +89,14 @@ class LS(Cmd):
     '''
     Return two lists:
     - one with those info for each relations in the given oid:
-        (relation_name, relation_type, is_action, is_map, ui_config)
+        (
+            related_oid, 
+            relation_name, 
+            relation_type, 
+            is_action, 
+            is_map, 
+            ui_config
+        )
     - one with the name of each mapped item in the given oid.
 
     The ui_config is a dict with keys like:
@@ -107,11 +115,34 @@ class LS(Cmd):
         self.context = context
 
     def _get_relation_infos(self, parent, relation):
-        # We used to avoid accessing the related object here to have
-        # a late as possible lazy instantiation. But Action.allow_context()
-        # broke the rule, and we want a way to get the ui infos
-        # from the Object so:
-        related = getattr(parent, relation.name)
+        ui_overrides = {}
+        if relation.relation_type_name() == 'Relative':
+            # Replace Related with their source
+            # when possible:
+            related = getattr(parent, relation.name)
+            if related is None:
+                relative_oid = relation.get_relative_oid(parent)
+                if relative_oid is None:
+                    return None # hide the relation
+                return (
+                    # Use the target oid so that GUI can display it:
+                    os.path.join(
+                        parent.oid(), relative_oid
+                    ),
+                    relation.name,
+                    relation.relation_type_name(),
+                    False,
+                    False,
+                    {},
+                )
+            else:
+                ui_overrides = relation.get_ui(parent)
+                owner = parent
+                parent = related._mng.parent
+                relation_name = related.name()
+                relation = getattr(parent.__class__, relation_name)
+        else:
+            related = getattr(parent, relation.name)
 
         if not self.show_protected and relation.name.startswith('_'):
             return None
@@ -134,12 +165,17 @@ class LS(Cmd):
             elif allow is False:
                 return None
 
+        ui = relation.get_ui(parent)
+        ui.update(
+            (k,v) for k, v in ui_overrides.items() if v is not None
+        )
         return (
+            related.oid(),
             relation.name,
             relation.relation_type_name(),
             is_action,
             is_map,
-            relation.get_ui(parent),
+            ui,
         )
 
     def _get_mapped_names(self, o):

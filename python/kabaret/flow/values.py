@@ -34,7 +34,7 @@
 
         MultiChoiceValue: Stores a list where each item is one of a predifined possible values.
 
-        Ref:            References an Ojbect.
+        Ref:            References an Object.
 '''
 from .exceptions import WIPException
 from .exceptions import MissingChildError, MissingRelationError, RefSourceError, RefSourceTypeError
@@ -331,6 +331,7 @@ class ComputedValue(Value):
 
     def __init__(self, parent, name):
         super(ComputedValue, self).__init__(parent, name)
+        self._store_value = False
         self._cached = False
         self._value = None
         self._dirty = True

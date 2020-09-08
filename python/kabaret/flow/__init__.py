@@ -65,7 +65,7 @@ from .exceptions import (
 )
 
 from .relations import (
-    Parent, Child,
+    Parent, Child, Relative,
     Separator, Label,
     Param, SessionParam,
     IntParam, BoolParam, FloatParam, StringParam,
