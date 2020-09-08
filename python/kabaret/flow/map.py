@@ -287,6 +287,13 @@ class Map(DynamicMap):
         except:
             raise TypeError(
                 'Invalid object name %r (it must be a valid attribute name).' % (name,))
+        if name in dir(self):
+            raise ValueError(
+                'Cannot add an item "%r", this name is already defined in the class "%s" (%s).' %
+                (
+                    name, self.__class__.__name__, self._mng.oid()
+                )
+            )
         if self._mapped_names.has(name):
             raise ValueError(
                 'An item %r is already mapped in %r.' %
