@@ -552,6 +552,7 @@ class OLD_HASH_Map(Object):
             - icon: the icon in first column
             - background-color: the whole row background-color
             - foreground-color: the row font color
+            - activate_oid: the oid of a flow.Action to trigger on double-click
 
             - <col_name>_<property>: set the <property> style in column <col_name> (example: 'name_icon')
         '''
