@@ -25,11 +25,9 @@ Soon !..
 
 Guru
 ----
-
-Soon !..
-
 .. toctree::
    :maxdepth: 2
 
    extending_resources.rst
    style_customization.rst
+   injection.rst

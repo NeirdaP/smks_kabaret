@@ -178,3 +178,7 @@ Maps
 .. autoclass:: kabaret.flow.DynamicMap
 	:members:
 
+Injection
+=========
+
+.. automodule:: kabaret.flow.injection

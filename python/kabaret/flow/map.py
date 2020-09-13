@@ -16,7 +16,7 @@ from .exceptions import WIPException
 from .exceptions import MissingChildError, MappedNameError
 from .object import Object
 from .relations import OrderedStringSetParam, HashParam
-
+from .injection import injection
 
 class DynamicMap(Object):
     '''
@@ -148,7 +148,8 @@ class DynamicMap(Object):
     def _get_mapped_item_type(self, mapped_name):
         '''
         Returns the type of the given mapped item.
-        Default is the return the Map's default mapped type.
+        Default is to return the Map's default mapped type
+        (with resolved type injection).
 
         NB: The GUI assumes that the returned type is a subclass
         of mapped_type().
@@ -169,7 +170,17 @@ class DynamicMap(Object):
         #         )
         #     )
         #     object_type = mapped_type
-        return self.mapped_type()
+        #
+        # ALSO:
+        # If you want to support mapped item type injection, you should use:
+        #   mapped_type = injection.resolve(
+        #       self.mapped_type(), self
+        #       )
+        # instead of just `self.mapped_type()`
+        # Or call the default implementation which does exactly that
+        return injection.resolve(
+            self.mapped_type(), self
+        )
 
     def _create_child(self, name, object_type):
         '''
@@ -270,7 +281,9 @@ class Map(DynamicMap):
         If provided, object_type must be a subclass of the map's mapped_type (returned by the
         classmethod mapped_type())
         '''
-        mapped_type = self.mapped_type()
+        mapped_type = injection.resolve(
+            self.mapped_type(), self
+        )
         if object_type is None:
             object_type = mapped_type
         elif not issubclass(object_type, mapped_type):
@@ -355,7 +368,9 @@ class Map(DynamicMap):
                 object_qualified_type_name
             )
         except ImportError:
-            mapped_type = self.mapped_type()
+            mapped_type = injection.resolve(
+                self.mapped_type(), self
+            )
             logging.getLogger('kabaret.ui').debug(
                 'WARNING: unable to access type %r. Downgrading to map default type %r' % (
                     object_qualified_type_name, mapped_type
