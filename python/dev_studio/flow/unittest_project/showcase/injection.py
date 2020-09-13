@@ -159,7 +159,8 @@ class SimpleDemo(flow.Object, flow.InjectionProvider):
     )
     some_lib_object = flow.Child(LibObject)
 
-    def X_injection_provider(self, slot_name, default_type):
+    @classmethod
+    def _injection_provider(cls, slot_name, default_type):
         if default_type is LibChild:
             return MyChild
 
