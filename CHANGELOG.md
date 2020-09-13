@@ -1,5 +1,52 @@
 # Changelog
 
+## [2.2.0] - 2020-09-[TBD]
+
+### Added
+
+issue #74 - Added `injectable()` method on `Child` relations (and sub relations) which let developer inject their Object types inside someone else flow using the `kabaret.flow.injection` module. See the documentation at https://kabaret.readthedocs.io/en/latest/tutorials/injection.html for details.
+
+issue #70 - Customizable double click behaviour on `Map` items. See usage and example in `dev_studio.flow.unittest_project.showcase.maps.map_actions`, and here: https://gitlab.com/kabaretstudio/kabaret/-/issues/70#note_409303471
+
+issue #66 - Added a new relation `Relative` which gives access to any Object in the flow given an `oid` relative to its parent. See usage and code example in `dev_studio.flow.unittest_project.showcase.relations`.
+
+issue #68 - Added `kabaret.flow.Connection.allow_cross_project()` to allow Connection / Ref to
+an object inside another project.
+
+merge !101 - New GUI Style in `kabaret.app.ui.gui.styles.gray.GrayStyle()`
+
+### Changed
+
+issue #70 - You can no longer create a Mapped Item with a name used in
+the Map class or its ancestor classes.
+
+issue #56 - Use scrollbar rather than submenu when having many items in NavigationBar context menus
+
+merge !106 - Change ChoiceValueEditor from QToolButton to QComboBox
+
+### Fixed
+
+issue #67 - `KabaretSession.session_uid()` may return a unique id that is rejected by Redis. 
+
+issue #45 - "Internal C++ object already deleted" error when navigating to a page before current page
+loading is finished.
+
+issue #53 - Bug in corner case scenarii when listing Object Actions.
+
+issue #52 - When a Ref source was updated, it would not be updated for user who already loaded it.
+
+issue #57 - Connections relations were always displayed first in GUI.
+
+merge !102 - Scroll in MapField does not work in python3 + Fixed MappedItem background and foreground styling
+
+merge !103 - MultiChoiceValueEditor maximum height / scrollbar + Check multiple choices at once
+
+merge !104 - Support unicode data in Param (default editor and textarea editor)
+
+issue #28 - Dialogless Actions inside an Action dialog closes the parent Action dialog.
+
+issue #56 - Navigation Bar drag'n'drop start sensibility and preview.
+
 ## [2.1.12] - 2020-02-28
 
 ### Fixed
