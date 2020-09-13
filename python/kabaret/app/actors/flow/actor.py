@@ -1124,8 +1124,25 @@ class ProjectRoot(flow.Root):
         if name == self._project.name():
             return self._project
 
-    def project(self):
-        return self._project
+    def project(self, project_name=None):
+        '''
+        Returns the project held by this root,
+        or another project if `project_name` is given.
+
+        If no project has the given project name, None
+        is returned.
+
+        If `project_name` is not a string or None, a TypeError is 
+        raised.
+        '''
+        if project_name is None:
+            return self._project
+        try:
+            return self.session().get_actor('Flow').get_object(
+                '/'+project_name
+            )
+        except KeyError:
+            return None
 
     def get_object(self, oid):
         if oid.startswith('/'):
