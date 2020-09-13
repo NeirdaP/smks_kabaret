@@ -77,7 +77,14 @@ class RedisValueStore(flow.AbstractValueStore):
 
     def hash_get_key(self, key, hash_key):
         # hget
-        return self._l(self._db.hget(self._key(key), hash_key))
+        to_load = self._db.hget(self._key(key), hash_key)
+        if to_load is None:
+            raise KeyError(
+                "{} Could not find key '{}' in hash '{}'".format(
+                    self.__class__.__name__, hash_key, key
+                )
+            )
+        return self._l(to_load)
 
     def hash_has_key(self, key, hash_key):
         # hexists
