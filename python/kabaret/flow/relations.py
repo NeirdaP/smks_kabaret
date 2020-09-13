@@ -53,6 +53,8 @@ from .exceptions import (
 )
 
 from .object import _Relation
+from .injection import injection
+
 from .values import (
     Value, SessionValue,
     IntValue, BoolValue, FloatValue, StringValue, DictValue,
@@ -157,9 +159,26 @@ class Child(_Relation):
     '''
     _RELATION_TYPE_NAME = 'Child'
 
+    def injectable(self, inherit_default=True):
+        '''
+        Declares an injection slot for this relation's related type.
+        `inherit_default` defaults to True which will assert the injected
+        type inherits the relation's related type.
+
+        Injection resolution is done only once per type per project, 
+        so you must use a different type (a simple subclass is enough)
+        if you want the providers to be able to inject different types
+        on different relations relating to the same type.
+        '''
+        injection.injectable(self.related_type, inherit_default)
+        return self
+
     def _create_object(self, parent):
+        related_type = injection.resolve(
+                self.related_type, parent
+            )
         try:
-            related = self.related_type(parent, self.name)
+            related = related_type(parent, self.name)
         except:
             logging.getLogger('kabaret.flow').error(
                 'Creating related object: %s(%r, %r)' % (
@@ -230,7 +249,7 @@ class Param(Child):
         return self
 
     def _create_object(self, parent):
-        value = self.related_type(parent, self.name)
+        value = super(Param, self)._create_object(parent)
         value.set_default_value(self.get_default_value())
         value.set_watched(self._watched)
         return value
@@ -349,8 +368,7 @@ class Computed(Param):
         self.ui(editable=False)
 
     def _create_object(self, parent):
-        value = self.related_type(parent, self.name)
-        value.set_watched(self._watched)
+        value = super(Computed, self)._create_object(parent)
         value.set_cached(self._cached)
         value.set_store_value(self._store_value)
         return value
@@ -386,7 +404,7 @@ class Connection(Child):
         self._allow_cross_project = False
 
     def _create_object(self, parent):
-        value = self.related_type(parent, self.name)
+        value = super(Connection, self)._create_object(parent)
         value.set_watched(self._watched)
         value.set_allow_cross_project(self._allow_cross_project)
         return value

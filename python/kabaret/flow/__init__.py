@@ -83,3 +83,5 @@ from .action import (
 )
 from .map import DynamicMap, Map, RefsMap
 MAP_TYPES = (DynamicMap, Map)
+
+from .injection import injection, InjectionProvider
