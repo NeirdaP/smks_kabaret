@@ -84,6 +84,8 @@ class EditorsGroup(Object):
         'Options are:'
         '<ul>'
         '   <li>sorted (bool)</li>'
+        '   <li>choice_icons:   dict mapping each choice to an icon_ref<br>'
+        '       example: choice_icons={"Work in Progress":("icons.status", "WIP")}'
         '</ul>'
         '<H3>Example:</H3>'
         '<pre>\n'
@@ -97,6 +99,28 @@ class EditorsGroup(Object):
     # defaut editor id 'choice' for ChoiceValue
     choice_value = Param('WIP', MyChoices)
 
+    choice_icon_doc = Label(
+        'The choice editor tries to find a status icon matching the first word for each choice<br>'
+        'You can also provide arbitrary icon for each choice with the "choice_icons" option:<br>'
+        '<pre>\n'
+        '\tstatus = Param("DONE", MyChoices).ui(\n'
+        '\t    choice_icons={\n'
+        '\t        "WIP":("icons.flow","asset"), \n'
+        '\t        "RVW":("icons.flow","film"), \n'
+        '\t        "RTK":("icons.flow","shot"), \n'
+        '\t        "DONE":("icons.gui","kabaret_icon"), \n'
+        '\t    }\n'
+        '\t)\n'
+        '</pre>\n'
+    )
+    iconed_choice_value = Param('DONE', MyChoices).ui(
+        choice_icons={
+            'WIP':('icons.flow', 'asset'),
+            'RVW':('icons.flow', 'film'),
+            'RTK':('icons.flow', 'shot'),
+            'DONE':('icons.gui', 'kabaret_icon'),
+        }
+    )
     text_choice_doc = Label(
         '<H3>'
         'You can still use another editor if you prefer'
