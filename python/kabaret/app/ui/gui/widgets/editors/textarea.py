@@ -1,6 +1,6 @@
 from .interface import Editor_Interface
 
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtCore, QtGui
 
 from six import text_type as unicode
 
@@ -15,7 +15,8 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         textarea
 
     Options:
-        html:       bool (True)  - Automatically show html as rich text
+        html:           bool (True)  - Automatically show html as rich text
+        buttons_side:    top/bottom/left/right - defaults to right
     '''
 
     @classmethod
@@ -30,12 +31,14 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         QtWidgets.QWidget.__init__(self, parent)
         Editor_Interface.__init__(self, parent)
 
+        self._last_loaded_txt = None
+
         # :'( we should not assume parent has this, but I've been looking for
         # another way to have the text edit not too big for more time that I should :'(
         # parent.setFixedHeight(100)
         self.default_height = 100
 
-        self.setLayout(QtWidgets.QVBoxLayout())
+        self.setLayout(QtWidgets.QBoxLayout(QtWidgets.QBoxLayout.LeftToRight))
         self.layout().setContentsMargins(1, 2, 1, 2)
         self.layout().setSpacing(1)
 
@@ -45,10 +48,25 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         self._apply_button = QtWidgets.QToolButton(self)
         self._apply_button.setText('Apply')
         self._apply_button.clicked.connect(self._apply_edit)
+        self._apply_button.setShortcut(QtGui.QKeySequence("Ctrl+Return"))
         self._apply_button.setEnabled(False)
+        self._apply_button.setVisible(False)
+
+        self._cancel_button = QtWidgets.QToolButton(self)
+        self._cancel_button.setText('Cancel')
+        self._cancel_button.clicked.connect(self._on_cancel)
+        self._cancel_button.setShortcut(QtGui.QKeySequence("Escape"))
+        self._cancel_button.setEnabled(False)
+        self._cancel_button.setVisible(False)
 
         self.layout().addWidget(self._te)
-        self.layout().addWidget(self._apply_button, alignment=QtCore.Qt.AlignRight)
+        self.buttons_layout = QtWidgets.QBoxLayout(QtWidgets.QBoxLayout.TopToBottom)
+        self.buttons_layout.setContentsMargins(0,0,0,0)
+        self.buttons_layout.setSpacing(0)
+        self.buttons_layout.addWidget(self._apply_button)
+        self.buttons_layout.addStretch(100)
+        self.buttons_layout.addWidget(self._cancel_button)
+        self.layout().addLayout(self.buttons_layout)
 
         self.apply_options(options)
 
@@ -62,8 +80,22 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         '''
         self._te.setReadOnly(not b)
         self._apply_button.setVisible(b)
+        self._cancel_button.setVisible(b)
         if b:
-            self._te.textChanged.connect(self._show_edited)
+            self._te.textChanged.connect(self._on_edited)
+
+    def set_button_side(self, side):
+        d1, d2 = dict(
+            bottom=(QtWidgets.QBoxLayout.TopToBottom, QtWidgets.QBoxLayout.LeftToRight), 
+            top=(QtWidgets.QBoxLayout.BottomToTop, QtWidgets.QBoxLayout.LeftToRight),
+            left=(QtWidgets.QBoxLayout.RightToLeft, QtWidgets.QBoxLayout.TopToBottom),
+            right=(QtWidgets.QBoxLayout.LeftToRight, QtWidgets.QBoxLayout.TopToBottom),
+        ).get(str(side).lower(), (None, None))
+        if d1 is None:
+            return self.set_button_side('right')
+
+        self.layout().setDirection(d1)
+        self.buttons_layout.setDirection(d2)
 
     def apply_options(self, options):
         '''
@@ -71,6 +103,17 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         described by the options dict.
         '''
         self._te.setAcceptRichText(options.get('html', False))
+        self.set_button_side(options.get('buttons_side'))
+
+    def _set_buttons_enabled(self, b):
+        self._apply_button.setEnabled(b)
+        self._apply_button.setVisible(b)
+
+        self._cancel_button.setEnabled(b)
+        self._cancel_button.setVisible(b)
+
+    def _on_cancel(self):
+        self.update()
 
     def _apply_edit(self):
         self.apply()
@@ -81,6 +124,7 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         Your code should call self._on_updated() at the end.
         '''
         txt = unicode(self.fetch_value() or '')
+        self._last_loaded_txt = txt
         if not self._te.acceptRichText():
             self._te.setPlainText(txt)
         else:
@@ -99,10 +143,13 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         Must be implemented to show that the displayed value
         needs to be applied.
         '''
-        self._apply_button.setEnabled(True)
+        if self.get_edited_value() == self._last_loaded_txt:
+            self._show_clean()
+            return
+        self._set_buttons_enabled(True)
         self._te.setProperty('edited', True)
         self._te.setProperty('applying', False)
-        self.style().unpolish(self._te)
+        # self.style().unpolish(self._te)
         self.style().polish(self._te)
 
     def _show_applied(self):
@@ -114,10 +161,10 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         If you are using the Editor without this kind of round trip,
         you can call update here.
         '''
-        self._apply_button.setEnabled(False)
+        self._set_buttons_enabled(False)
         self._te.setProperty('edited', False)
         self._te.setProperty('applying', True)
-        self.style().unpolish(self._te)
+        # self.style().unpolish(self._te)
         self.style().polish(self._te)
 
     def _show_clean(self):
@@ -125,17 +172,19 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         Must be implemented to show that the displayed value is
         up to date.
         '''
-        self._apply_button.setEnabled(False)
+        self._set_buttons_enabled(False)
         self._te.setProperty('edited', False)
         self._te.setProperty('applying', False)
-        self.style().unpolish(self._te)
+        # self.style().unpolish(self._te)
         self.style().polish(self._te)
 
     def _show_error(self, error_message):
         '''
         Must be implemented to show that the given error occured.
         '''
-        self._apply_button.setEnabled(False)
+        self._set_buttons_enabled(False)
+        self._te.setProperty('edited', False)
+        self._te.setProperty('applying', False)
         self._te.setProperty('error', True)
         self.style().unpolish(self._te)
         self.style().polish(self._te)

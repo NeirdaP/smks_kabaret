@@ -2,7 +2,25 @@
 
 ## [2.2.0] - 2020-09-[TBD]
 
+### ! Breaking changes !
+
+The return value of the `session.cmds.Flow.ls()` command has changed to also include the related oid. This is needed by the
+introduction of the new `Relative` relation with which you can no longer assume that a related object's id is
+`<relation_owner_id>/<related_name>`. 
+
+If you were using `ls` in automation scripts, you will need to update its returned value unpacking.
+
+Previou return value:
+`(relation_name, relation_type, is_action, is_map, ui_config), mapped_names`
+
+New return value:
+`(related_oid, relation_name, relation_type, is_action, is_map, ui_config), mapped_names`
+
 ### Added
+
+issue #11 - `textarea` editor now correctly shows when edited and is correctly auto-applied in action dialogs.
+A 'Cancel' button was added to revert to the last loaded value. The 'Apply' and 'Cancel' buttons are now hidden
+until an edit is made. A new option `buttons_side` was added to specify the buttons side.
 
 issue #31 - Added the ability to access other projects in the flow with `self.root().project('OtherProjectName')`
 
