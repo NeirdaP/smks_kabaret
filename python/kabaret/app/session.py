@@ -25,8 +25,17 @@ class KabaretSession(object):
     or use one of its subclasses (:class:`KabaretStandaloneGUISession`,
     :class:`KabaretEmbeddedGuiSession`, :class:`MayaEmbeddedSession`, ...)
 
+    Each session created is stored in memory. You can get
+    the last created one with `KabaretSession.get_session()`.
+
+    Each session has a unique identifier returned by `session_uid()`. 
+    You can get a known session with `KabaretSession.get_session(session_uid)`.
+
+    .. note:: The function `kabaret.app.get_session()` is a alias for
+        this `kabaret.app.session.KabaretSession.get_session()`.
+
     The session give access to commands provided by each Actors
-    in ``cmds.<ActorName>``:
+    in `session.cmds.<ActorName>`:
 
     .. code-block:: python
 
@@ -44,6 +53,8 @@ class KabaretSession(object):
     .. automethod:: _set_layout_state
 
     '''
+
+    _SESSIONS = []
 
     @staticmethod
     def parse_command_line_args(args):
@@ -119,9 +130,40 @@ class KabaretSession(object):
             values.db, values.password, values.debug, remaining_args
         )
 
+    @classmethod
+    def get_session(cls, session_uid=None):
+        '''
+        Returns one of the sessions. If `session_uid` is None,
+        the last created one is returned.
+
+        Returns `None` if `session_uid` is None and no session
+        has been created yet.
+
+        Raise `ValueError` if no session exists with the given 
+        `session_uid`.
+
+        .. note:: This is also available as `kabaret.app.get_session()`.
+        
+        '''
+        if session_uid is None:
+            try:
+                return cls._SESSIONS[-1]
+            except IndexError:
+                return None
+        for session in cls._SESSIONS:
+            if session.session_uid() == session_uid:
+                return session
+        raise ValueError(
+            "No session with uid '{}' found.".format(
+                session_uid
+            )
+        )
+
     def __init__(self, session_name=None, debug=False):
         super(KabaretSession, self).__init__()
         self._session_name = session_name or self.__class__.__name__
+        
+        self.__class__._SESSIONS.append(self)
 
         self._ticked = []
         self._actors = {}
