@@ -213,6 +213,14 @@ QTextEdit {
 	font: 9pt "Courier";
 	border: 2px solid palette(dark);
 }
+QTextEdit:read-only{
+	background-color: palette(window);
+	border: 1px solid palette(dark);
+}
+QTextEdit[edited="false"]{ background-color: palette(base); }
+QTextEdit[edited="true"]{ background-color: #000044; }
+QTextEdit[applying="true"]{ background-color: #440044; }
+QTextEdit[error="true"]{ background-color: #440000; }
 
 QLineEdit {
 	border: 2px solid palette(dark);

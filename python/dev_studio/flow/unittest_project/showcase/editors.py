@@ -144,12 +144,15 @@ class EditorsGroup(Object):
 
     textarea_doc = Label(
         '<HR><H4>'
-        'The <u>textarea</u> editor shows multiple lines of text, and can be resized<br>'
+        'The <u>textarea</u> editor shows multiple lines of text, and can be resized '
         'with the middle button.<br>'
+        'Once edited, you can Apply your modifications or Cancel them with the appropriate button '
+        'or shortcut (Ctrl+Renter / Escape)'
         '</H4>'
         'Options are:'
         '<ul>'
         '   <li>html (bool)</li>'
+        '   <li>buttons_side  top/bottom/left/right (defaults to right)</li>'
         '</ul>'
         '<H3>Example:</H3>'
         '<pre>\n'
@@ -167,6 +170,14 @@ class EditorsGroup(Object):
         editable=False,
         tooltip='This text is not editable... (editable=False)',
         html=True
+    )
+    textarea_buttons_side = Param(
+        'This textarea buttons are on the bottom side (edit this text to show them)\n'
+        'This is achieved using option "buttons_side" with a value of '
+        'top/bottom/left/right'
+    ).ui(
+        editor='textarea', buttons_side='bottom',
+        tooltip='Edit the text to show the buttons.'
     )
 
     password_doc = Label(
