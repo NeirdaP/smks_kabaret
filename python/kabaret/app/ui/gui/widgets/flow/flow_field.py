@@ -311,7 +311,10 @@ class FlowField(FormField):
             return None
         return self._get_icon(icon_name)
 
-    def _get_icon_for(self, text, resource_folder='icons.status'):
+    def _get_icon_for(self, text, resource_folder='icons.status', icon_name=None):
+        if icon_name is not None:
+            return self._get_icon(icon_name, resource_folder)
+
         if text is None:
             return None
         first_word = text.split(' ', 1)[0]

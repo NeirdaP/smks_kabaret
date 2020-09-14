@@ -15,7 +15,9 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         choices (deprecated)
 
     Options:
-        sorted:     bool (False) - sorts the choices
+        sorted:         bool (False) - sorts the choices
+        choice_icons:   dict mapping each choice to an icon_ref
+                        example: choice_icons={'Work in Progress':('icons.status', 'WIP')}
     '''
     @classmethod
     def can_edit(cls, editor_type_name):
@@ -30,8 +32,9 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
     def __init__(self, parent, options):
         QtWidgets.QComboBox.__init__(self, parent)
         Editor_Interface.__init__(self, parent)
-        self.apply_options(options)
         self._sorted = False
+        self._choice_icons = {}
+        self.apply_options(options)
 
         self.activated.connect(self._on_select)
 
@@ -54,6 +57,7 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         described by the options dict.
         '''
         self._sorted = options.get('sorted', False)
+        self._choice_icons = options.get('choice_icons', {})
 
     def update(self):
         '''
@@ -70,7 +74,14 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
                 label = ''
             else:
                 label = str(choice)
-            icon = self.get_icon_for(label)
+
+            try:
+                icon_ref = self._choice_icons[choice]
+            except KeyError:
+                icon = self.get_icon_for(label)
+            else:
+                icon = self.get_icon_by_ref(icon_ref)
+
             if icon is not None:
                 self.addItem(icon, label)
             else:
