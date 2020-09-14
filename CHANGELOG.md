@@ -18,6 +18,8 @@ New return value:
 
 ### Added
 
+issue #73 - `choice` editor support arbitrary icon for each choice using the `choice_icons` option.
+
 issue #11 - `textarea` editor now correctly shows when edited and is correctly auto-applied in action dialogs.
 A 'Cancel' button was added to revert to the last loaded value. The 'Apply' and 'Cancel' buttons are now hidden
 until an edit is made. A new option `buttons_side` was added to specify the buttons side.
