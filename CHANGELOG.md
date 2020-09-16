@@ -18,6 +18,9 @@ New return value:
 
 ### Added
 
+issue #60 - Any session created is accessible with `kabaret.app.get_session(my_session_uid)`. You can
+get the last created one with `kabaret.app.get_session()`.
+
 issue #73 - `choice` editor support arbitrary icon for each choice using the `choice_icons` option.
 
 issue #11 - `textarea` editor now correctly shows when edited and is correctly auto-applied in action dialogs.
