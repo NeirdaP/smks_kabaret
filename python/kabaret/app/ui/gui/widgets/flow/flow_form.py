@@ -994,7 +994,7 @@ class FlowForm(FormTree):
                 next(self._builders[-1])
             except StopIteration:
                 self._builders.pop(-1)
-            self._build_timer.start(60)
+            self._build_timer.start(6)
 
     def _build(self, oid, parent_item):
         if self._build_timer.isActive():
@@ -1002,7 +1002,7 @@ class FlowForm(FormTree):
         if parent_item is self:
             self._builders = []
         self._builders.append(self._build_generator(oid, parent_item))
-        self._build_timer.start(30)
+        self._build_timer.start(3)
 
     def open(self, oid):
         self.page.open(oid)
