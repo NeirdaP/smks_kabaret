@@ -18,6 +18,9 @@ New return value:
 
 ### Added
 
+issue #71 - Action menus for Relation and Map items can contain sub-menus based on the Action group. 
+Use `relation.ui(action_submenus=True)` and/or `relation.ui(items_action_submenus=True)`.
+
 issue #60 - Any session created is accessible with `kabaret.app.get_session(my_session_uid)`. You can
 get the last created one with `kabaret.app.get_session()`.
 
@@ -50,6 +53,8 @@ issue #56 - Use scrollbar rather than submenu when having many items in Navigati
 merge !106 - Change ChoiceValueEditor from QToolButton to QComboBox
 
 ### Fixed
+
+issue #77 - 10 times faster FlowView page loading.
 
 issue #67 - `KabaretSession.session_uid()` may return a unique id that is rejected by Redis. 
 
