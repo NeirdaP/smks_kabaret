@@ -480,6 +480,9 @@ class MapField(FlowField):
         actions_menu = ObjectActionsMenu(
             self.session, top_w, tree.show_action_dialog, 'Flow.inline'
         )
+        actions_menu.set_with_submenus(
+            self.ui_config.get('action_submenus', False)
+        )
         top_lo.addWidget(actions_menu)
 
         self._summary = ObjectSummary(self.session, top_w)
@@ -517,11 +520,13 @@ class MapField(FlowField):
 
             if not selected:
                 got_actions = self._mapped_action_manager.update_oid_menu(
-                    item.oid, self._mapped_action_menu
+                    item.oid, self._mapped_action_menu,
+                    with_submenus=self.ui_config.get('items_action_submenus', False),
                 )
             else:
                 got_actions = self._mapped_action_manager.update_oids_menu(
-                    [i.oid for i in selected], self._mapped_action_menu
+                    [i.oid for i in selected], self._mapped_action_menu,
+                    with_submenus=self.ui_config.get('items_action_submenus', False),
                 )
 
             if got_actions:
