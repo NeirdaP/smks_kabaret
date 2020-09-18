@@ -54,6 +54,8 @@ merge !106 - Change ChoiceValueEditor from QToolButton to QComboBox
 
 ### Fixed
 
+issue #63 - In FlowView: Action buttons, Mapped items and Reference fields where inside the last Relation instead of at view toplevel.
+
 issue #77 - 10 times faster FlowView page loading.
 
 issue #67 - `KabaretSession.session_uid()` may return a unique id that is rejected by Redis. 
