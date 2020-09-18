@@ -992,6 +992,9 @@ class FlowForm(FormTree):
             # update gui at each child creation
             yield
 
+        # Return to top level parent for further items:
+        parent_item = group_items[None]
+
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
             ActionButtonsField(parent_item, session, oid)
