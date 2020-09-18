@@ -3,6 +3,7 @@ from __future__ import print_function
 from kabaret import flow
 
 from .action_context import ActionContextGroup
+from .action_submenus_demo import ActionSubmenusDemo
 
 class NoDialogAction(flow.Action):
 
@@ -243,6 +244,8 @@ class ActionsGroup(flow.Object):
     wizard_page_1 = flow.Child(WizardDialogPage1)
     wizard_page_2 = flow.Child(WizardDialogPage2).ui(hidden=True)
     wizard_page_3 = flow.Child(WizardDialogPage3).ui(hidden=True)
+
+    action_submenu_demo = flow.Child(ActionSubmenusDemo)
 
     sep = flow.Label(
         '<hr>'

@@ -97,6 +97,9 @@ class ObjectField(FlowField):
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
         )
+        actions_menu.set_with_submenus(
+            self.ui_config.get('action_submenus', False)
+        )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
         tree.setFirstItemColumnSpanned(self, False)
@@ -420,6 +423,9 @@ class ObjectPreviewFied(FlowField):
         self.actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
         )
+        self.actions_menu.set_with_submenus(
+            self.ui_config.get('action_submenus', False)
+        )
         w.layout().addWidget(self.actions_menu)
 
         self.summary = ObjectSummary(self.session, w, self._get_icon_for)
@@ -500,6 +506,9 @@ class ParentField(FlowField):
             # this is too many action everywhere, let's light it up.
             actions_menu = ObjectActionsMenu(
                 self.session, w, tree.show_action_dialog, 'Flow.inline'
+            )
+            actions_menu.set_with_submenus(
+                self.ui_config.get('action_submenus', False)
             )
             w.layout().addWidget(actions_menu)
             actions_menu.load_actions(self.oid)
@@ -614,6 +623,9 @@ class ConnectionField(ObjectField):
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
         )
+        actions_menu.set_with_submenus(
+            self.ui_config.get('action_submenus', False)
+        )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
@@ -666,6 +678,9 @@ class ActionField(FlowField):
 
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
+        )
+        actions_menu.set_with_submenus(
+            self.ui_config.get('action_submenus', False)
         )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
@@ -737,6 +752,9 @@ class ParamField(FlowField):
 
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
+        )
+        actions_menu.set_with_submenus(
+            self.ui_config.get('action_submenus', False)
         )
         w.layout().addWidget(actions_menu)
         w.layout().addStretch()
