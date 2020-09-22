@@ -23,6 +23,12 @@ class ViewMixin(object):
 
         self.session.declare_view(self)
 
+    def ensure_visible(self):
+        '''
+        Must be implemented to ensure the view is visible.
+        '''
+        pass
+
     def delete_view(self):
         self.session.forget_view(self)
 

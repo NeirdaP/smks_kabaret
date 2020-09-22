@@ -45,6 +45,8 @@ merge !101 - New GUI Style in `kabaret.app.ui.gui.styles.gray.GrayStyle()`
 
 ### Changed
 
+issue #72 - The target view of a `flow.Action.run()` is automatically made visible / active tab.
+
 issue #70 - You can no longer create a Mapped Item with a name used in
 the Map class or its ancestor classes.
 
@@ -53,6 +55,8 @@ issue #56 - Use scrollbar rather than submenu when having many items in Navigati
 merge !106 - Change ChoiceValueEditor from QToolButton to QComboBox
 
 ### Fixed
+
+issue #72 - Fixed a bug when the return value of a `flow.Action.run()` has a `goto_target_type` and no `goto_target`.
 
 issue #63 - In FlowView: Action buttons, Mapped items and Reference fields where inside the last Relation instead of at view toplevel.
 
