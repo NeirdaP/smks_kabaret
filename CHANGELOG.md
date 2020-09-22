@@ -18,6 +18,10 @@ New return value:
 
 ### Added
 
+issue #78 - View titles can be formated by using a `view_id` like `<formater>|<view_id>` where formater
+is used like `formater.format(some_title)`. This particularly interesting to control the title of views 
+created by using `goto_target` in the return value of a `flow.Action.run()`.
+
 issue #71 - Action menus for Relation and Map items can contain sub-menus based on the Action group. 
 Use `relation.ui(action_submenus=True)` and/or `relation.ui(items_action_submenus=True)`.
 

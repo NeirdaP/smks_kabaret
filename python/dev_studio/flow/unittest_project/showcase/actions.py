@@ -112,10 +112,6 @@ class GotoAction(flow.Action):
 
     _parent = flow.Parent()
 
-    # def __init__(self, *args, **kwargs):
-    #     super(GotoAction, self).__init__(*args, **kwargs)
-    #     self._target_name = None
-
     def needs_dialog(self):
         return True
 
@@ -142,6 +138,39 @@ class GotoAction(flow.Action):
             project_oid = self.root().project().oid()
             return self.get_result(goto=project_oid, close=False, goto_target='_NEW_')
 
+class GotoActionTitleFormater(flow.Action):
+     
+    _parent = flow.Parent()
+
+    formater = flow.Param('-=# {} #=-')
+
+    def needs_dialog(self):
+        return True
+    
+    def get_buttons(self):
+        self.message.set(
+            '''
+            <html>
+            You can control the title of a view created 
+            for an Action goto.<br>
+            Enter a text containing "{}" in the formater
+            field and click "Open".
+            </html>
+            '''
+        )
+        return ['Open', 'Close']
+    
+    def run(self, button):
+        if button != 'Open':
+            return 
+
+        # You specify the format to use by building a view ID
+        # in the form: <formater>|<view_id>
+        # See the goto_target argument here:
+        return self.get_result(
+            goto=self.root().project().oid(),
+            goto_target=str(self.formater.get())+'|VIEW_TITLW_SHOWCASE'
+        )
 
 class EditMyValueAction(flow.Action):
 
@@ -236,6 +265,7 @@ class ActionsGroup(flow.Object):
     simple_dialog_action = flow.Child(SimpleDialogAction)
     keep_dialog_open_action = flow.Child(KeepOpenDialogAction)
     goto_action = flow.Child(GotoAction)
+    goto_title_formater = flow.Child(GotoActionTitleFormater)
     dialog_params_action = flow.Child(DialogParamsAction)
     complex_dialog_action = flow.Child(ComplexDialogAction)
 
