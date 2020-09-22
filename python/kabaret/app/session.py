@@ -451,7 +451,39 @@ class KabaretSession(object):
             raise ValueError('Unknown view type %r (known view types are: %r)' %
                              (view_type_name, self._view_types.keys()))
 
+        # The view ID must be unique in our registry.
+        # We must fix it before creating the view:
+        if view_id in self._views:
+            max_attempts = 100
+            index = 0
+            fixed_view_id = view_id
+            try:
+                prefix, suffix = view_id.rsplit('_',1)
+            except ValueError:
+                prefix = view_id
+            else:
+                try:
+                    index = int(suffix)
+                except ValueError:
+                    prefix = view_id
+
+            while fixed_view_id in self._views:
+                index += 1
+                if attempt > max_attempts:
+                    raise valueError(
+                        'Cannot create another view with id {}'.format(
+                            view_id
+                        )
+                    )
+                fixed_view_id = '{}_{}'.format(view_id, index)
+            self.logger.warn(
+                'Fixed view_id before creating view: {}->{}'.format(
+                    view_id, fixed_view_id
+                )
+            )
+            view_id = fixed_view_id
         view = ViewType(self, view_id, *view_args, **view_kwargs)
+        view.ensure_visible()
         return view
 
     def view_type_count(self, view_type_name):

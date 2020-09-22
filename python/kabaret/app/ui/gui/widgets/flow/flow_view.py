@@ -260,12 +260,13 @@ class FlowPage(QtWidgets.QWidget):
         if result.get('refresh', False):
             self.refresh()
 
+        default_view_type = 'Flow'
         goto_oid = result.get('goto')
         if goto_oid is not None:
             target = result.get('goto_target', self._source_view_id)
             if target is None:
                 target = self.view.view_id()
-            view_type_name = result.get('goto_target_type', 'Flow')
+            view_type_name = result.get('goto_target_type', default_view_type)
             view = self.session.find_view(
                 view_type_name=view_type_name,
                 view_id=target
@@ -278,6 +279,8 @@ class FlowPage(QtWidgets.QWidget):
                     view_type_name=view_type_name,
                     view_id=new_view_id
                 )
+            else:
+                view.ensure_visible()
             view.goto_request(goto_oid)
 
         next_oid = result.get('next_action')
