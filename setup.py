@@ -72,7 +72,7 @@ setup(
     ],
     keywords='vfx animation framewok dataflow workflow asset manager production tracker',
     install_requires=[
-        'redis<3.0.0',
+        'redis',
         'six',
         'qtpy',
     ],
