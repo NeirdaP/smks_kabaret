@@ -60,6 +60,8 @@ merge !106 - Change ChoiceValueEditor from QToolButton to QComboBox
 
 ### Fixed
 
+issue #30 - Removed the `redis<3.0.0` restriction in `install_requires`.
+
 issue #72 - Fixed a bug when the return value of a `flow.Action.run()` has a `goto_target_type` and no `goto_target`.
 
 issue #63 - In FlowView: Action buttons, Mapped items and Reference fields where inside the last Relation instead of at view toplevel.
