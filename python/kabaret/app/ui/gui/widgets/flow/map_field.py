@@ -32,7 +32,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
     def get_activate_oid(self, col):
         column_name = self.treeWidget().column_name(col)
         k = column_name+'_activate_oid'
-        style = self._row['_style']
+        style = self._row.get('_style', {})
         try:
             return style[k]
         except KeyError:
