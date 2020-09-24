@@ -18,6 +18,10 @@ New return value:
 
 ### Added
 
+issue #83 - New ui option `navigation_bar`. If set to `False`, the flow page will hide the navigation bar.
+See example usages in showcase `dev_studio.flow.unittest_project.showcase.ui_config`. 
+Also added an entry in the FlowView "Options" menu to toggle the navigation bar visible/hidden.
+
 issue #78 - View titles can be formated by using a `view_id` like `<formater>|<view_id>` where formater
 is used like `formater.format(some_title)`. This particularly interesting to control the title of views 
 created by using `goto_target` in the return value of a `flow.Action.run()`.
