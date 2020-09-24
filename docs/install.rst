@@ -89,7 +89,7 @@ Automatic
 
 When installing kabaret with pip, those packages will automatically be installed as 
 dependecies:
-    - redis (<3.0.0)
+    - redis
     - qtpy
     - six
 
@@ -101,12 +101,16 @@ If you don't know which one you to use, you can go with PySide2:
 ::
 	python -m pip install PySide2
 
+.. warning:: There is a bug in `PySide2=5.15.1` which crashes python when sorting QTreeWidget items. Use `PySide2=5.15.0` or `PyQt5` instead.
+
 Extra
 ^^^^^
 
 Kabaret uses various functionalities of `redis <https://redis.io>`_.
 You can download one from this `page <https://redis.io/download>`_
 (windows users can download `here <https://github.com/MicrosoftArchive/redis/releases>`_) and start a server with the default configuration, it will be far enough for testing.
+
+You can run redis in Docker, see https://hub.docker.com/_/redis (be sure to start the image with persistent storage ;) ).
 
 You can also get a free online redis instance at `redislab.com <https://redislabs.com/>`_.
 
