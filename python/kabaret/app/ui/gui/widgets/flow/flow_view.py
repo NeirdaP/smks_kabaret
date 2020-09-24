@@ -305,6 +305,7 @@ class FlowPage(QtWidgets.QWidget):
         self.nav_ctrl.update()
 
         ui = self.session.cmds.Flow.get_object_ui(oid)
+        self.view.set_show_navigation_bar(ui.get('navigation_bar', True))
         custom_page = ui.get('custom_page')
         if custom_page:
             self.custom_page_host.host(oid, custom_page)
@@ -352,6 +353,9 @@ class FlowDialogView(DialogView):
         self.flow_page.form.viewport().installEventFilter(
             event_filters.MouseResizer(self)
         )
+
+    def set_show_navigation_bar(self, b):
+        self.flow_page.nav_bar.setVisible(b)
 
     def goto_request(self, oid):
         self.flow_page.goto(oid)
@@ -438,6 +442,13 @@ class FlowView(DockedView):
         self.add_header_tool('*', '*', 'Duplicate View', self.create_view)
 
         self.view_menu.setTitle('Options')
+
+        a = self.view_menu.addAction('Show Navigation Bar')
+        a.setCheckable(True)
+        a.setChecked(True)
+        a.toggled.connect(self.set_show_navigation_bar)
+        self._show_nav_bar_action = a
+
         a = self.view_menu.addAction('Show Hidden Relations')
         a.setCheckable(True)
         a.setChecked(False)
@@ -505,6 +516,10 @@ class FlowView(DockedView):
 
     def set_show_references_relations(self, b):
         self.flow_page.form.configure(show_references_relation=b)
+
+    def set_show_navigation_bar(self, b):
+        self.flow_page.nav_bar.setVisible(b)
+        self._show_nav_bar_action.setChecked(b)
 
     def set_show_hidden_relations(self, b):
         self.flow_page.form.configure(show_hidden_relations=b)

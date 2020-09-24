@@ -83,6 +83,59 @@ class NotExpandableObject(flow.Object):
     )
     parent = flow.Parent().ui("Go Back")
 
+class HiddenNavBarAction(flow.Action):
+
+    sub_object = flow.Child(flow.Object)
+
+    def allow_context(self, context):
+        return 'detail' in context
+
+    def needs_dialog(self):
+        return True
+
+    def get_buttons(self):
+        self.message.set(
+            "<html>"
+            "<p>This Action dialog doesn't have a navigation bar.</p>"
+            "<p>Sub object may still show it though...</p>"
+            "</html>"
+        )
+        return ['Nice']
+
+    def run(self, button):
+        return None
+
+    def _fill_ui(self, ui):
+        ui['navigation_bar'] = False
+
+class HiddenNavBar(flow.Object):
+
+    doc = flow.Label(
+        """
+        <h2>Hidden Navigation Bar</h2>
+
+        <p>
+        This page does not show the navigation bar 
+        which can be usefull to lighten the GUI in Action dialog
+        and custom pages for example...
+        </p>
+        <p>
+        You can use 
+        <pre>   Relation.ui(navigation_bar=False)</pre>
+        to control it,
+        and you can also set it in 
+        <pre>   Object._fill_ui()</pre>
+        </p>
+        <p><font color=cyan>
+        You can use the <b>Option</b> menu to 
+        <b>toggle</b> the navigation bar back on.
+        </p></font>
+        """
+    )
+
+    parent_page = flow.Parent()
+
+    hidden_nav_bar_action = flow.Child(HiddenNavBarAction)
 
 class UIConfigGroup(flow.Object):
 
@@ -161,3 +214,8 @@ class UIConfigGroup(flow.Object):
         "forcing the user to display it in a new page (by double clicking)</h3>"
     )
     not_expandable = flow.Child(NotExpandableObject).ui(expandable=False)
+
+    hidden_nav_bar = flow.Child(HiddenNavBar).ui(
+        navigation_bar=False,
+        expandable=False,
+    )
