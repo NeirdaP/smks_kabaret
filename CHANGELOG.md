@@ -59,6 +59,7 @@ merge !101 - New GUI Style in `kabaret.app.ui.gui.styles.gray.GrayStyle()`
 
 ### Changed
 
+merge !128 - The LabelEditor text is now selectable.
 issue #72 - The target view of a `flow.Action.run()` is automatically made visible / active tab.
 
 issue #70 - You can no longer create a Mapped Item with a name used in
