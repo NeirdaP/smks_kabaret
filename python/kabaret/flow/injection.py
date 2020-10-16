@@ -177,7 +177,7 @@ class Injection(object):
             )
         elif inherit_default:
             if not issubclass(injected_type, default_type):
-                raise InjectionInheritError(injected_type, default_type)
+                raise InjectionInheritError(slot_name, injected_type, default_type)
         self._cache[slot_name] = injected_type
         return injected_type
 
