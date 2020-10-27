@@ -270,7 +270,7 @@ class Map(DynamicMap):
 
     def mapped_names(self, page_num=0, page_size=None):
         if page_size is not None:
-            first = (page_num * page_size) + 1
+            first = (page_num * page_size)
             last = first + page_size
             return self._mapped_names.get_range(first, last)
         return self._mapped_names.get()
