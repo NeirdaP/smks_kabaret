@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.2.0] - 2020-09-[TBD]
+## [2.2.0] - 2020-10-29
 
 ### ! Breaking changes !
 
