@@ -1091,6 +1091,7 @@ class Exec_Script(Cmd):
 class ProjectRegistryValueStore(RedisValueStore):
 
     def __init__(self, redis_db, cluster_name):
+        #FIXME: this super() is WRONG !!! 
         super(RedisValueStore, self).__init__()
         self._db = redis_db
         self._cluster_name = cluster_name
