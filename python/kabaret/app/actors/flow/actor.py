@@ -22,6 +22,18 @@ from .value_store import RedisValueStore
 class FlowCmds(Cmds):
     pass
 
+@FlowCmds.cmd
+class Set_Home_Oid(Cmd):
+    '''
+    Override the object to use as "Home" with
+    the one with `oid`
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        self.actor().set_home_oid(self.oid)
 
 @FlowCmds.cmd
 class Resolve_Path(Cmd):
@@ -486,7 +498,7 @@ class Get_Parent_Oid(Cmd):
             if oid:
                 return oid
                 
-        return self.actor().home_root().Home.oid()
+        return None #self.actor().home_root().Home.oid()
 
 @FlowCmds.cmd
 class Get_Navigable_Oids(Cmd):
@@ -1175,6 +1187,7 @@ class Flow(Actor):
         super(Flow, self).__init__(session)
         self._HomeRootType = CustomHomeRootType or HomeRoot
         self._home_root = None  # This is the root for the "Home" flow.
+        self._home_oid = None # this can be land inside a project instead of "Home" 
 
         self.touch_unsubscribe = None
 
@@ -1209,6 +1222,12 @@ class Flow(Actor):
     def _on_object_touched(self, object):
         self.session().publish(flow_touched=object.oid())
 
+    def set_home_oid(self, oid):
+        self._home_oid = oid
+    
+    def home_oid(self):
+        return self._home_oid or self.home_root().Home.oid()
+
     def home_root(self):
         if self._home_root is not None:
             return self._home_root
@@ -1217,6 +1236,9 @@ class Flow(Actor):
         self._home_root = self._HomeRootType(value_store)
         self._home_root.add_object_touched_handler(self._on_object_touched)
         self._home_root.set_flow_actor(self)
+
+        if self._home_oid is None:
+            self._home_oid = self._home_root.Home.oid()
 
         return self._home_root
 
@@ -1319,11 +1341,14 @@ class Flow(Actor):
         return root
 
     def get_object(self, oid):
-        home_oid = self.home_root().Home.oid()
-        if oid in (None, home_oid):
+        if oid is None:
+            return self.get_object(self.home_oid())
+
+        real_home_oid = self.home_root().Home.oid()
+        if oid == real_home_oid:
             return self.home_root().Home
 
-        if oid.startswith(home_oid + "/"):
+        if oid.startswith(real_home_oid + "/"):
             try:
                 return self.home_root()._mng.get_object(oid)
             except (flow.MissingChildError, flow.MissingRelationError):
