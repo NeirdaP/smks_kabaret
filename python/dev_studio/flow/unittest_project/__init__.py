@@ -17,6 +17,7 @@ from .showcase import (
     ActionsGroup, 
     UIConfigGroup,
     InjectionGroup,
+    OtherFeaturesGroup,
 )
 
 from .showcase.custom_page import CustomPageGroup
@@ -32,4 +33,5 @@ class UnittestProject(Object):
     actions = Child(ActionsGroup)
     custom_page = Child(CustomPageGroup)
     injection = Child(InjectionGroup)
+    other = Child(OtherFeaturesGroup)
     icons = Child(IconBrowserGroup)
