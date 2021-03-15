@@ -67,6 +67,8 @@ merge !106 - Change ChoiceValueEditor from QToolButton to QComboBox
 
 ### Fixed
 
+issue #93 - Injections produce too many messages (info messages are now debug only message)
+
 issue #95 - Kabaret didn't work with python 3.9
 
 issue #30 - Removed the `redis<3.0.0` restriction in `install_requires`.
