@@ -27,7 +27,7 @@ class RedisValueStore(flow.AbstractValueStore):
 
     def _l(self, string):
         try:
-            return json.loads(string, encoding=self._db.connection_pool.get_encoder().encoding)
+            return json.loads(string)
         except ValueError as err:
             raise KeyError(str(err))
 
