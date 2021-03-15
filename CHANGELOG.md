@@ -18,6 +18,8 @@ New return value:
 
 ### Added
 
+issue #79 - New Flow command `session.cmds.Flow.set_home_oid(my_oid)` to configure the "Home" action.
+
 issue #83 - New ui option `navigation_bar`. If set to `False`, the flow page will hide the navigation bar.
 See example usages in showcase `dev_studio.flow.unittest_project.showcase.ui_config`. 
 Also added an entry in the FlowView "Options" menu to toggle the navigation bar visible/hidden.
@@ -64,6 +66,8 @@ issue #56 - Use scrollbar rather than submenu when having many items in Navigati
 merge !106 - Change ChoiceValueEditor from QToolButton to QComboBox
 
 ### Fixed
+
+issue #95 - Kabaret didn't work with python 3.9
 
 issue #30 - Removed the `redis<3.0.0` restriction in `install_requires`.
 
