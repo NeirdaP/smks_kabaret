@@ -124,7 +124,7 @@ class Injection(object):
 
     def injectable(self, default_type, inherit_default=True):
         slot_name = self.get_slot_name(default_type)
-        logger.info("Declaring injection '{}'".format(slot_name))
+        logger.debug("Declaring injection '{}'".format(slot_name))
         try:
             current_inherit_default = self._inherit_defaults[slot_name]
         except KeyError:
@@ -170,7 +170,7 @@ class Injection(object):
 
         injected_type = self._provide(slot_name, default_type, parent)
         if injected_type is default_type:
-            logger.info(
+            logger.debug(
                 "Injection for '{}' resolved to default type.".format(
                     slot_name
                 )
