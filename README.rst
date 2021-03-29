@@ -1,3 +1,6 @@
+
+[![Downloads](https://pepy.tech/badge/kabaret)](https://pepy.tech/project/kabaret)
+
 Kabaret
 =======
 

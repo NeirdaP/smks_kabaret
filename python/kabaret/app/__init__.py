@@ -26,6 +26,8 @@
         
 '''
 
+from .plugin_manager import plugin
+
 from .session import KabaretSession
 
 get_session = KabaretSession.get_session

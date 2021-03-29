@@ -6,8 +6,8 @@ from ...session import KabaretSession
 
 from qtpy import QtCore, QtWidgets
 from .widgets.main_window import MainWindowManager
-from .widgets.flow.flow_view import FlowView
-
+# from .widgets.flow.flow_view import FlowView
+from .widgets.flow import FlowViewPlugin
 
 class KabaretStandaloneGUISession(KabaretSession):
 
@@ -18,6 +18,10 @@ class KabaretStandaloneGUISession(KabaretSession):
 
     def is_gui(self):
         return True
+
+    def register_plugins(self, plugin_manager):
+        super(KabaretStandaloneGUISession, self).register_plugins(plugin_manager)
+        plugin_manager.register(FlowViewPlugin, 'kabaret.flow_view')
 
     def create_window_manager(self):
         return MainWindowManager.create_window(self)
@@ -46,8 +50,7 @@ class KabaretStandaloneGUISession(KabaretSession):
             self.add_view(type_name)
         to create a default view.
         '''
-        type_name = self.register_view_type(FlowView)
-        self.add_view(type_name)
+        super(KabaretStandaloneGUISession, self).register_view_types()
 
     def _get_layout_state(self):
         return self.main_window_manager.get_layout_state()
