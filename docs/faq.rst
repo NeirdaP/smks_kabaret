@@ -41,7 +41,7 @@ FAQ & Fun Facts
 	You can join the discord channel here:
 		* `Kabaret Studio <https://discord.gg/NmJDHsN>`_ 
 
-	We're evaluating the idea of using Slack instead of Discord. If you want to +1 this, come and tell us on discord ;)
+	.. We're evaluating the idea of using Slack instead of Discord. If you want to +1 this, come and tell us on discord ;)
 	
 	.. There are also two forums:
 	.. 	* `kabaret-studio <http://groups.google.com/group/kabaret-studio>`_ for Users and TDs working 

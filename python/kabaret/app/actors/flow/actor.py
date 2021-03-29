@@ -1197,6 +1197,11 @@ class Flow(Actor):
     def _create_cmds(self):
         return FlowCmds(self)
 
+    def set_home_root_type(self, CustomHomeRootType=None):
+        if self._home_root is not None:
+            raise RuntimeError('The home root is already created, too late for customization :/')
+        self._HomeRootType = CustomHomeRootType or HomeRoot
+
     def on_session_connected(self):
         self.log('Configurint Project Registry')
         cluster = self.session().get_actor('Cluster')
