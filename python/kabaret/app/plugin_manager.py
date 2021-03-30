@@ -78,11 +78,16 @@ class PluginManager(object):
         return self._manager.register(plugin, name)
 
     def apply_block_list(self, *names_to_block):
+        self.session.log_info(
+            'Applying plugin block list ("{}" env var)'.format(
+                self.BLOCK_LIST_ENV_NAME,
+            )
+        )
         from_env = os.environ.get(self.BLOCK_LIST_ENV_NAME, '')
         for name in list(names_to_block)+from_env.split():
             name = name.strip()
             self._manager.set_blocked(name)
-            self.session.log_info('Plugin blocked: {}'.format(name))
+            self.session.log_info('Blocking Plugin named "{}"'.format(name))
 
     def install_actors(self, session):
         self._hook.install_actors(session=session)
