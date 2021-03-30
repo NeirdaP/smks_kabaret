@@ -24,7 +24,7 @@ New return value:
 
 ### Added
 
-issue #99 - New plugin system to allow code-less intallation of third party extensions. See new "Plugin"
+issue #99 & #100 - New plugin system to allow code-less intallation of third party extensions. See new "Plugin"
 section of the documentation: https://kabaret.readthedocs.io/en/stable/plugin_system.html
 
 PePy download badge in README

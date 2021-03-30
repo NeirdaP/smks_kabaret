@@ -188,17 +188,31 @@ class KabaretSession(object):
         self._plugin_manager = PluginManager(self)
         self.register_plugins(self._plugin_manager)
 
-        self.log_info("Plugins loaded:")
-        for entry in self._plugin_manager._manager.list_name_plugin():
-            self.log_info('    {}'.format(entry))
+        self.log_info("Plugins installed:")
+        for name, plugin in self._plugin_manager._manager.list_name_plugin():
+            self.log_info('    {}'.format(name))
         self._plugin_manager.apply_block_list()
 
         self._plugin_manager.install_resources(self)
         self._plugin_manager.install_editors(self)
 
-        # self._cluster_actor = Cluster(self)     # this one is mandatory.
+        # This cannot be in self._create_actors() because we used to
+        # create the Cluster actor before calling it, which was allowing
+        # to override _create_actor() without calling the super() impl.
+        # So we install plugin based actor first and then call the previous
+        # system:
+        self._plugin_manager.install_actors(self)
         self._create_actors()
-        self._cluster_actor = self.get_actor('Cluster')
+        
+        # The Cluster actor is mandatory, let's ensure one
+        # is installed and keep a handle to it:
+        try:
+            self._cluster_actor = self.get_actor('Cluster')
+        except KeyError:
+            raise Exception(
+                'No "Cluster" Actor installed, please check '
+                'your plugins or let the default one install.'
+            )
 
     def register_plugins(self, plugin_manager):
         """
@@ -316,7 +330,7 @@ class KabaretSession(object):
 
 
         '''
-        self._plugin_manager.install_actors(self)
+        pass
 
     def session_name(self):
         '''
