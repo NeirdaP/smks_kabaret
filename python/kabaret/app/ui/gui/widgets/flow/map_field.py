@@ -59,7 +59,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
                 self.setIcon(0, icon)
 
         for name in ('background-color', 'background_color'):
-            background = style.get('background-color')
+            background = style.get(name)
             if background:
                 if isinstance(background, six.string_types):
                     brush = QtGui.QBrush(QtGui.QColor(background))
