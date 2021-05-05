@@ -469,8 +469,8 @@ class KabaretSession(object):
 
             while fixed_view_id in self._views:
                 index += 1
-                if attempt > max_attempts:
-                    raise valueError(
+                if index > max_attempts:
+                    raise ValueError(
                         'Cannot create another view with id {}'.format(
                             view_id
                         )
