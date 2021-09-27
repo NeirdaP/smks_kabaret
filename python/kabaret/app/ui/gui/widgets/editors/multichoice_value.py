@@ -181,7 +181,10 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
             self._current_value = self._current_value + items
         else:
             for item in items:
-                self._current_value.remove(item)
+                try:
+                    self._current_value.remove(item)
+                except ValueError:  # value not in list (already removed)
+                    pass
         self.apply()
 
     def get_edited_value(self):
