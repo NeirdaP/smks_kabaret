@@ -5,7 +5,6 @@
 ### Fixed
 MultiChoiceValueEditor does not raise ValueError anymore when unchecking several boxes.
 
-
 ## [2.2.0] - 2020-09-[TBD]
 
 ### ! Breaking changes !
