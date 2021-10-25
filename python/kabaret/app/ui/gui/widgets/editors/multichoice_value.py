@@ -144,23 +144,25 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         self.blockSignals(False)
         self._on_updated()
 
-    def minimumSizeHint(self, *args, **kwargs):
-        if self._default_height is not None:
-            return QtCore.QSize(self.width(), self._default_height)
-        
-        if self.model().rowCount() == 0:
-            return QtCore.QSize(self.width(), 0)
-
-        return QtCore.QSize(self.sizeHintForColumn(0), min((self.model().rowCount() + 0.2) * self.sizeHintForRow(0), 400))
-
-    def sizeHint(self, *args, **kwargs):
+    def minimumSizeHint(self):
         if self._default_height is not None:
             return QtCore.QSize(self.width(), self._default_height)
 
         if self.model().rowCount() == 0:
             return QtCore.QSize(self.width(), 0)
 
-        return QtCore.QSize(self.sizeHintForColumn(0), min((self.model().rowCount() + 0.4) * self.sizeHintForRow(0), 500))
+        height = (self.model().rowCount() + 0.2) * self.sizeHintForRow(0)
+        return QtCore.QSize(self.sizeHintForColumn(0), min(height, 400))
+
+    def sizeHint(self):
+        if self._default_height is not None:
+            return QtCore.QSize(self.width(), self._default_height)
+
+        if self.model().rowCount() == 0:
+            return QtCore.QSize(self.width(), 0)
+
+        height = (self.model().rowCount() + 0.4) * self.sizeHintForRow(0)
+        return QtCore.QSize(self.sizeHintForColumn(0), min(height, 500))
 
     def _on_item_activate(self, item):
         checked = item.checkState()
@@ -170,14 +172,16 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
             item.setCheckState(QtCore.Qt.Unchecked)
 
     def _on_item_changed(self, item):
-        choice = item._choice
-        if item.checkState():
-            # avoid inplace editing !
-            self._current_value = [item._choice] + self._current_value
+        if self.selectedItems():
+            items = [item._choice for item in self.selectedItems()]
         else:
-            self._current_value = [
-                i for i in self._current_value if i != choice]
+            items = [item._choice]
 
+        if item.checkState() & QtCore.Qt.Checked:
+            self._current_value = self._current_value + items
+        else:
+            for item in items:
+                self._current_value.remove(item)
         self.apply()
 
     def get_edited_value(self):

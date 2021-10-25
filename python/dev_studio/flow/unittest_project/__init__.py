@@ -9,7 +9,16 @@ from kabaret.flow import (
 )
 
 from .icon_browser import IconBrowserGroup
-from .showcase import ValuesGroup, MapsGroup, EditorsGroup, RelationsGroup, ActionsGroup, UIConfigGroup
+from .showcase import (
+    ValuesGroup, 
+    MapsGroup, 
+    EditorsGroup, 
+    RelationsGroup, 
+    ActionsGroup, 
+    UIConfigGroup,
+    InjectionGroup,
+    OtherFeaturesGroup,
+)
 
 from .showcase.custom_page import CustomPageGroup
 
@@ -23,4 +32,6 @@ class UnittestProject(Object):
     ui_config = Child(UIConfigGroup)
     actions = Child(ActionsGroup)
     custom_page = Child(CustomPageGroup)
+    injection = Child(InjectionGroup)
+    other = Child(OtherFeaturesGroup)
     icons = Child(IconBrowserGroup)

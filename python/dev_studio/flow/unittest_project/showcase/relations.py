@@ -7,7 +7,7 @@ from kabaret.flow import (
     Param, IntParam, BoolParam, HashParam,
     Label, Separator,
 )
-
+from kabaret import flow
 
 class ParentExampleChild(Object):
 
@@ -53,6 +53,64 @@ class Option(Object):
         '''
         return oid.split('/')[-1].replace('_', ' ').title()
 
+#---- Relative Example
+
+class Stuff(flow.Object):
+    param = flow.Param("This is stuff 1")
+
+class ActionStuff(flow.Action):
+    def allow_context(self, context):
+        return 'inline' not in context
+
+class MapStuff(flow.Map):
+    pass
+    
+class REStuff(flow.Object):
+
+    sub_stuff = flow.Child(Stuff)
+    an_action = flow.Child(ActionStuff)
+    a_map = flow.Child(MapStuff)
+    
+class DynRelativeExample(flow.Relative):
+
+    def __init__(self):
+        super(DynRelativeExample, self).__init__(None)
+
+    def get_relative_oid(self, owner):
+        return owner._dyn_relative_oid.get()
+
+class SelectRelative(flow.Action):
+    
+    _parent = flow.Parent()
+
+    def needs_dialog(self):
+        return True
+    
+    def get_buttons(self):
+        self.message.set('Select the object to display and reload the page')
+        return ['sub_stuff', 'an_action', 'a_map', 'an_error']
+    
+    def run(self, button):
+        self._parent._dyn_relative_oid.set('some_stuff/'+button)
+
+class RelativeExample(flow.Object):
+
+    relative_doc = Label(
+        'The group "some_stuff" contains an Object, an Action and a Map.<br>'
+        'The next field shows the "sub_suff" inside "some_stuff" like if it was a Child of this Object.<br>'
+        'Third field is the same with overidden label and icon.<br>'
+        'The "Select" action let you select the object to display as the last relation (need a refresh).'
+    )
+
+    some_stuff = flow.Child(REStuff)
+    relative = flow.Relative('some_stuff/sub_stuff')
+    relative_icon = flow.Relative('some_stuff/sub_stuff').ui(label='This is not a child !', icon='asset')
+
+    select = flow.Child(SelectRelative)
+    _dyn_relative_oid = flow.Param('some_stuff/sub_stuff')
+    dyn_relative = DynRelativeExample()
+
+#---- Connection Example
 
 class Option1(Option):
 
@@ -100,6 +158,15 @@ class RelationsGroup(Object):
         '(Open "Parent Example" and enter "My Child" to see the buttons)'
     )
     parent_example = Child(ParentExample)
+
+    relative_doc = Label(
+        '<HR><H3>'
+        'The <u>Relative</u> relation gives a reference to an arbitrary Object.<br>'
+        'The GUI will show it as a Child even though it\'s not.<br>'
+        'Open the "relative_example" in a new page to test it:'
+        '</H3>'
+    )
+    relative_example = Child(RelativeExample)
 
     conn_doc = Label(
         '<HR><H3>'

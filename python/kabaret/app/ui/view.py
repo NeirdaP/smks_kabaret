@@ -2,6 +2,9 @@
     This module defines the ViewMixin which must be used by all "View", ui or gui...
 '''
 
+import logging
+logger = logging.getLogger(__name__)
+
 import six
 
 import uuid
@@ -18,10 +21,23 @@ class ViewMixin(object):
         self.session = session
         self._view_id = view_id or str(uuid.uuid4())
 
-        self._view_title = self.view_type_name()
         self._on_view_title_change_callback = None
+        try:
+            self._title_formater, _ = self._view_id.split('|',1)
+        except (ValueError, AttributeError):
+            self._title_formater = '{}'
+        if not self._title_formater:
+            self._title_formater = '{}'
+        self._view_title = ''
+        self.set_view_title(self.view_type_name())
 
         self.session.declare_view(self)
+
+    def ensure_visible(self):
+        '''
+        Must be implemented to ensure the view is visible.
+        '''
+        pass
 
     def delete_view(self):
         self.session.forget_view(self)
@@ -33,7 +49,15 @@ class ViewMixin(object):
         self._on_view_title_change_callback = f
 
     def set_view_title(self, title):
-        self._view_title = title
+        try:
+            self._view_title = self._title_formater.format(title)
+        except Exception as err:
+            self._view_title =  '(! formater error !) {}'.format(title)
+            self.logger.warn(
+                'Error while formating title for view {}: {}'.format(
+                    self, err
+                )
+            )
         if self._on_view_title_change_callback is not None:
             self._on_view_title_change_callback()
 

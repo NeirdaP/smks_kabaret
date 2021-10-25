@@ -25,7 +25,16 @@ class DialogView(ViewMixin, QtWidgets.QDialog):
         self.set_on_view_title_change(self._on_view_title_change)
 
         self.finished.connect(self._on_dialog_finished)
-        
+
+    def _fix_raise_fail_on_windows(self):
+        self.raise_()
+
+    def ensure_visible(self):
+        # There is a known bug on window where calling raise() works only
+        # if the view is already parented+visible.
+        # Known workaround is to delay the raise().
+        QtCore.QTimer.singleShot(0, self._fix_raise_fail_on_windows)
+
     def _on_dialog_finished(self):
         self.forget_dialog_view()
         self.deleteLater()
@@ -69,6 +78,15 @@ class ToolBarView(ViewMixin, QtWidgets.QToolBar):
 
         self.set_on_view_title_change(self._on_view_title_change)
         self.set_view_title(self.view_type_name())
+
+    def _fix_raise_fail_on_windows(self):
+        self.raise_()
+
+    def ensure_visible(self):
+        # There is a known bug on window where calling raise() works only
+        # if the view is already parented+visible.
+        # Known workaround is to delay the raise().
+        QtCore.QTimer.singleShot(0, self._fix_raise_fail_on_windows)
 
     def _on_view_title_change(self):
         self.setWindowTitle(self.view_title())
@@ -171,6 +189,15 @@ class DockedView(ViewMixin, QtWidgets.QWidget):
             area=area,
             *extra_args, **extra_kwargs
         )
+
+    def _fix_raise_fail_on_windows(self):
+        self.dock_widget().raise_()
+
+    def ensure_visible(self):
+        # There is a known bug on window where calling raise() works only
+        # if the view is already parented+visible.
+        # Known workaround is to delay the raise().
+        QtCore.QTimer.singleShot(0, self._fix_raise_fail_on_windows)
 
     # def set_on_view_title_change(self, f):
     #     self._on_view_title_change = f

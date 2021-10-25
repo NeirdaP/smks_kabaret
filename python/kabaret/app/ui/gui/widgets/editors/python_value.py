@@ -1,5 +1,3 @@
-
-
 from .interface import Editor_Interface
 
 from six import text_type as unicode

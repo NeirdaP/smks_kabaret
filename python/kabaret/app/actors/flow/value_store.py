@@ -10,6 +10,8 @@ class RedisValueStore(flow.AbstractValueStore):
 
     def __init__(self, redis_db, cluster_name, project_name):
         super(RedisValueStore, self).__init__()
+        import redis
+        self._redis_version = [int(i) for i in redis.__version__.split('.')]
         self._db = redis_db
         self._cluster_name = cluster_name
         self._project_name = project_name
@@ -71,13 +73,26 @@ class RedisValueStore(flow.AbstractValueStore):
         return self._db.zscore(self._key(key))
 
     def oss_set_score(self, key, member, score):
-        self._db.zadd(self._key(key), **{member: score})
+        if self._redis_version[0] < 3:
+            self._db.zadd(self._key(key), **{member: score})
+        else:
+            self._db.zadd(
+                self._key(key),
+                mapping={member:score}
+            )
 
     #--- HASH
 
     def hash_get_key(self, key, hash_key):
         # hget
-        return self._l(self._db.hget(self._key(key), hash_key))
+        to_load = self._db.hget(self._key(key), hash_key)
+        if to_load is None:
+            raise KeyError(
+                "{} Could not find key '{}' in hash '{}'".format(
+                    self.__class__.__name__, hash_key, key
+                )
+            )
+        return self._l(to_load)
 
     def hash_has_key(self, key, hash_key):
         # hexists

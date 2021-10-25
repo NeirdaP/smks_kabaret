@@ -215,6 +215,9 @@ class _Manager(object):
         if self.has_related(next):
             # we must us getattr to have the relation do the job:
             child = getattr(self.object, next)
+            if child is None:
+                # This may happen with erroneous `Relative` oid
+                return None
         else:
             # maybe it's in a map
             try:
@@ -638,6 +641,7 @@ class ObjectType(type):
 
         def relation_sort_key(r):
             return r.index
+
         relations = sorted(
             six.viewvalues(relations),  # py 2+3 version of relations.values()
             key=relation_sort_key

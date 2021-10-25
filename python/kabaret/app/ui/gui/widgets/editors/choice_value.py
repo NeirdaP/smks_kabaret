@@ -15,7 +15,9 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         choices (deprecated)
 
     Options:
-        sorted:     bool (False) - sorts the choices
+        sorted:         bool (False) - sorts the choices
+        choice_icons:   dict mapping each choice to an icon_ref
+                        example: choice_icons={'Work in Progress':('icons.status', 'WIP')}
     '''
     @classmethod
     def can_edit(cls, editor_type_name):
@@ -30,8 +32,11 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
     def __init__(self, parent, options):
         QtWidgets.QComboBox.__init__(self, parent)
         Editor_Interface.__init__(self, parent)
-        self.apply_options(options)
         self._sorted = False
+        self._choice_icons = {}
+        self.apply_options(options)
+
+        self.activated.connect(self._on_select)
 
     def needs_choices(self):
         '''
@@ -45,49 +50,46 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         Visual cue show also be given to the user.
         '''
         self.setEnabled(b)
-        if b:
-            self.currentIndexChanged.connect(self._on_select)
 
     def apply_options(self, options):
         '''
         Must be implemented to configure the editor as
         described by the options dict.
         '''
-        pass
+        self._sorted = options.get('sorted', False)
+        self._choice_icons = options.get('choice_icons', {})
 
     def update(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.
         '''
-        self.blockSignals(True)
         value, choices = self.fetch_value()  # this is because needs_choices() returns True
-
         if self._sorted:
             choices.sort()
+
         self.clear()
+        for i, choice in enumerate(choices):
+            if choice is None:
+                label = ''
+            else:
+                label = str(choice)
 
-        label = str(value)
-        icon = self.get_icon_for(label)
-        if icon:
-            self.addItem(icon, label)
-        else:
-            self.addItem(label)
+            try:
+                icon_ref = self._choice_icons[choice]
+            except KeyError:
+                icon = self.get_icon_for(label)
+            else:
+                icon = self.get_icon_by_ref(icon_ref)
 
-        for choice in choices or []:
-            label = str(choice)
-            icon = self.get_icon_for(label)
-            if icon:
+            if icon is not None:
                 self.addItem(icon, label)
             else:
                 self.addItem(label)
-        self.setCurrentIndex(0)
+            if choice == value:
+                self.setCurrentIndex(i)
 
         self._on_updated()
-        self.blockSignals(False)
-
-    def minimumSizeHint(self):
-        return QtCore.QSize(25, 25)
 
     def _on_select(self):
         self.apply()
@@ -107,6 +109,7 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         self.setProperty('edited', True)
         self.setProperty('applying', False)
         self.style().polish(self)
+        self.setText('Edited...')
 
     def _show_applied(self):
         '''
@@ -134,5 +137,4 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         '''
         self.setProperty('error', True)
         self.style().polish(self)
-        msg = '/!\\ ERROR: ' + error_message
-        self.setToolTip(msg)
+        self.setToolTip('/!\\ ERROR: %s' % error_message)

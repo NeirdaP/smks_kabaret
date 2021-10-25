@@ -11,6 +11,10 @@
                         3 -> parent's parent's parent
                         etc...
 
+        Relative:   Returns another Object in the flow.
+                    The related Object is NOT a child of this Object, it must 
+                    exist as a Child of another Object.
+
         Child:      Declares a Child in the Object. The Object will be the parent
                     of the created child.
 
@@ -43,9 +47,14 @@
 
 '''
 import logging
-from .exceptions import WIPException
+from .exceptions import (
+    WIPException, 
+    MissingChildError, MissingRelationError, 
+)
 
 from .object import _Relation
+from .injection import injection
+
 from .values import (
     Value, SessionValue,
     IntValue, BoolValue, FloatValue, StringValue, DictValue,
@@ -86,6 +95,62 @@ class Parent(_Relation):
             parent = parent._mng.parent
         return parent
 
+class Relative(_Relation):
+    '''
+    The Relative relation gives access to an Object which is not a child of the
+    owner of the relation.
+    GUI will display the Related object as a child though.
+    
+    The related object is selected by giving an oid relative to the relation owner.
+    (an absolute oid can also be used, but pointing to the project iteself will fail)
+
+    You can also subclass `Relative.get_relative_oid()` to programatically select
+    the related Object, but beware: GUI wont update when the related oid changes unless
+    the user refresh the page(s) displaying the Relative relation.
+    
+    You can use `Relative(...).ui(...)` to change the icon, editor, group, tooltip etc...
+    of the related Object, but hidden=True will not work.
+    You must use None as relative_oid to hide the relation in the GUI.
+    '''
+
+    _RELATION_TYPE_NAME = 'Relative'
+
+    def __init__(self, relative_oid):
+        '''
+        The `relative_oid` is an oid relative to the relation owner.
+        (An absolute oid is valide too)
+        If None is used, the relation will be hidden.
+        '''
+        super(Relative, self).__init__(None)
+        self._relative_oid = relative_oid
+
+    def get_relative_oid(self, owner):
+        '''
+        Returns the relative oid given in the constructor.
+
+        Subclasses can override this to programaticaly set
+        the related Object (beware that GUI will not update
+        when the return value changes though)
+
+        If the return value is None, the relation will be
+        hidden.
+
+        The owner parameter is the Object owning this relation.
+        You may use it to access other Objects in the flow when
+        building the return value.
+        '''
+        return self._relative_oid
+
+    def get_related(self, of):
+        relative_oid = self.get_relative_oid(of)
+        if relative_oid is None:
+            return None
+
+        try:
+            related = of._mng.get_object(relative_oid)
+        except (MissingChildError, MissingRelationError) as err:
+            return None
+        return related
 
 class Child(_Relation):
     '''
@@ -94,9 +159,26 @@ class Child(_Relation):
     '''
     _RELATION_TYPE_NAME = 'Child'
 
+    def injectable(self, inherit_default=True):
+        '''
+        Declares an injection slot for this relation's related type.
+        `inherit_default` defaults to True which will assert the injected
+        type inherits the relation's related type.
+
+        Injection resolution is done only once per type per project, 
+        so you must use a different type (a simple subclass is enough)
+        if you want the providers to be able to inject different types
+        on different relations relating to the same type.
+        '''
+        injection.injectable(self.related_type, inherit_default)
+        return self
+
     def _create_object(self, parent):
+        related_type = injection.resolve(
+                self.related_type, parent
+            )
         try:
-            related = self.related_type(parent, self.name)
+            related = related_type(parent, self.name)
         except:
             logging.getLogger('kabaret.flow').error(
                 'Creating related object: %s(%r, %r)' % (
@@ -167,7 +249,7 @@ class Param(Child):
         return self
 
     def _create_object(self, parent):
-        value = self.related_type(parent, self.name)
+        value = super(Param, self)._create_object(parent)
         value.set_default_value(self.get_default_value())
         value.set_watched(self._watched)
         return value
@@ -286,8 +368,7 @@ class Computed(Param):
         self.ui(editable=False)
 
     def _create_object(self, parent):
-        value = self.related_type(parent, self.name)
-        value.set_watched(self._watched)
+        value = super(Computed, self)._create_object(parent)
         value.set_cached(self._cached)
         value.set_store_value(self._store_value)
         return value
@@ -320,10 +401,12 @@ class Connection(Child):
         # default for Connection is editable:
         self._ui['editable'] = True
         self._watched = False
+        self._allow_cross_project = False
 
     def _create_object(self, parent):
-        value = self.related_type(parent, self.name)
+        value = super(Connection, self)._create_object(parent)
         value.set_watched(self._watched)
+        value.set_allow_cross_project(self._allow_cross_project)
         return value
 
     def watched(self, b=True):
@@ -332,6 +415,16 @@ class Connection(Child):
         Watched value call their parent's child_value_changed() when changed.
         '''
         self._watched = b
+        return self
+    
+    def allow_cross_project(self, b=True):
+        '''
+        Configures the related Ref to accept a source belonging to another project.
+        This is forbidden by default and you should be aware of the consequences
+        before usign this (Hint: it related to your ability to backup/archive projects
+        separately)
+        '''
+        self._allow_cross_project = b
         return self
 
 #---OLD

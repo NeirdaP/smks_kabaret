@@ -29,16 +29,24 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
         self.oid = oid
         self.update_row(row)
 
-    def update_row(self, row):
-        from six import string_types as basestring
+    def get_activate_oid(self, col):
+        column_name = self.treeWidget().column_name(col)
+        k = column_name+'_activate_oid'
+        style = self._row.get('_style', {})
+        try:
+            return style[k]
+        except KeyError:
+            return style.get('activate_oid', None)
 
+    def update_row(self, row):
         tree = self.treeWidget()
         columns = tree.columns
+        self._row = row
 
         style = row.get('_style', {})
         icon = style.get('icon')
         if icon:
-            if isinstance(icon, basestring):
+            if isinstance(icon, six.string_types):
                 icon_ref = ('icons.flow', icon)
             else:
                 icon_ref = icon
@@ -51,9 +59,9 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
                 self.setIcon(0, icon)
 
         for name in ('background-color', 'background_color'):
-            background = style.get('background-color')
+            background = style.get(name)
             if background:
-                if isinstance(background, basestring):
+                if isinstance(background, six.string_types):
                     brush = QtGui.QBrush(QtGui.QColor(background))
                 else:
                     brush = QtGui.QBrush(QtGui.QColor(*background))
@@ -64,7 +72,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
         for name in ('foreground-color', 'foreground_color'):
             foreground = style.get(name)
             if foreground:
-                if isinstance(foreground, basestring):
+                if isinstance(foreground, six.string_types):
                     brush = QtGui.QBrush(QtGui.QColor(foreground))
                 else:
                     brush = QtGui.QBrush(QtGui.QColor(*foreground))
@@ -91,7 +99,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
             for suffix in ('_background-color', '_background_color'):
                 background = style.get(col + suffix)
                 if background:
-                    if isinstance(background, basestring):
+                    if isinstance(background, six.string_types):
                         brush = QtGui.QBrush(QtGui.QColor(background))
                     else:
                         brush = QtGui.QBrush(QtGui.QColor(*background))
@@ -101,7 +109,7 @@ class MapFieldTreeItem(QtWidgets.QTreeWidgetItem):
             for suffix in ('_foreground-color', '_foreground_color'):
                 foreground = style.get(col + suffix)
                 if foreground:
-                    if isinstance(foreground, basestring):
+                    if isinstance(foreground, six.string_types):
                         brush = QtGui.QBrush(QtGui.QColor(foreground))
                     else:
                         brush = QtGui.QBrush(QtGui.QColor(*foreground))
@@ -153,6 +161,9 @@ class MapFieldTree(QtWidgets.QTreeWidget):
                 '}' % style.get('background_color')
         if stylesheet:
             self.setStyleSheet(stylesheet)
+
+    def column_name(self, col):
+        return self.columns[col]
 
     def column_id(self, column_text):
         for i, col in enumerate(self.columns):
@@ -312,18 +323,22 @@ class MapFieldTree(QtWidgets.QTreeWidget):
             item.setHidden(not matched)
             it += 1
 
-    def eventFilter(self, *args, **kwargs):
-        event = args[1]
+    def eventFilter(self, source, event):
         if event.type() == QtCore.QEvent.Wheel:
             event.ignore()
             if self.verticalScrollBar().isVisible():
                 event.accept()
-                degrees = event.delta() / 8
+                try:
+                    # Qt4
+                    degrees = event.delta() / 8
+                except AttributeError:
+                    # Qt5
+                    degrees = event.angleDelta().y() / 8
                 scroll_bar = self.verticalScrollBar()
                 scroll_bar.setValue(scroll_bar.value() - scroll_bar.singleStep() * degrees / 15)
                 return True
             return False
-        return super(MapFieldTree, self).eventFilter(*args, **kwargs)
+        return super(MapFieldTree, self).eventFilter(source, event)
 
 
 class MapFieldFilterLineEdit(QtWidgets.QLineEdit):
@@ -442,6 +457,7 @@ class MapField(FlowField):
             self._map_tree.set_items(self.session.cmds.Flow.get_mapped_rows(self.oid))
         self._summary.load_summary(self.oid)
 
+
     def update_height(self, w):
         self.treeWidget().scheduleDelayedItemsLayout()
 
@@ -464,6 +480,9 @@ class MapField(FlowField):
         actions_menu = ObjectActionsMenu(
             self.session, top_w, tree.show_action_dialog, 'Flow.inline'
         )
+        actions_menu.set_with_submenus(
+            self.ui_config.get('action_submenus', False)
+        )
         top_lo.addWidget(actions_menu)
 
         self._summary = ObjectSummary(self.session, top_w)
@@ -478,8 +497,12 @@ class MapField(FlowField):
         self.show_may_have_children()
 
     def _on_mapped_double_clicked(self, item, col):
-        self.treeWidget().goto(item.oid)
-
+        activate_oid = item.get_activate_oid(col)
+        if activate_oid is None:
+            self.treeWidget().goto(item.oid)
+        else:
+            self.treeWidget().show_action_dialog(activate_oid)
+            
     def _on_mapped_context_menu(self, point):
         if self._map_tree:
             selected = self._map_tree.selectedItems()
@@ -497,11 +520,13 @@ class MapField(FlowField):
 
             if not selected:
                 got_actions = self._mapped_action_manager.update_oid_menu(
-                    item.oid, self._mapped_action_menu
+                    item.oid, self._mapped_action_menu,
+                    with_submenus=self.ui_config.get('items_action_submenus', False),
                 )
             else:
                 got_actions = self._mapped_action_manager.update_oids_menu(
-                    [i.oid for i in selected], self._mapped_action_menu
+                    [i.oid for i in selected], self._mapped_action_menu,
+                    with_submenus=self.ui_config.get('items_action_submenus', False),
                 )
 
             if got_actions:

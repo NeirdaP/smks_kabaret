@@ -275,7 +275,7 @@ class Cluster(Actor):
 
     def get_db(self):
         if self.db is None:
-            raise Exception('Cannot access the database withou connection!')
+            raise Exception('Cannot access the database without connection!')
         return self.db
 
     def set_db(self, db, cluster_name):

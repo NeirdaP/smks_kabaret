@@ -261,12 +261,13 @@ class FlowPage(QtWidgets.QWidget):
         if result.get('refresh', False):
             self.refresh()
 
+        default_view_type = 'Flow'
         goto_oid = result.get('goto')
         if goto_oid is not None:
             target = result.get('goto_target', self._source_view_id)
             if target is None:
                 target = self.view.view_id()
-            view_type_name = result.get('goto_target_type', 'Flow')
+            view_type_name = result.get('goto_target_type', default_view_type)
             view = self.session.find_view(
                 view_type_name=view_type_name,
                 view_id=target
@@ -279,6 +280,8 @@ class FlowPage(QtWidgets.QWidget):
                     view_type_name=view_type_name,
                     view_id=new_view_id
                 )
+            else:
+                view.ensure_visible()
             view.goto_request(goto_oid)
 
         next_oid = result.get('next_action')
@@ -303,6 +306,7 @@ class FlowPage(QtWidgets.QWidget):
         self.nav_ctrl.update()
 
         ui = self.session.cmds.Flow.get_object_ui(oid)
+        self.view.set_show_navigation_bar(ui.get('navigation_bar', True))
         custom_page = ui.get('custom_page')
         if custom_page:
             self.custom_page_host.host(oid, custom_page)
@@ -475,6 +479,9 @@ class FlowDialogView(DialogView):
             event_filters.MouseResizer(self)
         )
 
+    def set_show_navigation_bar(self, b):
+        self.flow_page.nav_bar.setVisible(b)
+
     def goto_request(self, oid):
         self.flow_page.goto(oid)
 
@@ -523,6 +530,13 @@ class FlowView(DockedView):
         self.add_header_tool('*', '*', 'Duplicate View', self.create_view)
 
         self.view_menu.setTitle('Options')
+
+        a = self.view_menu.addAction('Show Navigation Bar')
+        a.setCheckable(True)
+        a.setChecked(True)
+        a.toggled.connect(self.set_show_navigation_bar)
+        self._show_nav_bar_action = a
+
         a = self.view_menu.addAction('Show Hidden Relations')
         a.setCheckable(True)
         a.setChecked(False)
@@ -590,6 +604,10 @@ class FlowView(DockedView):
 
     def set_show_references_relations(self, b):
         self.flow_page.form.configure(show_references_relation=b)
+
+    def set_show_navigation_bar(self, b):
+        self.flow_page.nav_bar.setVisible(b)
+        self._show_nav_bar_action.setChecked(b)
 
     def set_show_hidden_relations(self, b):
         self.flow_page.form.configure(show_hidden_relations=b)

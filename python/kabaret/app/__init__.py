@@ -1,6 +1,6 @@
 '''
 
-    Lets do this:
+    Lets do this:  <--- HAHAA ROFL !! THIS IS SOOOOO OOOOOLD !!! ^o^ (and almost 100% implemented ;) )
         FLOW
         - really granular queries for flow gui
         - hierarchical flow gui view (open a related page inside the page, with indentation)
@@ -25,3 +25,11 @@
         - get ride of the default scrolled content
         
 '''
+
+from .plugin_manager import plugin
+
+from .session import KabaretSession
+
+get_session = KabaretSession.get_session
+
+del KabaretSession

@@ -39,7 +39,6 @@ Session
 =======
 
 .. automodule:: kabaret.app.session
-.. autoclass:: kabaret.app.session.KabaretSession
     :members:
 
 Resources
