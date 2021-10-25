@@ -6,7 +6,6 @@ from .._actor import Actor, Cmd, Cmds
 
 
 class ClusterCmds(Cmds):
-
     pass
 
 
