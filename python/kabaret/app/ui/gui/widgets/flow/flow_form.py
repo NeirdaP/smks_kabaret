@@ -983,7 +983,7 @@ class FlowForm(FormTree):
         create_groups = self._config.get('group_relations', False)
         maps = []
         for (
-                relation_name, relation_type,
+                related_oid, relation_name, relation_type,
                 is_action, is_map, ui_config,
         ) in relations:
             related_oid = oid + '/' + relation_name
@@ -1021,8 +1021,18 @@ class FlowForm(FormTree):
 
             elif relation_type == 'Connection':
                 ConnectionField(parent_item, session, related_oid, ui_config)
-            elif relation_type == 'Mirror':
-                MirrorField(parent_item, session, related_oid, ui_config)
+
+            elif relation_type == 'Relative':
+                # cmds.Flow.LS only lists Relative fields when the relation
+                # could not be resolved. Let's show it as an error:
+                field = ErrorField(parent_item, session, related_oid, ui_config)
+                field.set_message(
+                    'Invalid oid for Relative "{}": {}'.format(
+                        relation_name,
+                        related_oid
+                    )
+                )
+
             else:
                 raise ValueError(
                     'Unsupported relation %r under %r' % (relation_type, oid)
