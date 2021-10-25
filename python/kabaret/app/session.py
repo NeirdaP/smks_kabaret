@@ -8,13 +8,15 @@ import argparse
 
 import six
 
-from .plugin_manager import PluginManager
+#  from .plugin_manager import PluginManager
 from .actors import default_actors_plugin
+
 
 class SessionCmds(object):
 
     def __init__(self):
         super(SessionCmds, self).__init__()
+
 
 class KabaretSession(object):
     '''
