@@ -187,7 +187,7 @@ class KabaretSession(object):
         self.default_log_handler.setFormatter(self.stream_formatter)
         self.logger.addHandler(self.default_log_handler)
 
-        self._plugin_manager = PluginManager(self)
+        # self._plugin_manager = PluginManager(self)
         self.register_plugins(self._plugin_manager)
 
         self.log_info("Plugins installed:")
