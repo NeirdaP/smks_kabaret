@@ -4,6 +4,7 @@ import pluggy
 plugin = pluggy.HookimplMarker("kabaret.plugin")
 hookspec = pluggy.HookspecMarker("kabaret.plugin")
 
+
 class PluginSpec:
 
     @hookspec
