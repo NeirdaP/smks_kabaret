@@ -418,6 +418,7 @@ class _Relation(object):
     You can configure the relation behavior using the :any:`ui()` and :any:`editor()`
     methods.
     '''
+
     _RELATION_TYPE_NAME = None  # see cls.relation_type_name()
 
     MAX_INDEX = 100  # maximum automatic relation index.
@@ -432,6 +433,11 @@ class _Relation(object):
         # /!\ be sure to use _Relation class (not cls)
         _Relation._next_relation_id += 1
         return cls._next_relation_id
+
+    @classmethod
+    def reset_relation_indexes(cls):
+        # /!\ be sure to use _Relation class (not cls)
+        _Relation._next_relation_id = 0
 
     @classmethod
     def relation_type_name(cls):
@@ -452,7 +458,6 @@ class _Relation(object):
         super(_Relation, self).__init__()
         self.id = self.__class__._generate_relation_id()
         self.index = 0
-
         self.group = None
 
         self.name = None
@@ -469,6 +474,10 @@ class _Relation(object):
             'hidden': False,
             'tooltip': None,
         }
+
+    def ordered(self, index):
+        self.index = index
+        return self
 
     def ui(
         self,

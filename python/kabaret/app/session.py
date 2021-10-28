@@ -8,14 +8,15 @@ import argparse
 
 import six
 
-from .actors.cluster import Cluster
-from .actors.flow import Flow
+#  from .plugin_manager import PluginManager
+from .actors import default_actors_plugin
 
 
 class SessionCmds(object):
 
     def __init__(self):
         super(SessionCmds, self).__init__()
+
 
 class KabaretSession(object):
     '''
@@ -186,8 +187,43 @@ class KabaretSession(object):
         self.default_log_handler.setFormatter(self.stream_formatter)
         self.logger.addHandler(self.default_log_handler)
 
-        self._cluster_actor = Cluster(self)     # this one is mandatory.
+        # self._plugin_manager = PluginManager(self)
+        self.register_plugins(self._plugin_manager)
+
+        self.log_info("Plugins installed:")
+        for name, plugin in self._plugin_manager._manager.list_name_plugin():
+            self.log_info('    {}'.format(name))
+        self._plugin_manager.apply_block_list()
+
+        self._plugin_manager.install_resources(self)
+        self._plugin_manager.install_editors(self)
+
+        # This cannot be in self._create_actors() because we used to
+        # create the Cluster actor before calling it, which was allowing
+        # to override _create_actor() without calling the super() impl.
+        # So we install plugin based actor first and then call the previous
+        # system:
+        self._plugin_manager.install_actors(self)
         self._create_actors()
+        
+        # The Cluster actor is mandatory, let's ensure one
+        # is installed and keep a handle to it:
+        try:
+            self._cluster_actor = self.get_actor('Cluster')
+        except KeyError:
+            raise Exception(
+                'No "Cluster" Actor installed, please check '
+                'your plugins or let the default one install.'
+            )
+
+    def register_plugins(self, plugin_manager):
+        """
+        You can override this to manually register your plugins.
+
+        You will need to call the super implementation unless
+        you want to get ride of all the default plugins.
+        """
+        plugin_manager.register(default_actors_plugin)
 
     def add_log_file(self, filename, level=logging.INFO, mode="a", format=None, encoding="utf-8"):
         """
@@ -296,7 +332,7 @@ class KabaretSession(object):
 
 
         '''
-        Flow(self)
+        pass
 
     def session_name(self):
         '''
@@ -393,8 +429,15 @@ class KabaretSession(object):
                 default_view = self.add_view(type_name)
 
         '''
-        pass
+        self._plugin_manager.install_views(self)
 
+    def has_view_type(self, view_type_name):
+        '''
+        Returns True if a ViewType is registered with the
+        given view_type_name.
+        '''
+        return view_type_name in self._view_types
+        
     def register_view_type(self, ViewType):
         '''
         Registers a View type so that the session can create
@@ -469,8 +512,8 @@ class KabaretSession(object):
 
             while fixed_view_id in self._views:
                 index += 1
-                if attempt > max_attempts:
-                    raise valueError(
+                if index > max_attempts:
+                    raise ValueError(
                         'Cannot create another view with id {}'.format(
                             view_id
                         )

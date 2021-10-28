@@ -533,3 +533,24 @@ class Ref(Value):
         raise WIPException('I think this is obsolete')
         #print('----->source_value_changed', self.oid(), old_value, new_value)
         self._mng._on_value_changed(old_value, new_value)
+
+
+class MirroredRef(Ref):
+
+    def __init__(self, parent, name):
+        super(MirroredRef, self).__init__(parent, name)
+
+    def set(self, mirrored_object):
+        self.source_object = mirrored_object
+
+    def get(self):
+        if not self.source_object:
+            self.compute()
+        return self.source_object
+
+    def compute(self):
+        '''
+        Subclasses can override this to compute the value (and call set()).
+        Default implementation calls 'compute_child_value' in the parent object.
+        '''
+        self._mng.parent.compute_child_value(self)

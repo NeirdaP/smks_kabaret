@@ -10,7 +10,7 @@ from setuptools import setup, find_packages
 #__version_info__ = ((1, 0, 0), ())
 #__version_info__ = ((1, 0, 0),(rc,))
 #__version_info__ = ((1, 0, 0),(rc,1))
-__version_info__ = ((2, 2, 0), ('rc', 2))
+__version_info__ = ((2, 2, 1), ())
 
 
 if 0:
@@ -72,6 +72,7 @@ setup(
     ],
     keywords='vfx animation framewok dataflow workflow asset manager production tracker',
     install_requires=[
+        'pluggy',
         'redis',
         'six',
         'qtpy',

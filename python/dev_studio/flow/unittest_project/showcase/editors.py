@@ -221,8 +221,8 @@ class EditorsGroup(Object):
 
     date_doc = Label(
         '<HR><H4>'
-        'The <u>datetime</u> editor shows a date with the given format </br>'
-        'You can edit the date with a calendar </br>'
+        'The <u>datetime</u> editor shows a date with the given format <br/>'
+        'You can edit the date with a calendar <br/>'
         'The value stored is in seconds since epoch'
         '</H4>'
         'Options are:'

@@ -39,6 +39,7 @@ class LabelEditor(QtWidgets.QLabel, Editor_Interface):
     def apply_options(self, options):
         self.setWordWrap(options.get("wrap", True))
         self.forced_text = options.get('text', None)
+        self.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)
 
     def apply(self):
         pass

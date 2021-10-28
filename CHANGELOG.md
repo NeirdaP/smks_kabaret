@@ -10,13 +10,20 @@ introduction of the new `Relative` relation with which you can no longer assume 
 
 If you were using `ls` in automation scripts, you will need to update its returned value unpacking.
 
-Previou return value:
+Previous return value:
 `(relation_name, relation_type, is_action, is_map, ui_config), mapped_names`
 
 New return value:
 `(related_oid, relation_name, relation_type, is_action, is_map, ui_config), mapped_names`
 
 ### Added
+
+issue #88 - Mapped items "background_color" does show in GUI.
+
+issue #99 & #100 - New plugin system to allow code-less intallation of third party extensions. See new "Plugin"
+section of the documentation: https://kabaret.readthedocs.io/en/stable/plugin_system.html
+
+PePy download badge in README
 
 issue #79 - New Flow command `session.cmds.Flow.set_home_oid(my_oid)` to configure the "Home" action.
 
@@ -66,6 +73,8 @@ issue #56 - Use scrollbar rather than submenu when having many items in Navigati
 merge !106 - Change ChoiceValueEditor from QToolButton to QComboBox
 
 ### Fixed
+
+issue #93 - Injections produce too many messages (info messages are now debug only message)
 
 issue #95 - Kabaret didn't work with python 3.9
 

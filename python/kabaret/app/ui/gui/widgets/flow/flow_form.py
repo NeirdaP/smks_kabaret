@@ -58,6 +58,7 @@ class ErrorField(FlowField):
     def build_children(self):
         pass
 
+
 class ObjectField(FlowField):
 
     def activated(self, col):
@@ -96,9 +97,6 @@ class ObjectField(FlowField):
 
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
-        )
-        actions_menu.set_with_submenus(
-            self.ui_config.get('action_submenus', False)
         )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
@@ -221,21 +219,14 @@ class ImageSequenceViewer(QtWidgets.QLabel):
             else:
                 p = self.path % (self.curr,)
             px = QtGui.QPixmap(p)
-            if px.isNull():
-                h = self.height()
-                w = h*(self.aspect_ratio or 1)
-                px = QtGui.QPixmap(w, h)
-                px.fill()
-            else:
-                h = self.height()
-                # pxh = px.height()
-                height = h  # min(h, pxh)
-                px = px.scaledToHeight(height)
-                self._last_width = px.width()
-                self._px_cache[self.curr] = px
-            
-                if self.aspect_ratio is None:
-                    self.aspect_ratio = px.width() / (px.height() * 1.0)
+            h = self.height()
+            # pxh = px.height()
+            height = h  # min(h, pxh)
+            px = px.scaledToHeight(height)
+            self._px_cache[self.curr] = px
+
+        if self.aspect_ratio is None:
+            self.aspect_ratio = px.width() / (px.height() * 1.0)
         self.setPixmap(px)
 
     def toggle_play(self):
@@ -423,9 +414,6 @@ class ObjectPreviewFied(FlowField):
         self.actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
         )
-        self.actions_menu.set_with_submenus(
-            self.ui_config.get('action_submenus', False)
-        )
         w.layout().addWidget(self.actions_menu)
 
         self.summary = ObjectSummary(self.session, w, self._get_icon_for)
@@ -478,6 +466,28 @@ class ObjectPreviewFied(FlowField):
 
 class ParentField(FlowField):
 
+    def __init__(self, parent, session, oid, ui_config=None):
+        self._dont_build = True  # Ouch :/ uggly
+        super(ParentField, self).__init__(parent, session, oid, ui_config)
+
+        # all this uggly trick is to have the ParentFields
+        # at the top of the relation list.
+        # TODO: maybe this should be handled by the relation indices.
+        # (so that CLI does not need to deal with this too)
+        self._dont_build = False
+        try:
+            parent = parent.invisibleRootItem()
+        except:
+            # this means parent is not the tree but an item.
+            # cool.
+            pass
+
+        index = parent.indexOfChild(self)
+        i = parent.takeChild(index)
+        # FIXME: 0 should be "index of last ParentFiled":
+        parent.insertChild(0, i)
+        self.build()
+
     def get_icon(self):
         # TODO: use a cmd to get the actual icon ?
         return self._get_icon('parent')
@@ -486,6 +496,9 @@ class ParentField(FlowField):
         self.treeWidget().goto(self.oid)
 
     def build(self):
+        if self._dont_build:
+            return
+
         self.setFlags(QtCore.Qt.ItemIsEnabled)  # not selectable
 
         tree = self.treeWidget()
@@ -506,9 +519,6 @@ class ParentField(FlowField):
             # this is too many action everywhere, let's light it up.
             actions_menu = ObjectActionsMenu(
                 self.session, w, tree.show_action_dialog, 'Flow.inline'
-            )
-            actions_menu.set_with_submenus(
-                self.ui_config.get('action_submenus', False)
             )
             w.layout().addWidget(actions_menu)
             actions_menu.load_actions(self.oid)
@@ -570,6 +580,8 @@ class ConnectionButton(QtWidgets.QPushButton):
             return False    # let the event propagate up
 
         self.session.cmds.Flow.connect(self.oid, oids, urls)
+        return True
+
 
 class ConnectionField(ObjectField):
 
@@ -623,9 +635,6 @@ class ConnectionField(ObjectField):
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
         )
-        actions_menu.set_with_submenus(
-            self.ui_config.get('action_submenus', False)
-        )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
 
@@ -650,6 +659,29 @@ class ConnectionField(ObjectField):
         if self.source_oid is not None:
             tree = self.treeWidget()
             tree.build_children(self, self.source_oid)
+
+
+class MirrorField(ConnectionField):
+
+    def __init__(self, parent, session, oid, ui_config=None):
+        super(MirrorField, self).__init__(parent, session, oid, ui_config)
+        self._summary = None
+
+    def build(self):
+        super(MirrorField, self).build()
+        self.b.setVisible(False)
+        self.show_may_have_children()
+
+        widget = self.treeWidget().itemWidget(self, 1)
+        self._summary = ObjectSummary(self.session, widget)
+        self._summary.load_summary(self.source_oid)
+        widget.layout().insertWidget(1, self._summary)
+
+    def auto_expand(self):
+        if "expanded" not in self.ui_config:
+            self.ui_config["expanded"] = True
+        super(MirrorField, self).auto_expand()
+
 
 class ActionField(FlowField):
 
@@ -678,9 +710,6 @@ class ActionField(FlowField):
 
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
-        )
-        actions_menu.set_with_submenus(
-            self.ui_config.get('action_submenus', False)
         )
         w.layout().addWidget(actions_menu)
         actions_menu.load_actions(self.oid)
@@ -752,9 +781,6 @@ class ParamField(FlowField):
 
         actions_menu = ObjectActionsMenu(
             self.session, w, tree.show_action_dialog, 'Flow.inline'
-        )
-        actions_menu.set_with_submenus(
-            self.ui_config.get('action_submenus', False)
         )
         w.layout().addWidget(actions_menu)
         w.layout().addStretch()
@@ -856,6 +882,34 @@ class GroupField(FlowField):
         return False
 
 
+class Signal(object):
+    def __init__(self):
+        super(Signal, self).__init__()
+        self.callbacks = []
+        self._disabled = []
+
+    def connect(self, func):
+        self.callbacks.append(func)
+
+    def disconnect(self, func):
+        self.callbacks.remove(func)
+
+    def disable(self):
+        self._disabled.append(True)
+
+    def enable(self):
+        self._disabled.pop()
+
+    def __call__(self, *args, **kwargs):
+        if self._disabled:
+            return
+        for callback in self.callbacks:
+            try:
+                callback(*args, **kwargs)
+            except TypeError:
+                callback()
+
+
 class FlowForm(FormTree):
 
     def __init__(self, page, parent):
@@ -870,6 +924,7 @@ class FlowForm(FormTree):
 
         self.setDragEnabled(True)
         self._builders = []
+        self.form_build_ended = Signal()
         self._build_timer = QtCore.QTimer()
         self._build_timer.setSingleShot(True)
         self._build_timer.timeout.connect(self._build_step)
@@ -926,21 +981,12 @@ class FlowForm(FormTree):
         last_group = None
         group_items = {None: parent_item}
         create_groups = self._config.get('group_relations', False)
-
-        # Process Parent first so that layout is built top to bottom
-        if oid == self.page.current_oid():
-            for (
+        maps = []
+        for (
                 related_oid, relation_name, relation_type,
                 is_action, is_map, ui_config,
-            ) in relations:
-                if relation_type == 'Parent':
-                    related_oid = oid + '/' + relation_name
-                    ParentField(parent_item, session, related_oid, ui_config)
-
-        for (
-            related_oid, relation_name, relation_type,
-            is_action, is_map, ui_config,
         ) in relations:
+            related_oid = oid + '/' + relation_name
             if create_groups:
                 group = ui_config.get('group')
                 if group != last_group:
@@ -956,7 +1002,7 @@ class FlowForm(FormTree):
                 ActionField(parent_item, session, related_oid, ui_config)
 
             elif is_map:
-                MapField(parent_item, session, related_oid, ui_config)
+                maps.append(MapField(parent_item, session, related_oid, ui_config))
 
             elif relation_type in ('Param', 'Computed'):
                 field = ParamField(parent_item, session,
@@ -968,6 +1014,14 @@ class FlowForm(FormTree):
             elif relation_type == 'Child':
                 ObjectField(parent_item, session, related_oid, ui_config)
 
+            elif relation_type == 'Parent':
+                if oid != self.page.current_oid():
+                    continue
+                ParentField(parent_item, session, related_oid, ui_config)
+
+            elif relation_type == 'Connection':
+                ConnectionField(parent_item, session, related_oid, ui_config)
+
             elif relation_type == 'Relative':
                 # cmds.Flow.LS only lists Relative fields when the relation
                 # could not be resolved. Let's show it as an error:
@@ -978,12 +1032,7 @@ class FlowForm(FormTree):
                         related_oid
                     )
                 )
-                
-            elif relation_type == 'Parent':
-                pass
 
-            elif relation_type == 'Connection':
-                ConnectionField(parent_item, session, related_oid, ui_config)
             else:
                 raise ValueError(
                     'Unsupported relation %r under %r' % (relation_type, oid)
@@ -991,9 +1040,6 @@ class FlowForm(FormTree):
 
             # update gui at each child creation
             yield
-
-        # Return to top level parent for further items:
-        parent_item = group_items[None]
 
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
@@ -1009,13 +1055,20 @@ class FlowForm(FormTree):
             ReferencesField(parent_item, session.cmds.Flow.refs(
                 oid), self.goto_connected, self.goto)
 
+        if len(maps) == 1:
+            # Find a better way to implement the default expand in the map
+            maps[0].setExpanded(True)
+        yield
+
     def _build_step(self):
         if self._builders:
             try:
                 next(self._builders[-1])
             except StopIteration:
                 self._builders.pop(-1)
-            self._build_timer.start(6)
+                if not self._builders:
+                    self.form_build_ended()
+            self._build_timer.start(60)
 
     def _build(self, oid, parent_item):
         if self._build_timer.isActive():
@@ -1023,7 +1076,7 @@ class FlowForm(FormTree):
         if parent_item is self:
             self._builders = []
         self._builders.append(self._build_generator(oid, parent_item))
-        self._build_timer.start(3)
+        self._build_timer.start(30)
 
     def open(self, oid):
         self.page.open(oid)
@@ -1044,16 +1097,22 @@ class FlowForm(FormTree):
     def fitSize(self):
         height = 0
         width = 0
+
+        margins = self.contentsMargins()
         for i in range(self.columnCount()):
             self.resizeColumnToContents(i)
             width = width + self.columnWidth(i)
+
         for i in range(self.invisibleRootItem().childCount()):
             child = self.invisibleRootItem().child(i)
-            widget = self.itemWidget(child, 0) or self.itemWidget(child, 1)
+            widget = self.itemWidget(child, 1) or self.itemWidget(child, 0)
             if widget:
                 widget.update()
+            if child.isExpanded():
                 for j in range(child.childCount()):
-                    height = height + self.visualItemRect(child.child(j)).height()
-                height = height + widget.frameGeometry().height()
-                width = max(width, widget.sizeHint().width())
-        self.setMinimumSize(width * 1.1, height * 1.1)
+                    size = self.visualItemRect(child.child(j))
+                    height = height + size.height()
+            size = self.visualItemRect(child)
+            height = height + size.height()
+            width = max(width, size.width() + self.indentation())
+        self.setMinimumSize(width + margins.left() + margins.right(), height + margins.top() + margins.bottom())

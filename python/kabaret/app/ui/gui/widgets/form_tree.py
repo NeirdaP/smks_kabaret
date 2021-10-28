@@ -98,21 +98,19 @@ class FormField(FormItem):
         self._preload_child = None
         self._children_built = False
         # self.setFlags(QtCore.Qt.NoItemFlags)
-
-        if kabaret.app.ui.gui.styles.StylesManager.get().get_default_style().get_property('alternate_child_color', False):
-            if self.level():
-                color = self.parent().background(0).color()
-                if self.level() % 2 == 0:
-                    color = QtGui.QColor.fromHsl(color.hue(), color.saturation(), max(0, color.lightness()-5))
-                    self.setBackground(0, color)
-                else:
-                    color = QtGui.QColor.fromHsl(color.hue(), color.saturation(), min(255, color.lightness()+10))
-                    self.setBackground(0, color)
-            else:
-                self.setBackground(0, self.treeWidget().palette().color(QtGui.QPalette.Window))
-
         self.build()
         self.auto_expand()
+        self.update_color()
+
+    def update_color(self):
+        color = self.treeWidget().palette().color(QtGui.QPalette.Window)
+        if kabaret.app.ui.gui.styles.StylesManager.get().get_default_style().get_property('alternate_child_color', False):
+            level = self.level()
+            if level:
+                color = QtGui.QColor.fromHsl(color.hue(), max(0, color.saturation()-2*level), max(0, color.lightness()-6*level))
+
+        for i in range(0, self.columnCount()):
+            self.setBackground(i, color)
 
     def setExpanded(self, b):
         if b:
@@ -229,21 +227,9 @@ class FormTree(QtWidgets.QTreeWidget):
                 outline: none;
                 background: palette(window);
             }
-            QTreeView[form_tree="true"]::item:selected {
-                border: none;
-            }
-            QTreeView[form_tree="true"]::item:focus {
-                border: none;
-            }
-            QTreeView[form_tree="true"]::item:hover {
-                border: none;
-                color: palette(highlight);
-            }
+            QTreeView[form_tree="true"]:item:selected {background: palette(highlight);}
             '''
         self.setStyleSheet(stylesheet)
-
-        if kabaret.app.ui.gui.styles.StylesManager.get().get_default_style().get_property('alternate_child_color', False):
-            self.drawRow = self.drawRow_alternate_child_color
 
     def _on_clicked(self, item, col):
         item.clicked(col)
@@ -271,28 +257,3 @@ class FormTree(QtWidgets.QTreeWidget):
         for i in range(root.childCount()):
             item = root.child(i)
             item.apply_all_edits()
-
-    def drawRow_alternate_child_color(self, *args, **kwargs):
-        '''
-        This is needed because Qt4 has a bug when overriding drawRow
-        '''
-        painter = args[0]
-        option = args[1]
-        index = args[2]
-        item = self.itemFromIndex(index)
-
-        margin_rect = QtCore.QRect(option.rect)
-        margin_rect.setX((item.level() - 1.5) * self.indentation())
-        margin_rect.setWidth(self.indentation())
-        item_rect = QtCore.QRect(option.rect)
-        item_rect.setX(margin_rect.right())
-
-        parent = item.parent()
-        if parent:
-            painter.fillRect(item_rect, item.background(0))
-            while parent:
-                painter.fillRect(margin_rect, parent.background(0))
-                margin_rect.moveLeft((parent.level() - 1.5) * self.indentation())
-                parent = parent.parent()
-
-        super(FormTree, self).drawRow(*args, **kwargs)
