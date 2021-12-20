@@ -269,6 +269,27 @@ class _Manager(object):
         except KeyError:
             return []
 
+    def cleanup_refs(self):
+        """
+        check registered refs and remove those which are not relevant anymore (deleted object or not connected anymore)
+        """
+        try:
+            refs = self.value_store.get(self.oid() + '.refs')
+        except KeyError:
+            return
+
+        valid_refs = set()
+        for ref_oid in refs:
+            try:
+                ref = self.get_object(ref_oid)
+            except Exception as e:
+                logging.getLogger('kabaret').warning("Cannot find {}: {}".format(ref_oid, e))
+            else:
+                if ref.get() == self.object:
+                    valid_refs.add(ref_oid)
+
+        self.value_store.set(self.oid() + '.refs', list(valid_refs))
+
     def ref_objects(self):
         return [self.get_object(ref_oid) for ref_oid in self.refs()]
 
