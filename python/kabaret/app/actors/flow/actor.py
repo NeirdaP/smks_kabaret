@@ -128,7 +128,7 @@ class LS(Cmd):
 
     def _get_relation_infos(self, parent, relation):
         ui_overrides = {}
-        is_hidden = relation.is_hidden()
+        is_hidden = relation.is_hidden(parent)
 
         if relation.relation_type_name() == 'Relative':
             # Replace Related with their source
