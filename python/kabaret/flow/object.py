@@ -551,7 +551,8 @@ class _Relation(object):
             ui['icon'] = self.related_type.ICON
         if of is not None:
             related = self.get_related(of)
-            related._fill_ui(ui)
+            if related:
+                related._fill_ui(ui)
         return ui
 
     def set_related_type(self, related_type):

@@ -614,6 +614,10 @@ class Get_Object_Actions(Cmd):
 
             if issubclass(relation_related_type, flow.Action):
                 action = getattr(o, relation.name)
+
+                if action is None:
+                    continue
+
                 allow = action.allow_context(context)
                 if allow is False:
                     continue
