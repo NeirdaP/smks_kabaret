@@ -560,7 +560,7 @@ class _Relation(object):
             ui['icon'] = self.related_type.ICON
         if of is not None:
             related = self.get_related(of)
-            if related:
+            if related is not None:
                 related._fill_ui(ui)
         return ui
 
