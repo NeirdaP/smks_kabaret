@@ -439,6 +439,7 @@ class _Relation(object):
     You can configure the relation behavior using the :any:`ui()` and :any:`editor()`
     methods.
     '''
+
     _RELATION_TYPE_NAME = None  # see cls.relation_type_name()
 
     MAX_INDEX = 100  # maximum automatic relation index.
@@ -473,7 +474,6 @@ class _Relation(object):
         super(_Relation, self).__init__()
         self.id = self.__class__._generate_relation_id()
         self.index = 0
-
         self.group = None
 
         self.name = None
@@ -551,7 +551,7 @@ class _Relation(object):
             ui['icon'] = self.related_type.ICON
         if of is not None:
             related = self.get_related(of)
-            if related:
+            if related is not None:
                 related._fill_ui(ui)
         return ui
 
