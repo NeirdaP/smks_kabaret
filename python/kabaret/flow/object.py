@@ -418,6 +418,7 @@ class _Relation(object):
     You can configure the relation behavior using the :any:`ui()` and :any:`editor()`
     methods.
     '''
+
     _RELATION_TYPE_NAME = None  # see cls.relation_type_name()
 
     MAX_INDEX = 100  # maximum automatic relation index.
@@ -452,7 +453,6 @@ class _Relation(object):
         super(_Relation, self).__init__()
         self.id = self.__class__._generate_relation_id()
         self.index = 0
-
         self.group = None
 
         self.name = None
@@ -545,6 +545,9 @@ class _Relation(object):
         raise NotImplementedError()
 
     def get_related(self, of):
+        """
+        :rtype: Object
+        """
         try:
             return of._mng.get_existing_child(self.name)
         except MissingChildError:
@@ -555,6 +558,9 @@ class _Relation(object):
         return related
 
     def __get__(self, o, t=None):
+        """
+        :rtype: Object
+        """
         if o is None:
             return self
         return self.get_related(o)
@@ -737,6 +743,9 @@ class Object(six.with_metaclass(ObjectType, object)):
         return self._mng.oid()
 
     def root(self):
+        """
+        :rtype: kabaret.app.actors.flow.actor.ProjectRoot | kabaret.app.actors.flow.generic_home_flow.HomeRoot
+        """
         return self._mng.root()
 
     def touch(self):
