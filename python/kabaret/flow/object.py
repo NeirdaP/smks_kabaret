@@ -575,6 +575,9 @@ class _Relation(object):
         raise NotImplementedError()
 
     def get_related(self, of):
+        """
+        :rtype: Object
+        """
         try:
             return of._mng.get_existing_child(self.name)
         except MissingChildError:
@@ -585,6 +588,9 @@ class _Relation(object):
         return related
 
     def __get__(self, o, t=None):
+        """
+        :rtype: Object
+        """
         if o is None:
             return self
         return self.get_related(o)
@@ -767,6 +773,9 @@ class Object(six.with_metaclass(ObjectType, object)):
         return self._mng.oid()
 
     def root(self):
+        """
+        :rtype: kabaret.app.actors.flow.actor.ProjectRoot | kabaret.app.actors.flow.generic_home_flow.HomeRoot
+        """
         return self._mng.root()
 
     def touch(self):

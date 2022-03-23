@@ -1123,6 +1123,9 @@ class ProjectRoot(flow.Root):
         self._session = session
 
     def session(self):
+        """
+        :rtype: kabaret.app.session.KabaretSession
+        """
         return self._session
 
     def _set_project(self, project):
