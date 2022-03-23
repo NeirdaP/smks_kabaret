@@ -128,6 +128,8 @@ class LS(Cmd):
 
     def _get_relation_infos(self, parent, relation):
         ui_overrides = {}
+        is_hidden = relation.is_hidden(parent)
+
         if relation.relation_type_name() == 'Relative':
             # Replace Related with their source
             # when possible:
@@ -135,7 +137,7 @@ class LS(Cmd):
             if related is None:
                 relative_oid = relation.get_relative_oid(parent)
                 if relative_oid is None:
-                    return None # hide the relation
+                    return None  # hide the relation
                 return (
                     # Use the target oid so that GUI can display it:
                     os.path.join(
@@ -158,7 +160,7 @@ class LS(Cmd):
 
         if not self.show_protected and relation.name.startswith('_'):
             return None
-        if not self.show_hidden and relation.is_hidden(parent):
+        if not self.show_hidden and is_hidden:
             return None
 
         is_action = False
@@ -179,7 +181,7 @@ class LS(Cmd):
 
         ui = relation.get_ui(parent)
         ui.update(
-            (k,v) for k, v in ui_overrides.items() if v is not None
+            (k, v) for k, v in ui_overrides.items() if v is not None
         )
         return (
             related.oid(),
@@ -612,6 +614,10 @@ class Get_Object_Actions(Cmd):
 
             if issubclass(relation_related_type, flow.Action):
                 action = getattr(o, relation.name)
+
+                if action is None:
+                    continue
+
                 allow = action.allow_context(context)
                 if allow is False:
                     continue
@@ -1176,6 +1182,7 @@ class ProjectRoot(flow.Root):
             )
 
         return self._project._mng.get_object(path)
+
 
 class Flow(Actor):
     '''
