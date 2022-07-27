@@ -645,9 +645,14 @@ class Get_Object_Actions(Cmd):
                 ))
 
             elif issubclass(relation_related_type, flow.values.Value):
+                value = getattr(o, relation.name)
+
+                if value is None:  # can be None due to flow.Relative
+                    continue
+
                 action_infos.extend(
                     cls.get_actions(
-                        getattr(o, relation.name), rel_path + (relation.name,),
+                        value, rel_path + (relation.name,),
                         without_dialog_only=without_dialog_only,
                         context=str(context)+'>'
                     )
