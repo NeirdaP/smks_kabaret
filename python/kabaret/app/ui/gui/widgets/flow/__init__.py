@@ -1,7 +1,5 @@
-
-
-from kabaret.app import plugin
 from .flow_view import FlowView
+
 
 class FlowViewPlugin:
 
@@ -12,8 +10,7 @@ class FlowViewPlugin:
     is registered under the "Flow" view type name.
     """
 
-    @plugin(trylast=True)
-    def install_views(session):
+    def install_views(self, session):
         if not session.is_gui():
             return
 

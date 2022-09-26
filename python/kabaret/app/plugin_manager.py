@@ -1,37 +1,28 @@
 import os
-import pluggy
-
-plugin = pluggy.HookimplMarker("kabaret.plugin")
-hookspec = pluggy.HookspecMarker("kabaret.plugin")
 
 
 class PluginSpec:
 
-    @hookspec
     def install_actors(self, session):
         '''
         Install some Actors in the given session.
         '''
 
-    @hookspec
     def install_views(self, session):
         '''
         Install some views in the given session.
         '''
 
-    @hookspec
     def install_resources(self, session):
         '''
         Install/Activate some resources.
         '''
 
-    @hookspec
     def install_editors(self, session):
         '''
         Install some editor factories.
         '''
     
-    @hookspec
     def get_project_types(self, session):
         '''
         Must return a list of `kabaret.flow.Object` 
@@ -39,13 +30,41 @@ class PluginSpec:
         project type.
         '''
 
-    @hookspec
     def get_flow_objects(self, session):
         '''
         Must return a list of `kabaret.flow.Object`
         subclasses intended to be used as
         project building blocks (aka, flow lib).
         '''
+
+
+class FakePluggyHook(object):
+
+    def install_editors(self, session):
+        pass
+
+    def install_resources(self, session):
+        pass
+
+    def install_actors(self, session):
+        pass
+
+    def install_views(self, session):
+        pass
+
+
+class FakePluggyManager(object):
+
+    def __init__(self):
+        super(FakePluggyManager, self).__init__()
+        self._plugins = dict()
+        self.hook = FakePluggyHook()
+
+    def list_name_plugin(self):
+        return self._plugins.items()
+
+    def register(self, plugin, name):
+        self._plugins[name] = plugin
         
 
 class PluginManager(object):
@@ -66,10 +85,7 @@ class PluginManager(object):
     def __init__(self, session):
         super(PluginManager, self).__init__()
         self.session = session
-        self._manager = pluggy.PluginManager("kabaret.plugin")
-        self._manager.add_hookspecs(PluginSpec)
-        self._manager.load_setuptools_entrypoints(group="kabaret.plugin", name=None)
-        self.apply_block_list()
+        self._manager = FakePluggyManager()
         self._hook = self._manager.hook
 
     def register(self, plugin, name=None):

@@ -1,9 +1,7 @@
-from kabaret.app import plugin
-
 from .flow import Flow
 from .cluster import Cluster
 
-@plugin(trylast=True)
+
 def install_actors(session):
     """
     Installs the default implementations of mandatory Actors (Cluster & Flow)

@@ -161,6 +161,7 @@ class KabaretSession(object):
         )
 
     def __init__(self, session_name=None, debug=False):
+        from kabaret.app.actors.default_actors_plugin import install_actors
         super(KabaretSession, self).__init__()
         self._session_name = session_name or self.__class__.__name__
         
@@ -203,7 +204,8 @@ class KabaretSession(object):
         # to override _create_actor() without calling the super() impl.
         # So we install plugin based actor first and then call the previous
         # system:
-        self._plugin_manager.install_actors(self)
+        install_actors(self)
+
         self._create_actors()
         
         # The Cluster actor is mandatory, let's ensure one
