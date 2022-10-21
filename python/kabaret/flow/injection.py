@@ -186,25 +186,26 @@ class Injection(object):
         Walk up all flow ancestors, resolving the injection at each step.
         Returns the last injected type.
         '''
+        injected_type = None
         try:
             injected_type = parent._injection_provider(slot_name, default_type)
         except (AttributeError, TypeError):
             # The parent doesnt define `_injection_provider`
             # or does not define it as a callable:
-            injected_type = default_type
-        else:
-            if injected_type is None:
-                # The parent defines the `_injection_provider` method
-                # but it didn't handle this injection
-                injected_type = default_type
+            pass
 
         parent = parent._mng.parent
-        if parent is not None:
-            injected_type = self._provide(slot_name, injected_type, parent)
+        if injected_type is None:
+            if parent is not None:
+                injected_type = self._provide(slot_name, injected_type, parent)
+            else:
+                injected_type = default_type
 
         return injected_type
-    
+
+
 injection = Injection()
+
 
 class InjectionProvider(object):
     '''
