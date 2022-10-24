@@ -197,7 +197,7 @@ class Injection(object):
         parent = parent._mng.parent
         if injected_type is None:
             if parent is not None:
-                injected_type = self._provide(slot_name, injected_type, parent)
+                injected_type = self._provide(slot_name, default_type, parent)
             else:
                 injected_type = default_type
 
