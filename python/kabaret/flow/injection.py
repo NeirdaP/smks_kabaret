@@ -94,8 +94,10 @@ that inherits `kabaret.flow.InjectionProvider` or just implements a
 import logging
 logger = logging.getLogger(__name__)
 
+
 class InjectionSlotError(ValueError):
     pass
+
 
 class InjectionInheritError(TypeError):
     def __init__(self, slot_name, injected_type, default_type):
@@ -104,6 +106,7 @@ class InjectionInheritError(TypeError):
                 slot_name, injected_type, default_type
             )
         )
+
 
 class Injection(object):
 
@@ -129,14 +132,6 @@ class Injection(object):
             current_inherit_default = self._inherit_defaults[slot_name]
         except KeyError:
             self._inherit_defaults[slot_name] = inherit_default
-        else:
-            if current_inherit_default != inherit_default:
-                raise InjectionSlotError(
-                    "An incompatible injection already exists for '{}': "
-                    "it has inherit_default=={:r}".format(
-                        slot.inherit_default
-                    )
-                )
         return default_type
 
     def resolve(self, default_type, parent):
