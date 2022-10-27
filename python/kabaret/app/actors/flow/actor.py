@@ -166,7 +166,10 @@ class LS(Cmd):
         is_action = False
         is_map = False
 
-        if relation.related_type is not None:
+        if relation.has_injection(parent):
+            is_action = isinstance(related, flow.Action)
+            is_map = isinstance(related, flow.MAP_TYPES)
+        elif relation.related_type is not None:
             is_action = issubclass(relation.related_type, flow.Action)
             is_map = issubclass(relation.related_type, flow.MAP_TYPES)
 

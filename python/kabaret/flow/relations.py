@@ -152,12 +152,17 @@ class Relative(_Relation):
             return None
         return related
 
+
 class Child(_Relation):
     '''
     The Child relation sets an Object as the Child of the owner of the relation
     (wich in turn becomes the parent)
     '''
     _RELATION_TYPE_NAME = 'Child'
+
+    def __init__(self, related_type):
+        super(Child, self).__init__(related_type)
+        self._injectable = False
 
     def injectable(self, inherit_default=True):
         '''
@@ -171,12 +176,22 @@ class Child(_Relation):
         on different relations relating to the same type.
         '''
         injection.injectable(self.related_type, inherit_default)
+        self._injectable = True
         return self
+
+    def has_injection(self, parent):
+        if self._injectable:
+            try:
+                related_type = injection.resolve(self.related_type, parent)
+            except Exception:
+                return False
+            return related_type is not None
+        return False
 
     def _create_object(self, parent):
         related_type = injection.resolve(
-                self.related_type, parent
-            )
+            self.related_type, parent
+        )
         try:
             related = related_type(parent, self.name)
         except:

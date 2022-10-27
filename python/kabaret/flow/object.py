@@ -549,7 +549,6 @@ class _Relation(object):
 
     def get_ui(self, of=None):
         '''
-
         :param of: the parent of the related object. If not None, the related
         Object._fill_ui(ui) is used instead of the default value set on the
         relation.
