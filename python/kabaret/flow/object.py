@@ -496,6 +496,9 @@ class _Relation(object):
             'tooltip': None,
         }
 
+    def has_injection(self, parent):
+        return False
+
     def ordered(self, index):
         self.index = index
         return self
