@@ -1041,10 +1041,11 @@ class FlowForm(FormTree):
     def run_action(self, action_oid, button):
         self.apply_all_edits()
         self.page.run_action(action_oid, button)
-
-    def fitSize(self):
+    
+    def content_size(self):
         height = 0
         width = 0
+
         for i in range(self.columnCount()):
             self.resizeColumnToContents(i)
             width = width + self.columnWidth(i)
@@ -1057,4 +1058,5 @@ class FlowForm(FormTree):
                     height = height + self.visualItemRect(child.child(j)).height()
                 height = height + widget.frameGeometry().height()
                 width = max(width, widget.sizeHint().width())
-        self.setMinimumSize(width * 1.1, height * 1.1)
+        
+        return (width * 1.1, height * 1.1)

@@ -234,10 +234,16 @@ class FlowPage(QtWidgets.QWidget):
 
         form_config = self.form.config()
         ui = self.session.cmds.Flow.get_object_ui(action_oid)
-        dialog_size = ui.get('dialog_size')
+        size = ui.get('dialog_size')
+        min_size = ui.get('dialog_min_size')
+        max_size = ui.get('dialog_max_size')
 
-        if dialog_size is not None:
-            form_config['dialog_size'] = dialog_size
+        if size is not None:
+            form_config['dialog_size'] = size
+        if min_size is not None:
+            form_config['dialog_min_size'] = min_size
+        if max_size is not None:
+            form_config['dialog_max_size'] = max_size
 
         dialog = FlowDialogView(
             self.session,
@@ -373,14 +379,33 @@ class FlowDialogView(DialogView):
 
     def fitSize(self):
         form_config = self.flow_page.form.config()
-        w, h = form_config.get('dialog_size', (0, 0))
-        
-        if h <= 0 or w <= 0:
-            self.flow_page.form.fitSize()
+        w, h = form_config.get('dialog_size', (-1, -1))
+        min_w, min_h = form_config.get('dialog_min_size', (-1, -1))
+        max_w, max_h = form_config.get('dialog_max_size', (-1, -1))
+
+        if all(s < 0 for s in (w, h, min_w, min_h, max_w, max_h)):
+            # No option or all options negative: revert to default behaviour
+            cw, ch = self.flow_page.form.content_size()
+            self.flow_page.form.setMinimumSize(cw, ch)
             self.flow_page.adjustSize()
             self.adjustSize()
         else:
-            self.resize(w, h)
+            # Negative or zero size: resize to content
+            if (w, h) <= (0, 0):
+                (w, h) = self.flow_page.form.content_size()
+
+            # Set min and max sizes only if they are valid
+            if (0, 0) <= (min_w, min_h) and ((max_w, max_h) < (0, 0) or (min_w, min_h) <= (max_w, max_h)):
+                self.setMinimumSize(min_w, min_h)
+                w = max(w, min_w)
+                h = max(h, min_h)
+            
+            if (0, 0) < (max_w, max_h) and ((min_w, min_h) < (0, 0) or (min_w, min_h) <= (max_w, max_h)):
+                self.setMaximumSize(max_w, max_h)
+                w = min(w, max_w)
+                h = min(h, max_h)
+        
+        self.resize(w, h)
 
     def show(self):
         super(FlowDialogView, self).show()

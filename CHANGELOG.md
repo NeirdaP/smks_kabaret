@@ -2,7 +2,7 @@
 
 ### Added
 
-issue #94 - New ui option `dialog_size` to set the default size (in pixels) of an action dialog window. If not provided, the window is resized according to its content.
+issue #94 - New ui options `dialog_size`, `dialog_min_size` and `dialog_max_size` to respectively set the default, minimum and maximum sizes (in pixels) of an action dialog window. If `dialog_size` is not provided, the window is resized according to its content and the size limits when provided.
 
 ## [2.2.0] - 2020-10-29
 
