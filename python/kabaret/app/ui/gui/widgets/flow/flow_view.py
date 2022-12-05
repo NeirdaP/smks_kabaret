@@ -232,6 +232,13 @@ class FlowPage(QtWidgets.QWidget):
         #     dialog.activateWindow()
         #     return
 
+        form_config = self.form.config()
+        ui = self.session.cmds.Flow.get_object_ui(action_oid)
+        dialog_size = ui.get('dialog_size')
+
+        if dialog_size is not None:
+            form_config['dialog_size'] = dialog_size
+
         dialog = FlowDialogView(
             self.session,
             view_id=None,
@@ -239,7 +246,7 @@ class FlowPage(QtWidgets.QWidget):
             parent_widget=self.view,
             start_oid=action_oid,
             root_oid=action_oid,
-            form_config=self.form.config()
+            form_config=form_config
         )
 
         # def on_dialog_close(result, page=self, oid=action_oid):
@@ -365,9 +372,15 @@ class FlowDialogView(DialogView):
         pass
 
     def fitSize(self):
-        self.flow_page.form.fitSize()
-        self.flow_page.adjustSize()
-        self.adjustSize()
+        form_config = self.flow_page.form.config()
+        w, h = form_config.get('dialog_size', (0, 0))
+        
+        if h <= 0 or w <= 0:
+            self.flow_page.form.fitSize()
+            self.flow_page.adjustSize()
+            self.adjustSize()
+        else:
+            self.resize(w, h)
 
     def show(self):
         super(FlowDialogView, self).show()
