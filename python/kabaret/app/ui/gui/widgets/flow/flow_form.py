@@ -998,6 +998,7 @@ class FlowForm(FormTree):
         is_action = session.cmds.Flow.is_action(oid)
         if is_action:
             ActionButtonsField(parent_item, session, oid)
+            self.page.view.fitSize()
 
         if session.cmds.Flow.is_map(oid):
             # MappedItemsFied(parent_item, session, oid, {})
