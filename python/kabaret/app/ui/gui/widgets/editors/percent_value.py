@@ -47,7 +47,7 @@ class PercentValueEditor(QtWidgets.QProgressBar, Editor_Interface):
         self.setMaximum(options.get('maximum', 100))
         self.setTextVisible(options.get('display_text', True))
 
-    def update(self):
+    def update_value(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.

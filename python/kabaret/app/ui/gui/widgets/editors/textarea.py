@@ -113,12 +113,12 @@ class TextAreaEditor(QtWidgets.QWidget, Editor_Interface):
         self._cancel_button.setVisible(b)
 
     def _on_cancel(self):
-        self.update()
+        self.update_value()
 
     def _apply_edit(self):
         self.apply()
 
-    def update(self):
+    def update_value(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.

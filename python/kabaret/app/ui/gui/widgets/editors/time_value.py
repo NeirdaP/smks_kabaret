@@ -87,7 +87,7 @@ class DateTimeValueEditor(QtWidgets.QWidget, Editor_Interface):
         self.calendar.close()
         self.apply()
 
-    def update(self):
+    def update_value(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.

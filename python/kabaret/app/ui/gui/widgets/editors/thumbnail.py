@@ -271,7 +271,7 @@ class ThumbnailEditor(QtWidgets.QWidget, Editor_Interface):
     def apply_options(self, options):
         pass
 
-    def update(self):
+    def update_value(self):
         value = str(self.fetch_value() or '')
         self._tn.set_path(value)
         self._on_updated()

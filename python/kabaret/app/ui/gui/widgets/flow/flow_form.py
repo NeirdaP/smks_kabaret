@@ -796,10 +796,10 @@ class ParamField(FlowField):
             self.setIcon(0, QtGui.QIcon())
             self.setItemWidget(0, w)
 
-        self._editor.update()
+        self._editor.update_value()
 
     def update_content(self):
-        self._editor.update()
+        self._editor.update_value()
         self.update_height(self._editor)
 
     def apply_edit(self):

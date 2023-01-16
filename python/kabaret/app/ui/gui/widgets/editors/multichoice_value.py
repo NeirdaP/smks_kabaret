@@ -77,7 +77,7 @@ class MultiChoiceValueEditor(QtWidgets.QListWidget, Editor_Interface):
         self._default_height = options.get('default_height')
         self._sorted = options.get('sorted', False)
 
-    def update(self):
+    def update_value(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.

@@ -59,7 +59,7 @@ class ChoiceValueEditor(QtWidgets.QComboBox, Editor_Interface):
         self._sorted = options.get('sorted', False)
         self._choice_icons = options.get('choice_icons', {})
 
-    def update(self):
+    def update_value(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.

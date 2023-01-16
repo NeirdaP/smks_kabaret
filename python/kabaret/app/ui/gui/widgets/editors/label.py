@@ -44,7 +44,7 @@ class LabelEditor(QtWidgets.QLabel, Editor_Interface):
     def apply(self):
         pass
 
-    def update(self, *args, **kwargs):
+    def update_value(self, *args, **kwargs):
         if self.forced_text is not None:
             self.setText(self.forced_text)
         else:

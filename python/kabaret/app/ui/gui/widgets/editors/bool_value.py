@@ -48,7 +48,7 @@ class BoolValueEditor(QtWidgets.QCheckBox, Editor_Interface):
         self._true_text = options.get('true_text', '')
         self._false_text = options.get('false_text', '')
 
-    def update(self):
+    def update_value(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.

@@ -116,7 +116,7 @@ class Editor_Interface(object):
         except Exception as err:
             self.show_exception(err)
 
-    def update(self):
+    def update_value(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.

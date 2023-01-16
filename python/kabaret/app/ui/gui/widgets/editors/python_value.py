@@ -46,7 +46,7 @@ class PythonValueEditor(QtWidgets.QLineEdit, Editor_Interface):
         '''
         self.setPlaceholderText(options.get("placeholder"))
 
-    def update(self):
+    def update_value(self):
         '''
         Must be implemnented to show the value returned by self.fetch_value()
         Your code should call self._on_updated() at the end.
