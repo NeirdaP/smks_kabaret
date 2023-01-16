@@ -8,9 +8,17 @@ from ..flow_layout import FlowLayout
 from ..popup_menu import PopupMenu
 
 
+class Separator(QtWidgets.QLabel):
+    def __init__(self):
+        super(Separator, self).__init__()
+        self.setPixmap(resources.get_pixmap('icons.flow', 'collapsed').scaled(18, 18, QtCore.Qt.KeepAspectRatio))
+        self.setProperty("class", "nav_separator")
+    def sizeHint(self):
+        return QtCore.QSize(10, 10)
+
 class NavigationButton(QtWidgets.QToolButton):
 
-    def __init__(self, name, oid, nav_widget):
+    def __init__(self, name, oid, nav_widget, is_last=False):
         super(NavigationButton, self).__init__(nav_widget)
         self.name = name
         self.oid = oid
@@ -23,9 +31,11 @@ class NavigationButton(QtWidgets.QToolButton):
         self.setProperty('no_border', True)
         self.setProperty('square', True)
         self.setArrowType(QtCore.Qt.NoArrow)
-        # self.setContextMenuPolicy(QtCore.Qt.ActionsContextMenu)
+        self.setProperty('last', is_last)
 
-        self.setText('/%s' % (self.name,))
+        # Removed the map name before the ":"
+        # Not changing it 
+        self.setText('%s' % (self.name.split(":")[-1],))
 
         self.clicked.connect(self._goto)
 
@@ -135,6 +145,7 @@ class NavigationOIDControls(QtWidgets.QWidget):
 
         self._navigator = navigator
 
+        self.nav_oid_bar = parent
         self.bt_font = self.font()
         self.bt_font.setPointSize(self.bt_font.pointSize() * 1.3)
 
@@ -147,10 +158,17 @@ class NavigationOIDControls(QtWidgets.QWidget):
         self._flow_lo.clear()
 
         label_to_oid = self._navigator.split_current_oid()
+        i = 1
+        
         for label, goto_oid in label_to_oid:
-            tb = NavigationButton(label, goto_oid, self)
+            if i>1 :
+                self._flow_lo.addWidget(Separator())
+            tb = NavigationButton(label, goto_oid, self, i == len(label_to_oid))
             tb.adjustSize()
             self._flow_lo.addWidget(tb)
+            i += 1
+        if not self.isVisible():
+            self.show()
 
     def _goto_home(self):
         self._navigator.goto_root()
@@ -165,6 +183,86 @@ class NavigationOIDControls(QtWidgets.QWidget):
         return self._navigator.current_oid()
 
 
+class NavigationOIDField(QtWidgets.QLineEdit):
+    def __init__(self, parent, navigator):
+        super(NavigationOIDField, self).__init__(parent)
+        self._navigator = navigator
+        self.nav_oid_bar = parent
+        field_font = self.font()
+        field_font.setPointSize(field_font.pointSize() * 1.3)
+
+        self.setFont(field_font)
+        self.update()
+    
+    def update(self):
+        self.setText(self._navigator.current_oid())
+        self.setProperty('edited', False)
+        if self.isVisible():
+            self.hide()
+    
+    def keyPressEvent(self, e):
+        if e.key() in [QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return]:
+            oid = self.text()
+            # HACK to remove a final '/' as user might forget it in manual editing of OIDs
+            if oid[-1] == "/":
+                oid = oid[:-1]
+            
+            try:
+                _target_oid = self._navigator.session.cmds.Flow.exists(oid)
+            except:
+                _target_oid = False
+                # TODO : RAISE ERROR ?
+                print("INVALID PROJECT OID ? : ", oid)
+                self.setProperty('error', True)
+            if _target_oid:
+                in_new_view = (
+                                QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+                            )
+                self._navigator.goto(oid, in_new_view)
+            else:
+                # TODO : RAISE ERROR ?
+                print("INVALID OID : ", oid)
+                self.setProperty('error', True)
+        elif e.key() == QtCore.Qt.Key_Escape:
+            self.hide()
+            self.nav_oid_bar.nav_oid.show()
+        else:
+            self.setProperty('error', False)
+            self.setProperty('edited', True)
+        self.style().polish(self)
+        return super().keyPressEvent(e)
+
+class NavigationOIDBar(QtWidgets.QWidget):
+    def __init__(self, parent, navigator):
+        super(NavigationOIDBar, self).__init__(parent)
+
+        self._navigator = navigator
+
+        self.setAttribute(QtCore.Qt.WA_StyledBackground, True)
+        self.setMinimumHeight(32)
+        layout = QtWidgets.QHBoxLayout(self)
+
+        self.nav_oid_field = NavigationOIDField(self, navigator)
+        self.nav_oid = NavigationOIDControls(self, navigator)
+        
+        self.nav_oid_field.hide()
+        layout.addWidget(self.nav_oid, 100, alignment=QtCore.Qt.AlignVCenter)
+        layout.addWidget(self.nav_oid_field, 100, alignment=QtCore.Qt.AlignVCenter)
+
+        layout.setMargin(0)
+        self.setLayout(layout)
+
+    def mousePressEvent(self, e):
+        if e.button() == QtCore.Qt.LeftButton:
+            print("click clock")
+            self.nav_oid_field.show()
+            self.nav_oid_field.selectAll()
+            self.nav_oid_field.setFocus()
+            self.nav_oid.hide()
+        super(NavigationOIDBar, self).mousePressEvent(e)
+
+
+
 class NavigationHistoryControls(QtWidgets.QWidget):
 
     def __init__(self, parent, navigator):
@@ -174,6 +272,7 @@ class NavigationHistoryControls(QtWidgets.QWidget):
 
         self.prev_bt = QtWidgets.QToolButton(self)
         self.prev_bt.setProperty('no_border', True)
+        self.prev_bt.setProperty('class', ["nav_bt", "prev_bt"])
         self.prev_bt.setText('<')
         self.prev_bt.setIcon(resources.get_icon(
             ('icons.gui', 'chevron-sign-left'),
@@ -183,6 +282,7 @@ class NavigationHistoryControls(QtWidgets.QWidget):
 
         self.up_bt = QtWidgets.QToolButton(self)
         self.up_bt.setProperty('no_border', True)
+        self.up_bt.setProperty('class', ["nav_bt", "up_bt"])
         self.up_bt.setText('/\\')
         self.up_bt.setIcon(resources.get_icon(
             ('icons.gui', 'chevron-sign-up'),
@@ -192,6 +292,7 @@ class NavigationHistoryControls(QtWidgets.QWidget):
 
         self.next_bt = QtWidgets.QToolButton(self)
         self.next_bt.setProperty('no_border', True)
+        self.next_bt.setProperty('class', ["nav_bt", "next_bt"])
         self.next_bt.setText('>')
         self.next_bt.setIcon(resources.get_icon(
             ('icons.gui', 'chevron-sign-to-right'),
@@ -201,12 +302,23 @@ class NavigationHistoryControls(QtWidgets.QWidget):
 
         self.home_bt = QtWidgets.QToolButton(self)
         self.home_bt.setProperty('no_border', True)
+        self.home_bt.setProperty('class', ["nav_bt", "home_bt"])
         self.home_bt.setText('/')
         self.home_bt.setIcon(resources.get_icon(
             ('icons.gui', 'home'),
             disabled_ref=('icons.gui', 'home-outline')
         ))
         self.home_bt.clicked.connect(self._goto_home)
+
+        self.refresh_bt = QtWidgets.QToolButton(self)
+        self.refresh_bt.setProperty('no_border', True)
+        self.refresh_bt.setProperty('class', ["nav_bt", "refresh_bt"])
+        self.refresh_bt.setText('/')
+        self.refresh_bt.setIcon(resources.get_icon(
+            ('icons.gui', 'refresh'),
+            disabled_ref=('icons.gui', 'refresh')
+        ))
+        self.refresh_bt.clicked.connect(self._refresh)
 
         bt_lo = QtWidgets.QHBoxLayout()
         bt_lo.setContentsMargins(12, 0, 12, 0)
@@ -215,8 +327,12 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         bt_lo.addWidget(self.up_bt)
         bt_lo.addWidget(self.next_bt)
         bt_lo.addWidget(self.home_bt)
+        bt_lo.addWidget(self.refresh_bt)
 
         self.setLayout(bt_lo)
+
+    def _refresh(self):
+        self._navigator.refresh()
 
     def _goto_home(self):
         self._navigator.goto_root()
@@ -247,11 +363,12 @@ class NavigationBar(QtWidgets.QWidget):
         layout = QtWidgets.QHBoxLayout(self)
         self._navigator = navigator
         self.nav_ctrl = NavigationHistoryControls(self, navigator)
-        self.nav_oid = NavigationOIDControls(self, navigator)
+        self.nav_oid_bar = NavigationOIDBar(self, navigator)
         layout.addWidget(self.nav_ctrl, 10, alignment=QtCore.Qt.AlignVCenter)
-        layout.addWidget(self.nav_oid, 90, alignment=QtCore.Qt.AlignVCenter)
+        layout.addWidget(self.nav_oid_bar, 90, alignment=QtCore.Qt.AlignVCenter)
         self.setLayout(layout)
         self.setAcceptDrops(True)
+        self.setAttribute(QtCore.Qt.WA_StyledBackground, True)
 
     def dragEnterEvent(self, event):
         source = event.source()

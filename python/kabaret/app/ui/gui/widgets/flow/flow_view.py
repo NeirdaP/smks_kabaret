@@ -168,7 +168,8 @@ class FlowPage(QtWidgets.QWidget):
 
         self.nav_bar = NavigationBar(self, self._navigator)
         self.nav_ctrl = self.nav_bar.nav_ctrl
-        self.nav_oid = self.nav_bar.nav_oid
+        self.nav_oid = self.nav_bar.nav_oid_bar.nav_oid
+        self.nav_oid_field = self.nav_bar.nav_oid_bar.nav_oid_field
 
         self.custom_page_host = CustomPageHost(self)
         self.custom_page_host.hide()
@@ -186,9 +187,6 @@ class FlowPage(QtWidgets.QWidget):
 
         self._source_view_id = None
         # self._dialogs = {}  # oid to dialg widget
-
-        # FIXME: wtf is this ?!? why isn't this in NavigationBar class ?!?
-        self.nav_bar.setAttribute(QtCore.Qt.WA_StyledBackground, True)
 
     def root_oid(self):
         return self._navigator.root_oid()
@@ -302,6 +300,7 @@ class FlowPage(QtWidgets.QWidget):
         self.clear()
 
         self.nav_oid.update()
+        self.nav_oid_field.update()
         self.nav_ctrl.update()
 
         ui = self.session.cmds.Flow.get_object_ui(oid)
