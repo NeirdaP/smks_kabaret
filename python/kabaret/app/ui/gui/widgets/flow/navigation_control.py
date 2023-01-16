@@ -8,13 +8,22 @@ from ..flow_layout import FlowLayout
 from ..popup_menu import PopupMenu
 
 
-class Separator(QtWidgets.QLabel):
-    def __init__(self):
-        super(Separator, self).__init__()
-        self.setPixmap(resources.get_pixmap('icons.flow', 'collapsed').scaled(18, 18, QtCore.Qt.KeepAspectRatio))
+class Separator(QtWidgets.QToolButton):
+    def __init__(self, related_navigation_button):
+        super(Separator, self).__init__(related_navigation_button)
         self.setProperty("class", "nav_separator")
+        self.related_navigation_button = related_navigation_button
+        self.setIcon(resources.get_icon(
+            ('icons.flow', 'collapsed'),
+            disabled_ref=('icons.flow', 'collapsed')
+        ))
+    
+    def mousePressEvent(self, e):
+        self.related_navigation_button._show_navigables_menu(self.related_navigation_button.nav_widget.current_oid())
+        super(Separator, self).mousePressEvent(e)
+
     def sizeHint(self):
-        return QtCore.QSize(10, 10)
+        return QtCore.QSize(18, 24)
 
 class NavigationButton(QtWidgets.QToolButton):
 
@@ -162,7 +171,7 @@ class NavigationOIDControls(QtWidgets.QWidget):
         
         for label, goto_oid in label_to_oid:
             if i>1 :
-                self._flow_lo.addWidget(Separator())
+                self._flow_lo.addWidget(Separator(tb))
             tb = NavigationButton(label, goto_oid, self, i == len(label_to_oid))
             tb.adjustSize()
             self._flow_lo.addWidget(tb)
