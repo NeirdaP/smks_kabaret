@@ -201,13 +201,66 @@ class NavigationOIDField(QtWidgets.QLineEdit):
         field_font.setPointSize(field_font.pointSize() * 1.3)
 
         self.setFont(field_font)
+
+        self.textEdited.connect(self.update_completion)
+        self.completion_current_oid = ""  
+        self.completer = QtWidgets.QCompleter([], self)
+        self.completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
+        self.setCompleter(self.completer)
         self.update()
     
+    def get_completion_current_oid(self, text):
+        if not text:
+            return "/"
+        if text.endswith("/"):
+            return text
+        if text.startswith("/"):
+            return text.rpartition("/")[0] + "/"
+        else:
+            return "/"
+
+    def update_completion(self, text):
+        current_oid = self.get_completion_current_oid(text)
+        if current_oid == self.completion_current_oid:
+            return
+        self.completion_current_oid = current_oid
+
+        if not current_oid or current_oid == "/":
+            _target_oid = True
+        else:
+            try:
+                _target_oid = self._navigator.session.cmds.Flow.exists(current_oid)
+            except:
+                _target_oid = False
+                # TODO : RAISE ERROR ?
+                print("INVALID PROJECT OID ? : ", current_oid)
+                self.setProperty('error', True)
+
+        if _target_oid:
+            if not current_oid or current_oid == "/":
+                # Get list of project
+                projects = self._navigator.session.get_actor("Flow").get_projects_info()
+                completion_oid_list = map(lambda p: "/" + p[0], projects)
+            else:
+                # get list of children of current oid
+                navigatable_entries =  self._navigator.session.cmds.Flow.get_navigable_oids(
+                    current_oid.rpartition("/")[0], current_oid.rpartition("/")[0]
+                )
+                completion_oid_list = map(lambda navigatable_entry: navigatable_entry[1] ,navigatable_entries[navigatable_entries.index(None)+1:])
+            self.completer.model().setStringList(completion_oid_list)
+            
+
+        else:
+            # TODO : RAISE ERROR ?
+            print("INVALID OID : ", current_oid)
+            self.setProperty('error', True)
+
     def update(self):
         self.setText(self._navigator.current_oid())
         self.setProperty('edited', False)
         if self.isVisible():
             self.hide()
+            self.nav_oid_bar.nav_oid.show()
     
     def keyPressEvent(self, e):
         if e.key() in [QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return]:
@@ -233,8 +286,7 @@ class NavigationOIDField(QtWidgets.QLineEdit):
                 print("INVALID OID : ", oid)
                 self.setProperty('error', True)
         elif e.key() == QtCore.Qt.Key_Escape:
-            self.hide()
-            self.nav_oid_bar.nav_oid.show()
+            self.update()
         else:
             self.setProperty('error', False)
             self.setProperty('edited', True)
@@ -261,13 +313,16 @@ class NavigationOIDBar(QtWidgets.QWidget):
         layout.setMargin(0)
         self.setLayout(layout)
 
+
+    def setFocusOnOidField(self):
+        self.nav_oid_field.show()
+        self.nav_oid_field.selectAll()
+        self.nav_oid_field.setFocus()
+        self.nav_oid.hide()
+
     def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.LeftButton:
-            print("click clock")
-            self.nav_oid_field.show()
-            self.nav_oid_field.selectAll()
-            self.nav_oid_field.setFocus()
-            self.nav_oid.hide()
+            self.setFocusOnOidField()
         super(NavigationOIDBar, self).mousePressEvent(e)
 
 
