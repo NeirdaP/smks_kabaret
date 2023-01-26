@@ -74,7 +74,10 @@ class NavigationButton(QtWidgets.QToolButton):
             m.clear()
             m.addAction('ERROR: ' + str(err))
             raise
-
+        print (navigatable_entries)
+        print(session.cmds.Flow.get_navigable_oids(
+                self.oid, "/MyHomeRoot"
+            ))
         m.clear()
         root = m
         for i, entry in enumerate(navigatable_entries, 1):
@@ -196,6 +199,7 @@ class NavigationOIDField(QtWidgets.QLineEdit):
     def __init__(self, parent, navigator):
         super(NavigationOIDField, self).__init__(parent)
         self._navigator = navigator
+        self.session = navigator.session
         self.nav_oid_bar = parent
         field_font = self.font()
         field_font.setPointSize(field_font.pointSize() * 1.3)
@@ -229,7 +233,7 @@ class NavigationOIDField(QtWidgets.QLineEdit):
             _target_oid = True
         else:
             try:
-                _target_oid = self._navigator.session.cmds.Flow.exists(current_oid)
+                _target_oid = self.session.cmds.Flow.exists(current_oid)
             except:
                 _target_oid = False
                 # TODO : RAISE ERROR ?
@@ -239,11 +243,13 @@ class NavigationOIDField(QtWidgets.QLineEdit):
         if _target_oid:
             if not current_oid or current_oid == "/":
                 # Get list of project
-                projects = self._navigator.session.get_actor("Flow").get_projects_info()
-                completion_oid_list = map(lambda p: "/" + p[0], projects)
+                projects = self.session.get_actor("Flow").get_projects_info()
+                completion_oid_list = list(map(lambda p: "/" + p[0], projects))
+                # Add the Home Oid to the autocompletion list
+                completion_oid_list.append(self.session.get_actor("Flow").home_root().Home.oid())
             else:
                 # get list of children of current oid
-                navigatable_entries =  self._navigator.session.cmds.Flow.get_navigable_oids(
+                navigatable_entries =  self.session.cmds.Flow.get_navigable_oids(
                     current_oid.rpartition("/")[0], current_oid.rpartition("/")[0]
                 )
                 completion_oid_list = map(lambda navigatable_entry: navigatable_entry[1] ,navigatable_entries[navigatable_entries.index(None)+1:])
