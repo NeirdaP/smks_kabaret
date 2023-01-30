@@ -90,7 +90,10 @@ class FlowLayout(QtWidgets.QLayout):
                 lineHeight = 0
  
             if not testOnly:
-                item.setGeometry(QtCore.QRect(QtCore.QPoint(x, y), item.sizeHint()))
+                item_w =  item.sizeHint().width()
+                # if items are smaller, helps to keep the aligned to the line
+                item_h = max(item.sizeHint().height(), lineHeight)
+                item.setGeometry(QtCore.QRect(QtCore.QPoint(x, y), QtCore.QSize(item_w, item_h)))
  
             x = nextX
             lineHeight = max(lineHeight, item.sizeHint().height())
