@@ -166,7 +166,7 @@ class NavigationOIDControls(QtWidgets.QWidget):
         self._flow_lo.setContentsMargins(2, 0, 2, 0)
         self._flow_lo.setSpacing(0)
 
-    def update(self):
+    def update_controls(self):
         self._flow_lo.clear()
 
         label_to_oid = self._navigator.split_current_oid()
@@ -211,8 +211,7 @@ class NavigationOIDField(QtWidgets.QLineEdit):
         self.completer = QtWidgets.QCompleter([], self)
         self.completer.setCaseSensitivity(QtCore.Qt.CaseInsensitive)
         self.setCompleter(self.completer)
-        self.update()
-    
+
     def get_completion_current_oid(self, text):
         if not text:
             return "/"
@@ -261,43 +260,60 @@ class NavigationOIDField(QtWidgets.QLineEdit):
             print("INVALID OID : ", current_oid)
             self.setProperty('error', True)
 
-    def update(self):
+    def reset(self):
         self.setText(self._navigator.current_oid())
         self.setProperty('edited', False)
-        if self.isVisible():
-            self.hide()
-            self.nav_oid_bar.nav_oid.show()
+
+    def edit(self):
+        self.reset()
+        self.show()
+        self.selectAll()
+        self.setFocus()
+        self.nav_oid_bar.nav_oid.hide()
+
+    def accept(self):
+        oid = self.text().strip()
+        # HACK to remove a final '/' as user might forget it in manual editing of OIDs
+        if oid[-1] == "/":
+            oid = oid[:-1]
+        try:
+            exists = self._navigator.session.cmds.Flow.exists(oid)
+        except:
+            exists = False
+        if not exists:
+            # TODO : RAISE ERROR ?
+            self.session.logger.error("INVALID OID ? : {}".format(oid))
+            self.setProperty("error", True)
+            return
+        self.end_edit()
+        in_new_view = (
+            QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
+        )
+        self._navigator.goto(oid, in_new_view)
+
+    def reject(self):
+        self.reset()
+        self.end_edit()
+
+    def end_edit(self):
+        self.hide()
+        self.nav_oid_bar.nav_oid.show()
+
+    def focusOutEvent(self, event):
+        super().focusOutEvent(event)
+        self.reject()  # if focus lost, hide automatically
     
     def keyPressEvent(self, e):
         if e.key() in [QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return]:
-            oid = self.text()
-            # HACK to remove a final '/' as user might forget it in manual editing of OIDs
-            if oid[-1] == "/":
-                oid = oid[:-1]
-            
-            try:
-                _target_oid = self._navigator.session.cmds.Flow.exists(oid)
-            except:
-                _target_oid = False
-                # TODO : RAISE ERROR ?
-                print("INVALID PROJECT OID ? : ", oid)
-                self.setProperty('error', True)
-            if _target_oid:
-                in_new_view = (
-                                QtWidgets.QApplication.keyboardModifiers() == QtCore.Qt.ControlModifier
-                            )
-                self._navigator.goto(oid, in_new_view)
-            else:
-                # TODO : RAISE ERROR ?
-                print("INVALID OID : ", oid)
-                self.setProperty('error', True)
-        elif e.key() == QtCore.Qt.Key_Escape:
-            self.update()
+            self.accept()
+        if e.key() == QtCore.Qt.Key_Escape:
+            self.reject()
         else:
             self.setProperty('error', False)
             self.setProperty('edited', True)
         self.style().polish(self)
         return super().keyPressEvent(e)
+
 
 class NavigationOIDBar(QtWidgets.QWidget):
     def __init__(self, parent, navigator):
@@ -319,18 +335,13 @@ class NavigationOIDBar(QtWidgets.QWidget):
         layout.setMargin(0)
         self.setLayout(layout)
 
-
     def setFocusOnOidField(self):
-        self.nav_oid_field.show()
-        self.nav_oid_field.selectAll()
-        self.nav_oid_field.setFocus()
-        self.nav_oid.hide()
+        self.nav_oid_field.edit()
 
     def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.LeftButton:
             self.setFocusOnOidField()
         super(NavigationOIDBar, self).mousePressEvent(e)
-
 
 
 class NavigationHistoryControls(QtWidgets.QWidget):
@@ -419,7 +430,7 @@ class NavigationHistoryControls(QtWidgets.QWidget):
         # TODO: handle optional new view
         self._navigator.goto_next()
 
-    def update(self):
+    def update_controls(self):
         self.prev_bt.setEnabled(self._navigator.has_prev())
         self.up_bt.setEnabled(self._navigator.has_parent())
         self.next_bt.setEnabled(self._navigator.has_next())
