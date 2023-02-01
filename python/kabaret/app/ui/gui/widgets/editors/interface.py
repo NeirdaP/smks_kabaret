@@ -61,6 +61,27 @@ class Editor_Interface(object):
         '''
         return False
 
+    def get_icon_by_ref(self, icon_ref):
+        try:
+            resource_folder, icon_name = icon_ref
+        except (TypeError, ValueError):
+            # cannot unpack non-iterable
+            # or not enough values to unpack
+            icon_name = icon_ref
+            # -> Use default value for resource_folder
+            # by not using the kwarg:
+            icon = self._icon_provider(
+                None, 
+                icon_name=icon_ref
+            )
+        else:
+            icon = self._icon_provider(
+                None, 
+                resource_folder=resource_folder, 
+                icon_name=icon_name,
+            )
+        return icon
+        
     def get_icon_for(self, txt):
         if self._icon_provider is None:
             return None

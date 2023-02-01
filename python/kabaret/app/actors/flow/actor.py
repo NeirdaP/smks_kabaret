@@ -3,6 +3,7 @@ from __future__ import print_function
 import six
 
 import sys
+import os
 import traceback
 import logging
 from collections import defaultdict
@@ -21,6 +22,18 @@ from .value_store import RedisValueStore
 class FlowCmds(Cmds):
     pass
 
+@FlowCmds.cmd
+class Set_Home_Oid(Cmd):
+    '''
+    Override the object to use as "Home" with
+    the one with `oid`
+    '''
+
+    def _decode(self, oid):
+        self.oid = oid
+
+    def _execute(self):
+        self.actor().set_home_oid(self.oid)
 
 @FlowCmds.cmd
 class Resolve_Path(Cmd):
@@ -88,7 +101,14 @@ class LS(Cmd):
     '''
     Return two lists:
     - one with those info for each relations in the given oid:
-        (relation_name, relation_type, is_action, is_map, ui_config)
+        (
+            related_oid, 
+            relation_name, 
+            relation_type, 
+            is_action, 
+            is_map, 
+            ui_config
+        )
     - one with the name of each mapped item in the given oid.
 
     The ui_config is a dict with keys like:
@@ -107,15 +127,38 @@ class LS(Cmd):
         self.context = context
 
     def _get_relation_infos(self, parent, relation):
-        # We used to avoid accessing the related object here to have
-        # a late as possible lazy instantiation. But Action.allow_context()
-        # broke the rule, and we want a way to get the ui infos
-        # from the Object so:
-        related = getattr(parent, relation.name)
+        ui_overrides = {}
+        if relation.relation_type_name() == 'Relative':
+            # Replace Related with their source
+            # when possible:
+            related = getattr(parent, relation.name)
+            if related is None:
+                relative_oid = relation.get_relative_oid(parent)
+                if relative_oid is None:
+                    return None # hide the relation
+                return (
+                    # Use the target oid so that GUI can display it:
+                    os.path.join(
+                        parent.oid(), relative_oid
+                    ),
+                    relation.name,
+                    relation.relation_type_name(),
+                    False,
+                    False,
+                    {},
+                )
+            else:
+                ui_overrides = relation.get_ui(parent)
+                owner = parent
+                parent = related._mng.parent
+                relation_name = related.name()
+                relation = getattr(parent.__class__, relation_name)
+        else:
+            related = getattr(parent, relation.name)
 
         if not self.show_protected and relation.name.startswith('_'):
             return None
-        if not self.show_hidden and relation.is_hidden():
+        if not self.show_hidden and relation.is_hidden(parent):
             return None
 
         is_action = False
@@ -134,12 +177,17 @@ class LS(Cmd):
             elif allow is False:
                 return None
 
+        ui = relation.get_ui(parent)
+        ui.update(
+            (k,v) for k, v in ui_overrides.items() if v is not None
+        )
         return (
+            related.oid(),
             relation.name,
             relation.relation_type_name(),
             is_action,
             is_map,
-            relation.get_ui(parent),
+            ui,
         )
 
     def _get_mapped_names(self, o):
@@ -171,12 +219,20 @@ class Get_Object_UI(Cmd):
     def _execute(self):
         o = self.actor().get_object(self.oid)
         parent = o._mng.parent
-        if isinstance(parent, flow.MAP_TYPES):
-            return {}
-        if parent is o.root():
-            return {}
-        relation = getattr(parent.__class__, o.name())
-        ui = relation.get_ui()#of=parent)
+        root = o.root()
+        if (
+            parent is None                          # means o is a Root
+            or parent is root                       # means o is a Project
+            or isinstance(parent, flow.MAP_TYPES)   # means o is a Mapped Item
+        ):
+            # Those object have no parent relation
+            # so there is no default ui values:
+            ui = {}
+            o._fill_ui(ui)
+        else:
+            # Use the relation to have default values in ui
+            relation = getattr(parent.__class__, o.name())
+            ui = relation.get_ui(of=parent)
         return ui
 
 @FlowCmds.cmd
@@ -442,15 +498,12 @@ class Get_Parent_Oid(Cmd):
             if oid:
                 return oid
                 
-        return self.actor().home_root().Home.oid()
+        return None #self.actor().home_root().Home.oid()
 
 @FlowCmds.cmd
 class Get_Navigable_Oids(Cmd):
     '''
-    Drop all the Flow projects so they can (should :p) be
-    garbage collected.
-    Next attemp to access a project will reload its sources
-    before instanciatin it.
+    Returns a list of oids
     '''
 
     def _decode(self, from_oid, full_oid):
@@ -458,7 +511,7 @@ class Get_Navigable_Oids(Cmd):
         self._full_oid = full_oid
 
     def _execute(self):
-        # FIXME: this code from old kabarer should be cleaned.
+        # FIXME: this code from old kabaret should be cleaned.
         from_oid = self._from_oid
         full_oid = self._full_oid
 
@@ -466,12 +519,13 @@ class Get_Navigable_Oids(Cmd):
         if object is None:
             return [from_oid]
 
-        def allow_relation(r):
+        def allow_relation(r, of):
+            # FIXME: hidding hidden and protected relation should be optional
             return (
                 # not r.name == object.name()
                 not r.name.startswith('_')
                 and r.related_type
-                and not r.is_hidden()
+                and not r.is_hidden(of)
                 and not issubclass(r.related_type, flow.Action)
                 and not issubclass(r.related_type, flow.values.Value)
             )
@@ -507,7 +561,7 @@ class Get_Navigable_Oids(Cmd):
                     get_related_oid(parent_oid, r.name) + subs
                 )
                 for r in relations
-                if allow_relation(r)
+                if allow_relation(r, parent)
             ]
 
         # children oids:
@@ -525,7 +579,7 @@ class Get_Navigable_Oids(Cmd):
             ret.extend(
                 (object_name + '/' + r.name, get_related_oid(oid, r.name))
                 for r in relations
-                if allow_relation(r)
+                if allow_relation(r, object)
             )
 
         return ret
@@ -550,7 +604,7 @@ class Get_Object_Actions(Cmd):
         for relation in o._mng.relations():
             if not show_protected and relation.name.startswith('_'):
                 continue
-            if not show_hidden and relation.is_hidden():
+            if not show_hidden and relation.is_hidden(o):
                 continue
             relation_related_type = relation.related_type
             if relation.related_type is None:
@@ -569,7 +623,7 @@ class Get_Object_Actions(Cmd):
                     if action.needs_dialog():
                         continue
 
-                ui_config = relation.get_ui(action)
+                ui_config = relation.get_ui(o)
                 group = ui_config.get('group')
                 action_infos.append((
                     relation.index,
@@ -1049,6 +1103,7 @@ class Exec_Script(Cmd):
 class ProjectRegistryValueStore(RedisValueStore):
 
     def __init__(self, redis_db, cluster_name):
+        #FIXME: this super() is WRONG !!! 
         super(RedisValueStore, self).__init__()
         self._db = redis_db
         self._cluster_name = cluster_name
@@ -1082,8 +1137,25 @@ class ProjectRoot(flow.Root):
         if name == self._project.name():
             return self._project
 
-    def project(self):
-        return self._project
+    def project(self, project_name=None):
+        '''
+        Returns the project held by this root,
+        or another project if `project_name` is given.
+
+        If no project has the given project name, None
+        is returned.
+
+        If `project_name` is not a string or None, a TypeError is 
+        raised.
+        '''
+        if project_name is None:
+            return self._project
+        try:
+            return self.session().get_actor('Flow').get_object(
+                '/'+project_name
+            )
+        except KeyError:
+            return None
 
     def get_object(self, oid):
         if oid.startswith('/'):
@@ -1115,6 +1187,7 @@ class Flow(Actor):
         super(Flow, self).__init__(session)
         self._HomeRootType = CustomHomeRootType or HomeRoot
         self._home_root = None  # This is the root for the "Home" flow.
+        self._home_oid = None # this can be land inside a project instead of "Home" 
 
         self.touch_unsubscribe = None
 
@@ -1123,6 +1196,11 @@ class Flow(Actor):
 
     def _create_cmds(self):
         return FlowCmds(self)
+
+    def set_home_root_type(self, CustomHomeRootType=None):
+        if self._home_root is not None:
+            raise RuntimeError('The home root is already created, too late for customization :/')
+        self._HomeRootType = CustomHomeRootType or HomeRoot
 
     def on_session_connected(self):
         self.log('Configurint Project Registry')
@@ -1149,6 +1227,12 @@ class Flow(Actor):
     def _on_object_touched(self, object):
         self.session().publish(flow_touched=object.oid())
 
+    def set_home_oid(self, oid):
+        self._home_oid = oid
+    
+    def home_oid(self):
+        return self._home_oid or self.home_root().Home.oid()
+
     def home_root(self):
         if self._home_root is not None:
             return self._home_root
@@ -1157,6 +1241,9 @@ class Flow(Actor):
         self._home_root = self._HomeRootType(value_store)
         self._home_root.add_object_touched_handler(self._on_object_touched)
         self._home_root.set_flow_actor(self)
+
+        if self._home_oid is None:
+            self._home_oid = self._home_root.Home.oid()
 
         return self._home_root
 
@@ -1259,11 +1346,14 @@ class Flow(Actor):
         return root
 
     def get_object(self, oid):
-        home_oid = self.home_root().Home.oid()
-        if oid in (None, home_oid):
+        if oid is None:
+            return self.get_object(self.home_oid())
+
+        real_home_oid = self.home_root().Home.oid()
+        if oid == real_home_oid:
             return self.home_root().Home
 
-        if oid.startswith(home_oid + "/"):
+        if oid.startswith(real_home_oid + "/"):
             try:
                 return self.home_root()._mng.get_object(oid)
             except (flow.MissingChildError, flow.MissingRelationError):

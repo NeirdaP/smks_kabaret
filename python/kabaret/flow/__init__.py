@@ -65,7 +65,7 @@ from .exceptions import (
 )
 
 from .relations import (
-    Parent, Child,
+    Parent, Child, Relative,
     Separator, Label,
     Param, SessionParam,
     IntParam, BoolParam, FloatParam, StringParam,
@@ -83,3 +83,5 @@ from .action import (
 )
 from .map import DynamicMap, Map, RefsMap
 MAP_TYPES = (DynamicMap, Map)
+
+from .injection import injection, InjectionProvider

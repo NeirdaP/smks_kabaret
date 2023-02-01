@@ -34,7 +34,7 @@
 
         MultiChoiceValue: Stores a list where each item is one of a predifined possible values.
 
-        Ref:            References an Ojbect.
+        Ref:            References an Object.
 '''
 from .exceptions import WIPException
 from .exceptions import MissingChildError, MissingRelationError, RefSourceError, RefSourceTypeError
@@ -331,6 +331,7 @@ class ComputedValue(Value):
 
     def __init__(self, parent, name):
         super(ComputedValue, self).__init__(parent, name)
+        self._store_value = False
         self._cached = False
         self._value = None
         self._dirty = True
@@ -430,25 +431,24 @@ class Ref(Value):
     def resolve_refs(object):
         max = 10
         nb = 0
-        #print('?', object.oid(), object)
         while isinstance(object, Ref):
             object = object.get()
-            # print('  ->', object.oid(), object)
             nb += 1
             if nb > max:
-                1 / 0
-        #print('=', object.oid(), object)
+                raise RuntimeError('Maximum recursion exceeded')
         return object
 
     def __init__(self, parent, name):
         super(Ref, self).__init__(parent, name)
         self.source_object = None
+        self._allow_cross_project = False
+    
+    def set_allow_cross_project(self, b):
+        self._allow_cross_project = b
 
     def get(self):
-        # print('GET SOURCE FOR', self.oid())
-        # print('   >', self.get_source_oid())
-        if self.source_object is None:
-            source_oid = self.get_source_oid()
+        source_oid = self.get_source_oid()
+        if self.source_object is None or self.source_object.oid() != source_oid:
             if source_oid is None:
                 return None
             try:
@@ -477,7 +477,7 @@ class Ref(Value):
             return True
 
     def _assert_source_compatible(self, object):
-        if object.root() is not self.root():
+        if not self._allow_cross_project and object.root() is not self.root():
             raise ValueError('Cannot connect to another flow!')
 
     def _validate_source_object(self, source_object):

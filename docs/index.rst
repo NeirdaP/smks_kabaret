@@ -18,28 +18,17 @@ Main Features
 * Based on 20+ years of `experience <credits.html>`_ in the field.
 * Generative end-user GUI: zero code *needed*.
 * Modular and Extendable pure-python architecture.
+* Plugin system for zero/low code modularity.
 * Python 2.7+ and 3.6+ compatible.
-* Embeddable in PyQt5, PyQt4 and PySide based applications.
+* Embeddable in PyQt4, PySide, PyQt5, PySide2 and Blender applications.
 * Tested under Windows and Linux.
 * There's an example project so you can start experimenting in less than 5 minutes !
 
 Status
 ------
-**Kabaret** has been used in productions for over two years by a couple of studios, with only minor changes made in the second year.
-This has been the signal that it was ready to be shared with the world.
+**Kabaret** has been used in productions for over 7 years for Commercials, Teasers, TV Shows and Feature Movies.
 
-We were wrong :p
-
-Being bug-free and optimally tweaked did not shade the fact that the original specs were containing features
-that had never been used during those two years.
-So we decided to refactor in order to drop the non-vital parts that were adding unnecessary complexity (namely: the station/client architecture, the filesystem database, some Flow features, most Actors...).
-
-This refactoring is done, but we lost compatibility with previous projects and unit tests. 
-One could say we also lost the confidence gained with the two years in productions.
-Until unit test are back, there is no arguing against this.
-
-**tl;dr:** Have fun with kabaret, but do not use it in production *yet*.
-
+Among the 20+ releases made since its source opening, only one single (and minor) breaking change was introduced.
 
 .. toctree::
    :caption: Introduction
@@ -71,6 +60,7 @@ Until unit test are back, there is no arguing against this.
    flow_reference_guide.rst
    app_reference_guide.rst
    featured_extensions.rst
+   plugin_system.rst
 
 .. toctree::
    :caption: More

@@ -15,16 +15,32 @@ class ObjectActionMenuManager(object):
         self.action_callback = action_callback
         self.context = context
 
-    def _update_menu(self, menu, actions, action_callback):
-        last_group = None
+    def _update_menu(self, menu, actions, action_callback, with_submenus):
+        group_to_menu = {None:menu}
+        def get_menu(names):
+            try:
+                return group_to_menu[tuple(names)]
+            except KeyError:
+                if not names:
+                    return menu
+                parent = get_menu(names[:-1])
+                submenu = parent.addMenu(names[-1])
+                group_to_menu[tuple(names)] = submenu
+                return submenu
         menu.clear()
+        last_group = None
+        current_menu = menu
         for group, label, data, enabled, icon_ref in actions:
             if last_group != group:
-                menu.addSeparator()
+                if with_submenus:
+                    names = group and group.split('/') or group
+                    current_menu = get_menu(names)
+                else:
+                    menu.addSeparator()
             last_group = group
             action_oid = data['oid']
             menu_callback = lambda oid=action_oid: action_callback(oid)  # noqa
-            action = menu.addAction(label, menu_callback)
+            action = current_menu.addAction(label, menu_callback)
             if not enabled:
                 action.setEnabled(False)
             if icon_ref and icon_ref[1]:
@@ -35,7 +51,7 @@ class ObjectActionMenuManager(object):
                 else:
                     action.setIcon(icon)
 
-    def update_oid_menu(self, oid, menu, context=None):
+    def update_oid_menu(self, oid, menu, context=None, with_submenus=False):
         context = context or self.context
         actions_info = self.session.cmds.Flow.get_object_actions(oid, context)
         # =>  (
@@ -71,30 +87,11 @@ class ObjectActionMenuManager(object):
                 icon_ref
             ))
 
-        self._update_menu(menu, actions, self.action_callback)
-
-        # last_group = None
-        # menu.clear()
-        # for group, label, data, enabled, icon_ref in actions:
-        #     if last_group != group:
-        #         menu.addSeparator()
-        #     last_group = group
-        #     action_oid = data['oid']
-        #     menu_callback = lambda oid=action_oid: self.action_callback(oid)  # noqa
-        #     action = menu.addAction(label, menu_callback)
-        #     if not enabled:
-        #         action.setEnabled(False)
-        #     if icon_ref and icon_ref[1]:
-        #         try:
-        #             icon = resources.get_icon(icon_ref, self)
-        #         except resources.NotFoundError as err:
-        #             print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
-        #         else:
-        #             action.setIcon(icon)
+        self._update_menu(menu, actions, self.action_callback, with_submenus=with_submenus)
 
         return bool(actions)
 
-    def update_oids_menu(self, oids, menu, context=None):
+    def update_oids_menu(self, oids, menu, context=None, with_submenus=False):
         context = context or self.context
         actions_info = self.session.cmds.Flow.get_objects_actions(oids, context)
 
@@ -116,7 +113,10 @@ class ObjectActionMenuManager(object):
                 group, label, data, enabled, icon_ref
             ))
 
-        self._update_menu(menu, actions, self._multiple_action_callback)
+        self._update_menu(
+            menu, actions, self._multiple_action_callback, 
+            with_submenus=with_submenus
+        )
         return bool(actions)
 
     def _multiple_action_callback(self, oids):
@@ -133,9 +133,8 @@ class ObjectActionsMenu(QtWidgets.QWidget):
         )
         self.session = session
 
-        # self._action_callback = action_callback
+        self._with_submenus = False
 
-        # self.setStyleSheet('background-color: red;')
         self.setLayout(QtWidgets.QHBoxLayout())
         self.layout().setContentsMargins(0, 0, 0, 0)
         self.layout().setSpacing(0)
@@ -160,82 +159,18 @@ class ObjectActionsMenu(QtWidgets.QWidget):
         self.hide()
         # self.set_actions(None)
 
+    def set_with_submenus(self, b):
+        self._with_submenus = bool(b)
+
     def load_actions(self, oid):
-        got_actions = self._menu_manager.update_oid_menu(oid, self._menu)
+        got_actions = self._menu_manager.update_oid_menu(
+            oid, self._menu, with_submenus=self._with_submenus
+        )
         if not got_actions:
             self.hide()
         else:
             self.show()
         return
-
-    #     actions_info = self.session.cmds.Flow.get_actions(oid)
-    #     # =>  (
-    #     #         relation.index,
-    #     #         ui_group,
-    #     #         relation.name,
-    #     #         {
-    #     #             'action_icon': relation_related_type.ICON,
-    #     #             'ui': relation.get_ui(),
-    #     #             #FIXME: should be handled by the relation!
-    #     #             'oid': related_oid+'/'+relation.name,
-    #     #         }
-    #     #     )
-
-    #     actions = []
-    #     for index, group, name, data in actions_info:
-    #         enabled = data.get('ui', {}).get('enabled', True)
-    #         icon_name = data.get('action_icon') or 'action'
-    #         icon_ref = ('icons.flow', icon_name)
-    #         label = data.get('ui', {}).get('label')
-    #         if label is None:
-    #             label = name.strip('_').replace('_', ' ').title()
-    #         actions.append((
-    #             group,
-    #             label,
-    #             data,
-    #             enabled,
-    #             icon_ref
-    #         ))
-    #     self.set_actions(actions)
-
-    # def set_actions(self, actions):
-    #     if not actions:
-    #         # self.setEnabled(False)
-    #         self.hide()
-    #         return
-    #     # self.setEnabled(True)
-    #     self.show()
-
-    #     if self._action_callback is None:
-    #         print(
-    #             'WARNING, editor %r for %r requests action menu update '
-    #             'but has no action_callable !!!' % (
-    #                 self._editor, self._editor._field.field_id(),
-    #             )
-    #         )
-    #         return
-
-    #     last_group = None
-    #     self._menu.clear()
-    #     menu = self._menu
-    #     for group, label, data, enabled, icon_ref in actions:
-    #         if last_group != group:
-    #             menu.addSeparator()
-    #         last_group = group
-    #         menu_callback = lambda data=data: self._on_action_menu(data)  # noqa
-    #         action = menu.addAction(label, menu_callback)
-    #         if not enabled:
-    #             action.setEnabled(False)
-    #         if icon_ref and icon_ref[1]:
-    #             try:
-    #                 icon = resources.get_icon(icon_ref, self)
-    #             except resources.NotFoundError as err:
-    #                 print("WARNING: RESOURCE NOT FOUND: %r" % (err,))
-    #             else:
-    #                 action.setIcon(icon)
-
-    # def _on_action_menu(self, data):
-    #     self._action_callback(data['oid'])
 
 
 class ObjectSummary(QtWidgets.QWidget):
@@ -283,6 +218,16 @@ class FlowField(FormField):
 
         super(FlowField, self).__init__(parent)
 
+    def auto_expand(self):
+        if self.ui_config.get("expanded") and self._pref_id() not in self.__class__._LAST_EXPANDED_STATES:
+            self.setExpanded(True)
+        else:
+            super(FormField, self).auto_expand()
+            
+    def show_may_have_children(self):
+        if self.ui_config.get('expandable', True):
+            super(FlowField, self).show_may_have_children()
+
     def _get_icon(self, icon_name, resource_folder='icons.flow'):
         if isinstance(icon_name, six.string_types):
             icon_ref = (resource_folder, icon_name)
@@ -301,7 +246,10 @@ class FlowField(FormField):
             return None
         return self._get_icon(icon_name)
 
-    def _get_icon_for(self, text, resource_folder='icons.status'):
+    def _get_icon_for(self, text, resource_folder='icons.status', icon_name=None):
+        if icon_name is not None:
+            return self._get_icon(icon_name, resource_folder)
+
         if text is None:
             return None
         first_word = text.split(' ', 1)[0]
@@ -318,7 +266,10 @@ class FlowField(FormField):
         tree.build_children(self)
 
     def on_touch_event(self, oid):
-        if self._inspect_touch_event(oid):
+        # Since an object can appear in several pages using the `Relative`
+        # relation, we cant stop propagating once the event is handlded
+        # so the return value is not used here:
+        if self._inspect_touch_event(oid) and False:
             return True
         return self._dispatch_touch_event(oid)
 
@@ -350,7 +301,10 @@ class FlowField(FormField):
                     pass
                 else:
                     handled = c.on_touch_event(oid)
-                    if handled:
+                    # Since an object can appear in several pages using the `Relative`
+                    # relation, we cant stop propagating once the event is handlded
+                    # so this is disabled:
+                    if 0 and handled:
                         return True
         return False
 

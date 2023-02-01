@@ -20,7 +20,7 @@ class FormItem(QtWidgets.QTreeWidgetItem):
         p = self.parent()
         if p is None:
             return 0
-        return p+1
+        return p.level()+1
 
     def _pref_id(self):
         """ Returns an id used to manage preferences """
@@ -36,9 +36,8 @@ class FormItem(QtWidgets.QTreeWidgetItem):
             expanded = self.__class__._LAST_EXPANDED_STATES[self._pref_id()]
         except KeyError:
             expanded = self.__class__._DEFAULT_EXPANDED_STATE
-
-        if expanded:
-            self.ensure_children_built()
+        # if expanded:
+        #     self.ensure_children_built()
         self.setExpanded(expanded)
 
     #FIXME: this triplet setExpanded/expanded/collapsed should be reduced to setExpanded only.
@@ -66,6 +65,7 @@ class FormItem(QtWidgets.QTreeWidgetItem):
             child = self.child(i)
             child.apply_all_edits()
         self.apply_edit()
+
 
 class _PreloadItem(FormItem):
     '''
@@ -124,10 +124,9 @@ class FormField(FormItem):
         super(FormField, self).expanded()
 
     def update_height(self, w):
-        size = w.size().boundedTo(QtCore.QSize(32, 32))
+        size = QtCore.QSize(32, 32).expandedTo(w.sizeHint())
         self.setSizeHint(1, size)
         self.treeWidget().scheduleDelayedItemsLayout()
-        # self.treeWidget().doItemsLayout()
 
     def show_may_have_children(self):
         if self._children_built:
@@ -197,6 +196,7 @@ class FormField(FormItem):
         if col == 0:
             tree.setFirstItemColumnSpanned(self, True)
         self.setTextAlignment(col, alignment)
+
 
 class FormTree(QtWidgets.QTreeWidget):
 

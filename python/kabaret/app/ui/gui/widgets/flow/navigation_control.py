@@ -1,9 +1,11 @@
 import six
 from qtpy import QtWidgets, QtGui, QtCore
 import qtpy
+import functools
 
 from kabaret.app import resources
 from ..flow_layout import FlowLayout
+from ..popup_menu import PopupMenu
 
 
 class NavigationButton(QtWidgets.QToolButton):
@@ -13,6 +15,7 @@ class NavigationButton(QtWidgets.QToolButton):
         self.name = name
         self.oid = oid
         self.nav_widget = nav_widget
+        self._last_click_pos = QtCore.QPoint()
 
         self.setFont(self.nav_widget.bt_font)
         self.setProperty('tight_layout', True)
@@ -26,7 +29,7 @@ class NavigationButton(QtWidgets.QToolButton):
 
         self.clicked.connect(self._goto)
 
-        self._menu = QtWidgets.QMenu(self)
+        self._menu = PopupMenu(self)
 
     def _goto_oid(self, oid):
         self.nav_widget._goto(oid)
@@ -42,7 +45,6 @@ class NavigationButton(QtWidgets.QToolButton):
         m.addAction('Loading...')
         # self.setMenu(m)
         # self.showMenu()
-        m.popup(QtGui.QCursor.pos())
 
         session = self.nav_widget._navigator.session
         try:
@@ -55,32 +57,43 @@ class NavigationButton(QtWidgets.QToolButton):
             raise
 
         m.clear()
-        i = 0
-        for entry in navigatable_entries:
-            i += 1
-            if not i % 20:
-                m = m.addMenu('More...')
+        root = m
+        for i, entry in enumerate(navigatable_entries, 1):
             if entry is None:
-                m.addSeparator()
+                m.addMenu()
             else:
                 label, oid = entry
                 if oid == self.oid:
-                    label = '<%s>' % (label,)
-                m.addAction(
-                    label, lambda oid=oid: self._goto_oid(oid)
-                )
+                    item = m.addItem(
+                        '> %s <' % label
+                    )
+                    font = item.font()
+                    font.setBold(True)
+                    item.setFont(font)
+                else:
+                    m.addAction(label, callback=functools.partial(self._goto_oid, oid))
 
-        # self.setMenu(None)
-        # m.deleteLater()
-        # return m
+        root.addMenu()
+        root.addAction("Copy", icon=resources.get_icon(('icons.gui', 'copy-document')),
+                       callback=lambda: QtWidgets.QApplication.clipboard().setText(self.oid))
+        root.addAction("Paste", icon=resources.get_icon(('icons.gui', 'paste-from-clipboard')),
+                       callback=lambda: self._goto_oid(QtWidgets.QApplication.clipboard().text()))
+        m.popup(QtGui.QCursor.pos())
 
     def mousePressEvent(self, e):
         if e.button() == QtCore.Qt.RightButton:
             self._show_navigables_menu(self.nav_widget.current_oid())
-        return super(NavigationButton, self).mousePressEvent(e)
+        else:
+            self._last_click_pos = e.pos()
+        super(NavigationButton, self).mousePressEvent(e)
 
     def mouseMoveEvent(self, e):
-        if not e.buttons() & QtCore.Qt.LeftButton:
+        super(NavigationButton, self).mouseMoveEvent(e)
+
+        if self._last_click_pos.isNull():
+            return
+        drag_distance = (e.pos() - self._last_click_pos).manhattanLength()
+        if drag_distance < QtWidgets.QApplication.startDragDistance():
             return
 
         oids = [self.oid]
@@ -89,10 +102,8 @@ class NavigationButton(QtWidgets.QToolButton):
         for data_type, data in six.iteritems(md):
             mime_data.setData(data_type, data)
 
-        if qtpy.API_NAME == 'PyQt5':
-            pixmap = self.grab()
-        else:
-            pixmap = QtGui.QPixmap.grabWidget(self)
+        pixmap = QtGui.QPixmap(self.size())
+        self.render(pixmap)
 
         # below makes the pixmap half transparent
         painter = QtGui.QPainter(pixmap)
@@ -102,16 +113,19 @@ class NavigationButton(QtWidgets.QToolButton):
 
         # make a QDrag
         drag = QtGui.QDrag(self)
-        # put our MimeData
         drag.setMimeData(mime_data)
-        # set its Pixmap
         drag.setPixmap(pixmap)
+
         # shift the Pixmap so that it coincides with the cursor position
-        drag.setHotSpot(e.pos())
+        drag.setHotSpot(self._last_click_pos)
 
         # start the drag operation
         # exec_ will return the accepted action from dropEvent
         drag_result = drag.exec_(QtCore.Qt.CopyAction)
+
+    def mouseReleaseEvent(self, e):
+        self._last_click_pos = QtCore.QPoint()
+        super(NavigationButton, self).mouseReleaseEvent(e)
 
 
 class NavigationOIDControls(QtWidgets.QWidget):
@@ -231,8 +245,32 @@ class NavigationBar(QtWidgets.QWidget):
     def __init__(self, parent, navigator):
         super(NavigationBar, self).__init__(parent)
         layout = QtWidgets.QHBoxLayout(self)
+        self._navigator = navigator
         self.nav_ctrl = NavigationHistoryControls(self, navigator)
         self.nav_oid = NavigationOIDControls(self, navigator)
         layout.addWidget(self.nav_ctrl, 10, alignment=QtCore.Qt.AlignVCenter)
         layout.addWidget(self.nav_oid, 90, alignment=QtCore.Qt.AlignVCenter)
         self.setLayout(layout)
+        self.setAcceptDrops(True)
+
+    def dragEnterEvent(self, event):
+        source = event.source()
+        if source is not None:
+            children = self.findChildren(type(source), source.objectName())
+            if children and source in children:  # the drop come from one of its children
+                return
+
+        if event.mimeData().hasFormat("text/plain"):
+            oid = event.mimeData().text()
+            try:
+                self._navigator.session.cmds.Flow.resolve_path(oid)
+            except:
+                pass
+            else:
+                event.acceptProposedAction()
+
+    def dropEvent(self, event):
+        oid = event.mimeData().text()
+        oid = self._navigator.session.cmds.Flow.resolve_path(oid)
+        self._navigator.goto(oid)
+        event.acceptProposedAction()

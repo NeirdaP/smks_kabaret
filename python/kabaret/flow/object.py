@@ -215,6 +215,9 @@ class _Manager(object):
         if self.has_related(next):
             # we must us getattr to have the relation do the job:
             child = getattr(self.object, next)
+            if child is None:
+                # This may happen with erroneous `Relative` oid
+                return None
         else:
             # maybe it's in a map
             try:
@@ -265,6 +268,27 @@ class _Manager(object):
             return self.value_store.get(self.oid() + '.refs')
         except KeyError:
             return []
+
+    def cleanup_refs(self):
+        """
+        check registered refs and remove those which are not relevant anymore (deleted object or not connected anymore)
+        """
+        try:
+            refs = self.value_store.get(self.oid() + '.refs')
+        except KeyError:
+            return
+
+        valid_refs = set()
+        for ref_oid in refs:
+            try:
+                ref = self.get_object(ref_oid)
+            except Exception as e:
+                logging.getLogger('kabaret').warning("Cannot find {}: {}".format(ref_oid, e))
+            else:
+                if ref.get() == self.object:
+                    valid_refs.add(ref_oid)
+
+        self.value_store.set(self.oid() + '.refs', list(valid_refs))
 
     def ref_objects(self):
         return [self.get_object(ref_oid) for ref_oid in self.refs()]
@@ -419,21 +443,16 @@ class _Relation(object):
 
     MAX_INDEX = 100  # maximum automatic relation index.
 
-    _next_relation_index = 0
+    _next_relation_id = 0
 
     _GROUP_CONTEXT = []
 
     @classmethod
-    def _generate_relation_index(cls):
+    def _generate_relation_id(cls):
         # tricky stuff to order relations in declaration order [part 1]
         # /!\ be sure to use _Relation class (not cls)
-        _Relation._next_relation_index += 1
-        return cls._next_relation_index
-
-    @classmethod
-    def reset_relation_indexes(cls):
-        # /!\ be sure to use _Relation class (not cls)
-        _Relation._next_relation_index = 0
+        _Relation._next_relation_id += 1
+        return cls._next_relation_id
 
     @classmethod
     def relation_type_name(cls):
@@ -452,7 +471,9 @@ class _Relation(object):
 
     def __init__(self, related_type):
         super(_Relation, self).__init__()
-        self.index = self.__class__._generate_relation_index()
+        self.id = self.__class__._generate_relation_id()
+        self.index = 0
+
         self.group = None
 
         self.name = None
@@ -479,6 +500,8 @@ class _Relation(object):
         group=None,
         hidden=None,
         tooltip=None,
+        expanded=None,
+        expandable=None,
         **editor_options
     ):
         '''
@@ -503,12 +526,17 @@ class _Relation(object):
             self._ui['hidden'] = hidden and True or False
         if tooltip is not None:
             self._ui['tooltip'] = tooltip
+        if expanded is not None:
+            self._ui['expanded'] = bool(expanded)
+        if expandable is not None:
+            self._ui['expandable'] = bool(expandable)
         if editor_options:
             self._ui.update(editor_options)
         return self
 
-    def is_hidden(self):
-        return self._ui.get('hidden', False)
+    def is_hidden(self, of=None):
+        ui = self.get_ui(of)
+        return ui.get('hidden', False)
 
     def get_ui(self, of=None):
         '''
@@ -574,8 +602,6 @@ class ObjectType(type):
 
     def __new__(cls, class_name, bases, class_dict):
         # tricky stuff to order relations in declaration order [part 2]
-        _Relation.reset_relation_indexes()
-
         default_relation_group = class_dict.get('LABEL', class_name)
         if bases != (object,):  # if it's not our most base class
             if 'oid' in class_dict:
@@ -591,7 +617,7 @@ class ObjectType(type):
             default_relation_group = None
 
         relations = []
-        min_relation_index = 0
+        relation_index = 0
         for base in bases:
             try:
                 base_relations = base._relations
@@ -602,19 +628,24 @@ class ObjectType(type):
                 relation_indexes = [
                     r.index for r in base_relations if r.index > 0 and r.index < _Relation.MAX_INDEX]
                 if relation_indexes:
-                    min_relation_index = max(
-                        min_relation_index, max(relation_indexes))
+                    relation_index = max(relation_index, max(relation_indexes))
 
-        for n, o in class_dict.items():
+        _relations = sorted(
+            ((key, o) for (key, o) in class_dict.items() if isinstance(o, _Relation)),
+            key=lambda x: x[1].id
+        )
+
+        for n, o in _relations:
             if isinstance(o, _Relation):
                 o.name = n
-                o.index += min_relation_index
+                if not o.index:
+                    relation_index = relation_index + 1
+                    o.index = relation_index
                 if o.group is None:
-                    # set default if no group defined
                     o.group = default_relation_group
                 if o.index > _Relation.MAX_INDEX:
-                    raise Exception('Relation index for %r of ObjectType %r exceeded the max of %s.' % (
-                        n, class_name, _Relation.MAX_INDEX))
+                    raise Exception('Relation index for %r of ObjectType %r exceeded the max of %s.' %
+                                    (n, class_name, _Relation.MAX_INDEX))
                 relations.append(o)
 
         # remove overridden relations by using only the last ones with same name:
@@ -622,6 +653,7 @@ class ObjectType(type):
 
         def relation_sort_key(r):
             return r.index
+
         relations = sorted(
             six.viewvalues(relations),  # py 2+3 version of relations.values()
             key=relation_sort_key

@@ -84,7 +84,7 @@ class IconFolder(Object):
 
     folder_name = Param().ui(editable=False)
 
-    icons = Child(Icons)
+    icons = Child(Icons).ui(expanded=True)
 
 
 class IconFolders(DynamicMap):
@@ -118,4 +118,4 @@ class IconFolders(DynamicMap):
 class IconBrowserGroup(Object):
 
     doc = Label('<H2>Here you can browse icons from the resources folder.</H2>')
-    folder_names = Child(IconFolders)
+    folder_names = Child(IconFolders).ui(expanded=True)

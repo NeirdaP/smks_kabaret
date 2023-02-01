@@ -2,7 +2,7 @@ import os
 import traceback
 import six
 
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets, QtGui, QtCore # those import are also to ease custom page dev
 
 from ...icons import flow  # noqa # to be sure flow icons are registered.
 
@@ -23,8 +23,9 @@ from .script_line import ScriptLine
 
 class CustomPageWidget(QtWidgets.QWidget):
 
-    def __init__(self, parent, session):
-        super(CustomPageWidget, self).__init__(parent)
+    def __init__(self, host, session):
+        super(CustomPageWidget, self).__init__(host)
+        self.page = host.page
         self.session = session
         self.oid = None
 
@@ -252,16 +253,6 @@ class FlowPage(QtWidgets.QWidget):
         dialog.show()
 
     def run_action(self, action_oid, button):
-        # if from_dialog and self._master_page is not None:
-        #     self._master_page.run_action(action_oid, button)
-        #     return
-
-        # if from_dialog:
-        #     dialog = self._dialogs[action_oid]
-        #     page = dialog.flow_page
-        # else:
-        #     dialog = None
-        #     page = self
 
         result = self.session.cmds.Flow.run_action(action_oid, button)
         result = result or {}
@@ -269,12 +260,13 @@ class FlowPage(QtWidgets.QWidget):
         if result.get('refresh', False):
             self.refresh()
 
+        default_view_type = 'Flow'
         goto_oid = result.get('goto')
         if goto_oid is not None:
             target = result.get('goto_target', self._source_view_id)
             if target is None:
                 target = self.view.view_id()
-            view_type_name = result.get('goto_target_type', 'Flow')
+            view_type_name = result.get('goto_target_type', default_view_type)
             view = self.session.find_view(
                 view_type_name=view_type_name,
                 view_id=target
@@ -287,6 +279,8 @@ class FlowPage(QtWidgets.QWidget):
                     view_type_name=view_type_name,
                     view_id=new_view_id
                 )
+            else:
+                view.ensure_visible()
             view.goto_request(goto_oid)
 
         next_oid = result.get('next_action')
@@ -294,7 +288,7 @@ class FlowPage(QtWidgets.QWidget):
             self.goto(next_oid)
             return
 
-        if result.get('close', True):
+        if action_oid == self.current_oid() and result.get('close', True):
             self.view.on_action_result_close()
 
     def clear(self):
@@ -311,6 +305,7 @@ class FlowPage(QtWidgets.QWidget):
         self.nav_ctrl.update()
 
         ui = self.session.cmds.Flow.get_object_ui(oid)
+        self.view.set_show_navigation_bar(ui.get('navigation_bar', True))
         custom_page = ui.get('custom_page')
         if custom_page:
             self.custom_page_host.host(oid, custom_page)
@@ -359,6 +354,9 @@ class FlowDialogView(DialogView):
             event_filters.MouseResizer(self)
         )
 
+    def set_show_navigation_bar(self, b):
+        self.flow_page.nav_bar.setVisible(b)
+
     def goto_request(self, oid):
         self.flow_page.goto(oid)
 
@@ -375,6 +373,10 @@ class FlowDialogView(DialogView):
         super(FlowDialogView, self).show()
         self.flow_page.refresh()
         self.fitSize()
+
+    def delete_view(self):
+        self.flow_page.form.stop_building()
+        super(FlowDialogView, self).delete_view()
 
     def receive_event(self, event, data):
         # print('   --- FlowDialogView got event', event, data)
@@ -440,6 +442,13 @@ class FlowView(DockedView):
         self.add_header_tool('*', '*', 'Duplicate View', self.create_view)
 
         self.view_menu.setTitle('Options')
+
+        a = self.view_menu.addAction('Show Navigation Bar')
+        a.setCheckable(True)
+        a.setChecked(True)
+        a.toggled.connect(self.set_show_navigation_bar)
+        self._show_nav_bar_action = a
+
         a = self.view_menu.addAction('Show Hidden Relations')
         a.setCheckable(True)
         a.setChecked(False)
@@ -478,6 +487,10 @@ class FlowView(DockedView):
         self.build_top(top_parent, top_layout, header_parent, header_layout)
         self.build_page(main_parent)
 
+    def delete_view(self):
+        self.flow_page.form.stop_building()
+        super(FlowView, self).delete_view()
+
     def get_view_state(self):
         self.setObjectName(self.view_id())
         self.dock_widget().setObjectName(self.view_id())
@@ -503,6 +516,10 @@ class FlowView(DockedView):
 
     def set_show_references_relations(self, b):
         self.flow_page.form.configure(show_references_relation=b)
+
+    def set_show_navigation_bar(self, b):
+        self.flow_page.nav_bar.setVisible(b)
+        self._show_nav_bar_action.setChecked(b)
 
     def set_show_hidden_relations(self, b):
         self.flow_page.form.configure(show_hidden_relations=b)
@@ -575,10 +592,8 @@ class FlowContextView(FlowView):
     def view_type_name(cls):
         return 'Context'
 
-    # def __init__(self, session, view_id=None, hidden=False, area=None, oid=None, root_oid=None):
-
     def __init__(
-            self, session, view_id=None, hidden=False, area=None,
+        self, session, view_id=None, hidden=False, area=None,
     ):
         self._context_oid = self.get_context_oid()
         super(FlowContextView, self).__init__(

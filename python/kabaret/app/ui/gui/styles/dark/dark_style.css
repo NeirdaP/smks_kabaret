@@ -230,6 +230,10 @@ QTextEdit:read-only{
 	background-color: palette(window);
 	border: 1px solid palette(dark);
 }
+QTextEdit[edited="false"]{ background-color: palette(base); }
+QTextEdit[edited="true"]{ background-color: #000044; }
+QTextEdit[applying="true"]{ background-color: #440044; }
+QTextEdit[error="true"]{ background-color: #440000; }
 
 QLineEdit {
 /*
@@ -744,15 +748,28 @@ QTabBar::tab:!selected:hover
 {
     background-color: palette(midlight);
 }
+
+
 /*
-QTabBar::tab:first:!selected:hover
-{
-    border-bottom: 4px solid palette(highlight);
-    border-top-left-radius: 10px;
-}
-QTabBar::tab:last:!selected:hover
-{
-    border-bottom: 4px solid palette(highlight);
-    border-top-right-radius: 10px;
-}
+#############################################
+		PopupMenu
+#############################################
 */
+PopupMenu {
+    border: 1px solid palette(dark);
+}
+
+PopupMenu QListWidget {
+	background: palette(window);
+	border : none;
+}
+
+PopupMenu QListWidget:focus
+{
+    border: none;
+}
+
+PopupMenu QListWidget::item:hover {
+    background: palette(highlight);
+    color: palette(highlighted-text);
+}

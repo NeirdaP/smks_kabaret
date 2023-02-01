@@ -8,3 +8,4 @@ docs/_build/
 python/*.egg-info
 *.sublime-workspace
 .idea
+.vscode
