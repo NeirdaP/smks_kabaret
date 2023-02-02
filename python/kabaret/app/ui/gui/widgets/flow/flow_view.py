@@ -313,9 +313,8 @@ class FlowPage(QtWidgets.QWidget):
 
         self.clear()
 
-        self.nav_oid.update()
-        self.nav_oid_field.update()
-        self.nav_ctrl.update()
+        self.nav_oid.update_controls()
+        self.nav_ctrl.update_controls()
 
         ui = self.session.cmds.Flow.get_object_ui(oid)
         self.view.set_show_navigation_bar(ui.get('navigation_bar', True))
@@ -530,11 +529,6 @@ class FlowDialogView(DialogView):
                 h = min(h, max_h)
         
         self.resize(w, h)
-
-    def show(self):
-        super(FlowDialogView, self).show()
-        self.flow_page.refresh()
-        self.fitSize()
 
     def delete_view(self):
         self.flow_page.form.stop_building()
