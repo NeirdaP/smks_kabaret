@@ -4,6 +4,7 @@ from kabaret import flow
 
 from .action_context import ActionContextGroup
 from .action_submenus_demo import ActionSubmenusDemo
+from .action_dialog_size import DialogSizeOptions
 
 class NoDialogAction(flow.Action):
 
@@ -326,3 +327,29 @@ class ActionsGroup(flow.Object):
         'Enter the group below to explore a set of examples:'
     )
     action_context = flow.Child(ActionContextGroup)
+
+    sep_2 = flow.Label(
+        """
+        <hr>
+        <h2>Action Dialog Size</h2>
+        <p>
+            The size of an Action dialog at display can be configured using the <b>dialog_size</b> UI option.
+            A minimum and a maximum size can also be specified using the <b>dialog_min_size</b> and
+            <b>dialog_max_size</b> options. A size must be a tuple of the form (<i>width</i>, <i>height</i>).<br><br>
+            
+            In case the default size is outside the provided range, it is reset to the nearest limit. Invalid
+            size limits are ignored though, in which case the default size is left unchanged.
+            Providing a negative size (e.g., (-1, -1)) disables the option. It can be useful to disable
+            a size option provided in a parent class of the Action.
+            </p>
+            <p>
+            These options can be used either in the Action relation's <tt>ui()</tt> method
+            <pre>>   Relation.ui(dialog[_min|_max]_size=(width, height))</pre>
+            or in the Action's <tt>_fill_ui()</tt> method
+            <pre>>   def _fill_ui(self, ui):
+        ui['dialog[_min|_max]_size'] = (width, height)</pre>
+            </p>
+        </p>
+        """
+    )
+    action_dialog_size_options = flow.Child(DialogSizeOptions)
