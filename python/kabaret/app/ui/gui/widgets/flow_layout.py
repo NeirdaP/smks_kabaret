@@ -22,11 +22,15 @@ class FlowLayout(QtWidgets.QLayout):
         while item:
             w = item.widget()
             if w:
+                w.setParent(None)
                 w.deleteLater()
             item = self.takeAt(0)
 
     def addItem(self, item):
         self.itemList.append(item)
+
+    def removeItem(self, item):
+        self.itemList.remove(item)
  
     def count(self):
         return len(self.itemList)
@@ -41,11 +45,23 @@ class FlowLayout(QtWidgets.QLayout):
         return None
  
     def takeAt(self, index):
-        if index >= 0 and index < len(self.itemList):
-            return self.itemList.pop(index)
- 
-        return None
- 
+        """
+        Inspired from https://codebrowser.dev/qt5/qtbase/src/widgets/kernel/qboxlayout.cpp.html
+        :param index:
+        :return:
+        """
+        if index < 0 or index >= len(self.itemList):
+            return None
+        item = self.itemList.pop(index)
+
+        l = item.layout()
+        if l and  l.parent() is self:
+            # sanity check in case the user passed something weird to QObject::
+            l.setParent(None)
+
+        self.invalidate()
+        return item
+
     def expandingDirections(self):
         return QtCore.Qt.Orientations(QtCore.Qt.Orientation(0))
  
