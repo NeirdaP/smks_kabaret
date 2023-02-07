@@ -10,7 +10,7 @@ from setuptools import setup, find_packages
 #__version_info__ = ((1, 0, 0), ())
 #__version_info__ = ((1, 0, 0),(rc,))
 #__version_info__ = ((1, 0, 0),(rc,1))
-__version_info__ = ((2, 2, 14), ())
+__version_info__ = ((2, 2, 15), ())
 
 
 if 0:
