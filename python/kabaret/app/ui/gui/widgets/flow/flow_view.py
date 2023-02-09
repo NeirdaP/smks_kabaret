@@ -91,13 +91,14 @@ class CustomPageHost(QtWidgets.QWidget):
 
         # Clear all layout items (including spacing stuff)
         li = self.layout().takeAt(0)
-        while li is not None:
+        while li:
             w = li.widget()
-            if w is not None:
+            if w:
+                w.setParent(None)
                 w.deleteLater()
             li = self.layout().takeAt(0)
 
-        if self._hosted is not None:
+        if self._hosted:
             self._hosted.deleteLater()
         self._hosted = None
 
